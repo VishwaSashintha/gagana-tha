@@ -1,11 +1,11 @@
 'use client';
 
-import Dexie from 'dexie';
 import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { queryKeys } from '@/lib/api/query-keys';
+import { runInitialBootstrap } from '@/lib/offline/bootstrap';
+import { getOfflineDb } from '@/lib/offline/db';
 
 export interface OrderStatusConfigRef {
   code: string;
@@ -197,48 +197,11 @@ export interface ReferenceDataPayload {
   variants: BootstrapVariantRef[];
 }
 
-interface StoredReferenceRow {
-  key: string;
-  payload: ReferenceDataPayload;
-  savedAt: string;
-}
-
-let refDexie: Dexie | null = null;
-
-function getReferenceDexie(): Dexie | null {
-  if (typeof window === 'undefined' || typeof indexedDB === 'undefined') {
-    return null;
-  }
-  if (!refDexie) {
-    refDexie = new Dexie('gagana_tharu_ref_v1');
-    refDexie.version(1).stores({
-      reference: 'key',
-    });
-  }
-  return refDexie;
-}
-
-export async function saveReferenceSnapshot(
-  payload: ReferenceDataPayload,
-): Promise<void> {
-  const db = getReferenceDexie();
-  if (!db) return;
-  try {
-    await db.table<StoredReferenceRow, string>('reference').put({
-      key: 'bootstrap',
-      payload,
-      savedAt: new Date().toISOString(),
-    });
-  } catch {
-    // Ignore storage failures in restricted contexts
-  }
-}
-
 export async function loadReferenceSnapshot(): Promise<ReferenceDataPayload | null> {
-  const db = getReferenceDexie();
+  const db = getOfflineDb();
   if (!db) return null;
   try {
-    const row = await db.table<StoredReferenceRow, string>('reference').get('bootstrap');
+    const row = await db.reference.get('bootstrap');
     return row?.payload ?? null;
   } catch {
     return null;
@@ -247,9 +210,7 @@ export async function loadReferenceSnapshot(): Promise<ReferenceDataPayload | nu
 
 export async function fetchReferenceData(): Promise<ReferenceDataPayload> {
   try {
-    const payload = await api.get<ReferenceDataPayload>('/sync/bootstrap');
-    await saveReferenceSnapshot(payload);
-    return payload;
+    return await runInitialBootstrap();
   } catch (err) {
     if (err instanceof ApiError && err.isNetworkError) {
       const cached = await loadReferenceSnapshot();
