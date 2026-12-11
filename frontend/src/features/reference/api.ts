@@ -102,6 +102,16 @@ export interface LabelTemplateRef {
   kind: string;
   courierId?: string | null;
   paper: string;
+  widthMm?: number | string | null;
+  heightMm?: number | string | null;
+  columns?: number | null;
+  rows?: number | null;
+  marginTopMm?: number | string | null;
+  marginLeftMm?: number | string | null;
+  gapXMm?: number | string | null;
+  gapYMm?: number | string | null;
+  fields?: string[];
+  symbology?: 'CODE128' | 'EAN13';
   isDefault?: boolean;
 }
 

@@ -73,6 +73,12 @@ export interface OfflineHeldCartRecord {
   createdAt: number;
 }
 
+export interface OfflineLeadRecord extends Record<string, unknown> {
+  orderId: string;
+  userId: string;
+  cachedAt: number;
+}
+
 export interface OfflineSessionRecord {
   key: string;
   userId: string;
@@ -89,6 +95,7 @@ export class GaganaTharuOfflineDb extends Dexie {
   syncQueue!: Table<SyncQueueRecord, string>;
   drafts!: Table<OfflineDraftRecord, string>;
   heldCarts!: Table<OfflineHeldCartRecord, string>;
+  leads!: Table<OfflineLeadRecord, string>;
   session!: Table<OfflineSessionRecord, string>;
 
   constructor(name = 'gagana_tharu_offline_v1') {
@@ -100,6 +107,16 @@ export class GaganaTharuOfflineDb extends Dexie {
       syncQueue: 'clientUuid, userId, opType, status, createdAt, updatedAt, syncedAt',
       drafts: 'id, kind, userId, updatedAt',
       heldCarts: 'id, registerId, userId, createdAt',
+      session: 'key, userId',
+    });
+    this.version(2).stores({
+      customers: 'id, code, name, phone1, phone2, version',
+      variants: 'id, productId, sku, barcode, categoryId, version',
+      reference: 'key',
+      syncQueue: 'clientUuid, userId, opType, status, createdAt, updatedAt, syncedAt',
+      drafts: 'id, kind, userId, updatedAt',
+      heldCarts: 'id, registerId, userId, createdAt',
+      leads: 'orderId, userId, cachedAt',
       session: 'key, userId',
     });
   }

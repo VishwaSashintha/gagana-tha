@@ -395,7 +395,7 @@ function DashboardContent() {
               },
               {
                 key: 'codPendingSettlement',
-                label: t('codPending'),
+                label: t('pendingCod'),
                 value: financial.codPendingSettlement,
               },
               { key: 'totalExpenses', label: t('totalExpenses'), value: financial.totalExpenses },

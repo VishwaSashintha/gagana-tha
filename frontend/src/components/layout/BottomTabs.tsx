@@ -39,6 +39,7 @@ export function BottomTabs() {
           <Link
             key={tab.href}
             href={tab.href}
+            aria-current={active ? 'page' : undefined}
             className={cn(
               'flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[11px] font-medium',
               active ? 'text-brand-700' : 'text-n-500',

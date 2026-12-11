@@ -12,6 +12,7 @@ export const queryKeys = {
     detail: (id: string) => ['orders', 'detail', id] as const,
     history: (id: string) => ['orders', 'history', id] as const,
     notes: (id: string) => ['orders', 'notes', id] as const,
+    preview: (payload: Record<string, unknown>) => ['orders', 'preview', payload] as const,
   },
   leads: {
     all: ['leads'] as const,

@@ -23,18 +23,24 @@
   --color-n-200: #DFE3EA;
   --color-n-300: #C6CCD8;
   --color-n-500: #7B8499;
+  --color-n-600: #596176;
   --color-n-700: #3F475A;
   --color-n-900: #141824;
 
   /* Semantic Status Colors */
   --color-success-600: #1E9E6A;
   --color-success-50: #E3F6EE;
+  --color-success-700: #176B4B;
   --color-warning-600: #E08A00;
   --color-warning-50: #FFF3DC;
+  --color-warning-700: #815300;
+  --color-warning-800: #694300;
   --color-danger-600: #D63B3B;
   --color-danger-50: #FDE7E7;
+  --color-danger-700: #B42323;
   --color-info-600: #2B7BE4;
   --color-info-50: #E4F0FD;
+  --color-info-700: #1F5F99;
   --color-offline-600: #6B4FBB;
   --color-offline-50: #EFEAFB;
   --color-manual-600: #8A5A00;

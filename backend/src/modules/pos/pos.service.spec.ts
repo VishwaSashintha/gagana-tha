@@ -30,7 +30,7 @@ function makePosMocks() {
       create: jest.fn(),
       update: jest.fn(),
     },
-    payment: { aggregate: jest.fn() },
+    payment: { aggregate: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
     cashMovement: {
       aggregate: jest.fn(),
       findMany: jest.fn().mockResolvedValue([]),
@@ -95,6 +95,79 @@ describe('PosService & Expected-Cash Formula (SH-01..12)', () => {
     const res = await service.computeCashBreakdown('sh-1', '5000.00');
     // 5000 + 12500.50 + 1000 - 400.25 - 750 - 5000 = 12350.25
     expect(res.expectedCash.toFixed(2)).toBe('12350.25');
+  });
+
+  it('groups shift collections by payment method and separates confirmed from awaiting amounts', async () => {
+    const { prisma, service } = makePosMocks();
+    prisma.shiftSession.findUnique.mockResolvedValue({
+      id: 'sh-1',
+      registerId: 'reg-1',
+      register: {
+        id: 'reg-1',
+        name: 'Main Counter',
+        branchId: 'b-1',
+        branch: { id: 'b-1', name: 'Main', code: 'MAIN' },
+      },
+      status: ShiftStatus.OPEN,
+      openedByUser: { id: 'u-cashier', fullName: 'Cashier' },
+      openedAt: new Date('2026-01-01T10:00:00.000Z'),
+      openingBalance: new Prisma.Decimal('5000.00'),
+      closedByUser: null,
+      closedAt: null,
+      closeNote: null,
+      reviewStatus: ReviewStatus.NOT_REQUIRED,
+      reviewedByUser: null,
+      reviewedAt: null,
+      reviewNote: null,
+      version: 1,
+      previousClosingBalance: null,
+      openingDifference: null,
+      countedCash: null,
+      expectedCash: null,
+      discrepancy: null,
+      discrepancyReason: null,
+      denominations: null,
+      openingNote: null,
+    });
+    prisma.payment.aggregate
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('0.00') } })
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('0.00') } });
+    prisma.cashMovement.aggregate
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('0.00') } })
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('0.00') } })
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('0.00') } });
+    prisma.payment.findMany.mockResolvedValue([
+      {
+        status: 'CONFIRMED',
+        amount: new Prisma.Decimal('125.50'),
+        paymentMethod: {
+          name: 'Bank transfer',
+          kind: 'BANK_TRANSFER',
+          affectsCashDrawer: false,
+        },
+      },
+      {
+        status: 'AWAITING_CONFIRMATION',
+        amount: new Prisma.Decimal('40.00'),
+        paymentMethod: {
+          name: 'Bank transfer',
+          kind: 'BANK_TRANSFER',
+          affectsCashDrawer: false,
+        },
+      },
+    ]);
+
+    const detail = await service.getShiftById('sh-1', adminActor);
+
+    expect(detail.paymentsByMethod).toEqual([
+      {
+        name: 'Bank transfer',
+        kind: 'BANK_TRANSFER',
+        affectsCashDrawer: false,
+        confirmedAmount: '125.50',
+        awaitingAmount: '40.00',
+      },
+    ]);
   });
 
   it('closeShift calculates discrepancy, sets PENDING review when exceeding tolerance, and emits SHIFT_DISCREPANCY', async () => {

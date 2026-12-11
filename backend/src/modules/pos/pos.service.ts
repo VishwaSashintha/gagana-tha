@@ -405,7 +405,7 @@ export class PosService {
     }
 
     const canViewDiscrepancy = this.hasPermission(actor, 'pos.view_discrepancies');
-    const [breakdown, sales, movements] = await Promise.all([
+    const [breakdown, sales, movements, payments] = await Promise.all([
       this.computeCashBreakdown(shift.id, shift.openingBalance),
       this.prisma.storeSale.findMany({
         where: { shiftId: id },
@@ -422,7 +422,43 @@ export class PosService {
         },
       }),
       this.listMovements(id),
+      this.prisma.payment.findMany({
+        where: { shiftId: id, direction: 'IN' },
+        include: {
+          paymentMethod: {
+            select: { name: true, kind: true, affectsCashDrawer: true },
+          },
+        },
+      }),
     ]);
+    const paymentsByMethod = new Map<
+      string,
+      {
+        name: string;
+        kind: string;
+        affectsCashDrawer: boolean;
+        confirmedAmount: Prisma.Decimal;
+        awaitingAmount: Prisma.Decimal;
+      }
+    >();
+    for (const payment of payments) {
+      const key = payment.paymentMethod.name;
+      const summary = paymentsByMethod.get(key) ?? {
+        name: key,
+        kind: payment.paymentMethod.kind,
+        affectsCashDrawer: payment.paymentMethod.affectsCashDrawer,
+        confirmedAmount: new Prisma.Decimal(0),
+        awaitingAmount: new Prisma.Decimal(0),
+      };
+      if (payment.status === PaymentRecordStatus.CONFIRMED) {
+        summary.confirmedAmount = moneyRound2(
+          summary.confirmedAmount.plus(payment.amount),
+        );
+      } else if (payment.status === PaymentRecordStatus.AWAITING_CONFIRMATION) {
+        summary.awaitingAmount = moneyRound2(summary.awaitingAmount.plus(payment.amount));
+      }
+      paymentsByMethod.set(key, summary);
+    }
 
     return {
       ...this.serializeShift(shift, canViewDiscrepancy),
@@ -441,6 +477,13 @@ export class PosService {
         total: formatMoney(s.total),
         amountPaid: formatMoney(s.amountPaid),
         paymentStatus: s.paymentStatus,
+      })),
+      paymentsByMethod: [...paymentsByMethod.values()].map((payment) => ({
+        name: payment.name,
+        kind: payment.kind,
+        affectsCashDrawer: payment.affectsCashDrawer,
+        confirmedAmount: formatMoney(payment.confirmedAmount),
+        awaitingAmount: formatMoney(payment.awaitingAmount),
       })),
       movements,
     };

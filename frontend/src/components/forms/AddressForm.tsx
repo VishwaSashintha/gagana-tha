@@ -117,7 +117,7 @@ export function AddressForm({
         <div className="space-y-1.5">
           <Label htmlFor="address-district">District</Label>
           <Select
-            value={value.district || undefined}
+            value={value.district}
             disabled={disabled}
             onValueChange={(district) => onChange({ ...value, district })}
           >

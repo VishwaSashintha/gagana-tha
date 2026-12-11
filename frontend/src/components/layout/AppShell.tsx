@@ -31,10 +31,26 @@ export function AppShell({
   const setMobileDrawerOpen = useUiStore((s) => s.setMobileDrawerOpen);
 
   useEffect(() => {
+    if (!isLoading && !user) {
+      const nextPath = `${pathname}${window.location.search}`;
+      router.replace(`/login?next=${encodeURIComponent(nextPath)}`);
+      return;
+    }
+
     if (!isLoading && user?.mustChangePassword && !pathname.startsWith('/profile')) {
       router.replace('/profile?force=1');
     }
   }, [isLoading, user, pathname, router]);
+
+  if (isLoading || !user) {
+    return (
+      <div className="min-h-screen bg-n-50 p-4 text-n-900 md:p-8">
+        <main className="mx-auto w-full max-w-3xl">
+          <SkeletonTable rows={6} />
+        </main>
+      </div>
+    );
+  }
 
   if (user?.mustChangePassword) {
     return (
