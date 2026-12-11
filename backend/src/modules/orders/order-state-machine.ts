@@ -93,6 +93,13 @@ export class OrderStateMachine {
       options.source === StatusSource.MANUAL_COURIER;
 
     if (isCourierSource) {
+      if (
+        fromStatus === 'CONFIRMED' ||
+        fromStatus === 'PROCESSING' ||
+        fromStatus === 'READY_TO_DISPATCH'
+      ) {
+        return ['DISPATCHED'];
+      }
       const fromRank = COURIER_SHIPPING_RANK[fromStatus];
       if (fromRank !== undefined) {
         const courierTargets: string[] = [];

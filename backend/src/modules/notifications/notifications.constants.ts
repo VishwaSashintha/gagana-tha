@@ -28,6 +28,7 @@ export const NOTIFICATION_TYPES = {
   STOCK_NEGATIVE_AFTER_SYNC: 'STOCK_NEGATIVE_AFTER_SYNC',
   TASK_ASSIGNED: 'TASK_ASSIGNED',
   RISK_REFERRED: 'RISK_REFERRED',
+  BACKUP_FAILED: 'BACKUP_FAILED',
 } as const;
 
 export type NotificationType =
@@ -63,6 +64,7 @@ export const NOTIFICATION_REQUIRED_PERMISSION: Record<string, string | null> = {
   STOCK_NEGATIVE_AFTER_SYNC: 'inventory.view',
   TASK_ASSIGNED: null,
   RISK_REFERRED: 'customers.risk_review',
+  BACKUP_FAILED: 'backups.manage',
 };
 
 export function resolveEntityUrl(

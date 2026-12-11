@@ -45,8 +45,8 @@ import {
   UpdateOrderDto,
 } from './dto/orders.dto';
 
-function moneyNum(val: Prisma.Decimal | number | string): number {
-  return Number(moneyRound2(val).toFixed(2));
+function moneyNum(val: Prisma.Decimal | number | string | null | undefined): number {
+  return Number(moneyRound2(val ?? 0).toFixed(2));
 }
 
 function qtyNum(val: Prisma.Decimal | number | string): number {
@@ -567,7 +567,7 @@ export class OrdersService {
       });
       if (existing) {
         const dtoOut = await this.getById(existing.id, actor);
-        return dtoOut;
+        return withMeta(dtoOut, {});
       }
     }
 

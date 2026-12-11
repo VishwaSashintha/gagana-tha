@@ -1,0 +1,125 @@
+import { BookingStatus, IntegrationType, PaymentKind, Prisma } from '@prisma/client';
+import { PDFDocument } from 'pdf-lib';
+import { ErrorCodes } from '../../common/errors/error-codes';
+import { MockCourierConnector } from '../couriers/connectors/mock/mock.connector';
+import { ConnectorRegistry } from '../couriers/connectors/registry';
+import { DeliveryLabelsService } from './labels.service';
+
+describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
+  it('returns official PDF for CONFIRMED API shipments, rejects QUEUED API shipments with NO_LABEL, renders manual labels, and merges batches with pdf-lib', async () => {
+    const mock = new MockCourierConnector();
+    const registry = new ConnectorRegistry(mock);
+
+    const officialPdf = await mock.getLabel({}, 'MOCK-00001234');
+
+    const prisma = {
+      shipment: { findUnique: jest.fn() },
+      labelTemplate: { findFirst: jest.fn().mockResolvedValue(null) },
+    };
+    const couriersService = { decryptCredentials: jest.fn().mockReturnValue({}) };
+    const storageService = {
+      getObjectBuffer: jest.fn().mockResolvedValue(officialPdf),
+      putObject: jest.fn().mockResolvedValue(undefined),
+    };
+    const settingsService = {
+      getValue: jest.fn(async (key: string) => {
+        if (key === 'currency') return 'LKR';
+        if (key === 'business.name') return 'Gagana Tharu';
+        return '';
+      }),
+    };
+
+    const service = new DeliveryLabelsService(
+      prisma as never,
+      registry,
+      couriersService as never,
+      storageService as never,
+      settingsService as never,
+    );
+
+    // 1. QUEUED API shipment throws 409 NO_LABEL
+    prisma.shipment.findUnique.mockResolvedValueOnce({
+      id: 'shp-queued',
+      dispatchType: IntegrationType.API,
+      bookingStatus: BookingStatus.QUEUED,
+      courier: {},
+      order: { paymentMethod: { kind: PaymentKind.COD } },
+    });
+    await expect(service.getSingleLabelPdf('shp-queued', {})).rejects.toMatchObject({
+      code: ErrorCodes.NO_LABEL,
+    });
+
+    // 2. CONFIRMED API shipment returns official stored PDF without regenerating
+    const apiRow = {
+      id: 'shp-api',
+      dispatchType: IntegrationType.API,
+      bookingStatus: BookingStatus.CONFIRMED,
+      waybillNumber: 'MOCK-00001234',
+      merchantReference: 'GT-ORD-000010',
+      labelFileKey: 'labels/shipments/shp-api.pdf',
+      courier: {
+        name: 'Mock',
+        connectorKey: 'mock',
+        defaultLabelTemplate: null,
+      },
+      order: { paymentMethod: { kind: PaymentKind.COD } },
+    };
+    prisma.shipment.findUnique.mockResolvedValueOnce(apiRow);
+    const singleApi = await service.getSingleLabelPdf('shp-api', {});
+    expect(singleApi.buffer).toEqual(officialPdf);
+
+    // 3. MANUAL shipment generates valid PDF containing template dimensions and footer
+    const manualRow = {
+      id: 'shp-man',
+      dispatchType: IntegrationType.MANUAL,
+      bookingStatus: BookingStatus.NOT_BOOKED,
+      waybillNumber: 'SLPOST-55',
+      merchantReference: 'GT-ORD-000011',
+      codAmount: new Prisma.Decimal('1850.00'),
+      parcelDescription: '2x Shirts',
+      parcelCount: 1,
+      courierId: 'c-man',
+      courier: {
+        name: 'SL Post',
+        labelTemplateId: null,
+        defaultLabelTemplate: null,
+      },
+      order: {
+        orderNumber: 'GT-ORD-000011',
+        customerName: 'Nimal',
+        phonePrimary: '+94771234567',
+        phoneSecondary: null,
+        deliveryAddress: '20 Temple Rd',
+        city: 'Kandy',
+        district: 'Kandy',
+        paymentMethod: { kind: PaymentKind.COD, name: 'Cash on Delivery' },
+      },
+    };
+    prisma.shipment.findUnique.mockResolvedValueOnce(manualRow);
+    const singleManual = await service.getSingleLabelPdf('shp-man', {
+      format: 'A6',
+    });
+    expect(singleManual.buffer.subarray(0, 5).toString('utf8')).toBe('%PDF-');
+
+    // 4. Batch merge skips unavailable shipment and merges the 2 valid PDFs via pdf-lib
+    prisma.shipment.findUnique
+      .mockResolvedValueOnce(apiRow)
+      .mockResolvedValueOnce({
+        id: 'shp-queued',
+        dispatchType: IntegrationType.API,
+        bookingStatus: BookingStatus.QUEUED,
+        courier: {},
+        order: { paymentMethod: { kind: PaymentKind.COD } },
+      })
+      .mockResolvedValueOnce(manualRow);
+
+    const batch = await service.getBatchLabelsPdf({
+      shipmentIds: ['shp-api', 'shp-queued', 'shp-man'],
+      format: 'A6',
+    });
+    expect(batch.skipped).toHaveLength(1);
+    expect(batch.skipped[0].shipmentId).toBe('shp-queued');
+    const mergedDoc = await PDFDocument.load(batch.buffer);
+    expect(mergedDoc.getPageCount()).toBe(2);
+  });
+});

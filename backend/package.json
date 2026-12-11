@@ -21,7 +21,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
-    "prisma:seed": "prisma db seed"
+    "prisma:seed": "prisma db seed",
+    "openapi:export": "tsx src/scripts/export-openapi.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

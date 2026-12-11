@@ -46,6 +46,9 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   async onModuleInit(): Promise<void> {
+    if (process.env.OPENAPI_EXPORT === 'true') {
+      return;
+    }
     await this.$connect();
   }
 

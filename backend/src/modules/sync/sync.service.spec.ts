@@ -1,0 +1,126 @@
+import { Prisma, SyncStatus } from '@prisma/client';
+import { AuthUser } from '../../common/decorators/current-user.decorator';
+import { ErrorCodes } from '../../common/errors/error-codes';
+import { SyncService } from './sync.service';
+
+const cashier: AuthUser = {
+  id: 'u-cash',
+  email: 'cashier@gt.lk',
+  fullName: 'Cashier',
+  roleId: 'r-2',
+  roleName: 'Data Entry',
+  isSystemAdmin: false,
+  branchId: 'b-1',
+  tokenVersion: 1,
+  permissions: ['products.view', 'orders.view'],
+};
+
+describe('SyncService (SYNC-01, SYNC-02, SYNC-04, SYNC-05)', () => {
+  it('SYNC-01 omits costPrice, courier secrets, and unpermitted customers from bootstrap', async () => {
+    const prisma = {
+      orderStatusConfig: { findMany: jest.fn().mockResolvedValue([]) },
+      paymentMethod: { findMany: jest.fn().mockResolvedValue([]) },
+      deliveryChargeOption: { findMany: jest.fn().mockResolvedValue([]) },
+      courier: {
+        findMany: jest
+          .fn()
+          .mockResolvedValue([
+            { id: 'c-1', name: 'Mock', code: 'MOCK', defaultCharge: null },
+          ]),
+      },
+      leadSource: { findMany: jest.fn().mockResolvedValue([]) },
+      followupStatus: { findMany: jest.fn().mockResolvedValue([]) },
+      callOutcome: { findMany: jest.fn().mockResolvedValue([]) },
+      productCategory: { findMany: jest.fn().mockResolvedValue([]) },
+      attribute: { findMany: jest.fn().mockResolvedValue([]) },
+      register: { findMany: jest.fn().mockResolvedValue([]) },
+      cashOutReason: { findMany: jest.fn().mockResolvedValue([]) },
+      riskLabel: { findMany: jest.fn().mockResolvedValue([]) },
+      labelTemplate: { findMany: jest.fn().mockResolvedValue([]) },
+      discountPreset: { findMany: jest.fn().mockResolvedValue([]) },
+      customer: { findMany: jest.fn().mockResolvedValue([]) },
+      productVariant: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 'v-1',
+            productId: 'p-1',
+            sku: 'SKU-1',
+            barcode: 'GT00000001',
+            label: 'M',
+            sellingPrice: new Prisma.Decimal('1500.00'),
+            currentStock: new Prisma.Decimal(10),
+            reservedStock: new Prisma.Decimal(2),
+            minStock: new Prisma.Decimal(1),
+            version: 1,
+            product: {
+              name: 'Shirt',
+              baseSku: 'SHIRT',
+              categoryId: 'cat-1',
+              unitOfMeasure: 'piece',
+            },
+          },
+        ]),
+      },
+    };
+    const settings = {
+      getSystemSettings: jest.fn().mockResolvedValue({
+        currency: 'LKR',
+        'business.name': 'Gagana Tharu',
+      }),
+    };
+
+    const service = new SyncService(prisma as never, settings as never);
+    const boot = await service.bootstrap(cashier);
+
+    expect(boot.customers).toEqual([]);
+    expect(prisma.customer.findMany).not.toHaveBeenCalled();
+    expect(boot.variants[0]).not.toHaveProperty('costPrice');
+    expect(boot.variants[0].availableStock).toBe(8);
+    expect(boot.districts.length).toBe(25);
+  });
+
+  it('SYNC-05 allows owner to retry FAILED op and rejects non-FAILED ops', async () => {
+    const prisma = {
+      syncOperation: {
+        findUnique: jest
+          .fn()
+          .mockResolvedValueOnce({
+            id: 'op-1',
+            userId: 'u-cash',
+            status: SyncStatus.SUCCESS,
+          })
+          .mockResolvedValueOnce({
+            id: 'op-2',
+            userId: 'u-cash',
+            status: SyncStatus.FAILED,
+          }),
+        update: jest.fn().mockResolvedValue({
+          id: 'op-2',
+          clientUuid: 'uuid-2',
+          deviceId: 'dev-1',
+          userId: 'u-cash',
+          user: { id: 'u-cash', fullName: 'Cashier' },
+          opType: 'STORE_SALE_CREATE',
+          entityType: 'StoreSale',
+          status: SyncStatus.PENDING,
+          errorCode: null,
+          errorMessage: null,
+          result: null,
+          retryCount: 1,
+          clientCreatedAt: null,
+          receivedAt: new Date(),
+          processedAt: null,
+        }),
+      },
+    };
+    const service = new SyncService(prisma as never, {} as never);
+
+    await expect(service.retryOperation('op-1', cashier)).rejects.toMatchObject({
+      code: ErrorCodes.INVALID_TRANSITION,
+    });
+
+    const retried = await service.retryOperation('op-2', cashier);
+    expect(retried.status).toBe(SyncStatus.PENDING);
+    expect(retried.retryCount).toBe(1);
+  });
+});

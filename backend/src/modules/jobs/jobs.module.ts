@@ -3,6 +3,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { ConfigService } from '@nestjs/config';
 import { AppConfiguration } from '../../config/configuration';
 import { registeredBullQueues } from './queues';
+import { JobSchedulersService } from './schedulers';
 
 @Global()
 @Module({
@@ -19,6 +20,7 @@ import { registeredBullQueues } from './queues';
     }),
     registeredBullQueues,
   ],
-  exports: [BullModule, registeredBullQueues],
+  providers: [JobSchedulersService],
+  exports: [BullModule, registeredBullQueues, JobSchedulersService],
 })
 export class JobsModule {}

@@ -19,7 +19,16 @@ import {
   OrderCountsQueryDto,
   UpdateOrderDto,
 } from './dto/orders.dto';
+import {
+  CancelOrderDto,
+  ConfirmOrderDto,
+  SubmitOrderDto,
+  TransitionOrderDto,
+  VerifyOrderDto,
+} from './dto/order-workflow.dto';
+import { OrderInvoiceService } from './order-invoice.service';
 import { OrderPricingService } from './order-pricing.service';
+import { OrderWorkflowService } from './order-workflow.service';
 import { OrdersService } from './orders.service';
 
 @ApiTags('Orders')
@@ -28,6 +37,8 @@ export class OrdersController {
   constructor(
     private readonly ordersService: OrdersService,
     private readonly orderPricingService: OrderPricingService,
+    private readonly orderWorkflowService: OrderWorkflowService,
+    private readonly orderInvoiceService: OrderInvoiceService,
   ) {}
 
   @Get()
@@ -151,5 +162,112 @@ export class OrdersController {
     @CurrentUser() actor: AuthUser,
   ) {
     return this.ordersService.assign(id, dto, actor);
+  }
+
+  @Post(':id/submit')
+  @RequirePermissions('orders.submit')
+  @ApiOperation({
+    summary: 'ORD-05: Submit order for verification (or auto-verify per R3)',
+  })
+  submit(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: SubmitOrderDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.orderWorkflowService.submit(id, dto, actor);
+  }
+
+  @Post(':id/verify')
+  @RequirePermissions('orders.verify')
+  @ApiOperation({
+    summary: 'ORD-06: Verify order (APPROVE / REJECT / RETURNED_FOR_CORRECTION)',
+  })
+  verify(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: VerifyOrderDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.orderWorkflowService.verify(id, dto, actor);
+  }
+
+  @Post(':id/confirm')
+  @RequirePermissions('orders.confirm')
+  @ApiOperation({
+    summary: 'ORD-07: Confirm verified order and deduct stock if CONFIRMED point',
+  })
+  confirm(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: ConfirmOrderDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.orderWorkflowService.confirm(id, dto, actor);
+  }
+
+  @Post(':id/transition')
+  @RequirePermissions('orders.update')
+  @ApiOperation({ summary: 'ORD-08: Transition order status along state machine' })
+  transition(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: TransitionOrderDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.orderWorkflowService.transition(id, dto, actor);
+  }
+
+  @Post(':id/cancel')
+  @RequirePermissions('orders.cancel')
+  @ApiOperation({ summary: 'ORD-09: Cancel pre-dispatch order and restock if deducted' })
+  cancel(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: CancelOrderDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.orderWorkflowService.cancel(id, dto, actor);
+  }
+
+  @Post(':id/quick-confirm')
+  @RequirePermissions(
+    'orders.submit',
+    'orders.verify',
+    'orders.confirm',
+    'orders.self_approve',
+  )
+  @ApiOperation({
+    summary: 'ORD-11: Submit, verify, and confirm order in one atomic transaction',
+  })
+  quickConfirm(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: ConfirmOrderDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.orderWorkflowService.quickConfirm(id, dto, actor);
+  }
+
+  @Post(':id/invoice')
+  @RequirePermissions('orders.invoice')
+  @ApiOperation({
+    summary: 'ORD-16: Generate setting-gated GT-INV invoice number (idempotent)',
+  })
+  generateInvoice(
+    @Param('id', ParseUuidPipe) id: string,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.orderInvoiceService.generateInvoiceNumber(id, actor);
+  }
+
+  @Get(':id/invoice.pdf')
+  @RequireAnyPermission('orders.invoice', 'orders.print')
+  @ApiOperation({
+    summary: 'ORD-17: Download customer invoice PDF without internal notes',
+  })
+  async invoicePdf(
+    @Param('id', ParseUuidPipe) id: string,
+    @CurrentUser() actor: AuthUser,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.orderInvoiceService.renderInvoicePdf(id, actor);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${file.filename}"`);
+    res.send(file.buffer);
   }
 }
