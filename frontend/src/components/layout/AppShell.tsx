@@ -36,6 +36,16 @@ export function AppShell({
     }
   }, [isLoading, user, pathname, router]);
 
+  if (user?.mustChangePassword) {
+    return (
+      <div className="min-h-screen bg-n-50 p-4 text-n-900 md:p-8">
+        <main className="mx-auto w-full max-w-3xl">
+          {pathname.startsWith('/profile') ? children : <SkeletonTable rows={4} />}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen bg-n-50 text-n-900">
       <aside

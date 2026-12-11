@@ -1,9 +1,13 @@
-export default function DashboardPlaceholderPage() {
+'use client';
+
+import { Suspense } from 'react';
+import { SkeletonKpiGrid } from '@/components/feedback';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
+
+export default function DashboardRoute() {
   return (
-    <div className="space-y-4">
-      <h1 className="font-display text-2xl font-bold text-ink-950">
-        Gagana Tharu BMS Dashboard
-      </h1>
-    </div>
+    <Suspense fallback={<SkeletonKpiGrid count={8} />}>
+      <DashboardPage />
+    </Suspense>
   );
 }
