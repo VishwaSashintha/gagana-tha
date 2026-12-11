@@ -114,8 +114,8 @@ Rules for the coding agent: (1) Execute in order; do not start a task before ear
 - [x] **[TASK-106]** [Status: DONE] - Offline core: `lib/offline/db.ts` (Dexie tables: customers, variants, reference, syncQueue, drafts, heldCarts, session), `bootstrap.ts` (initial + delta pull), `tempIds.ts`.
 - [x] **[TASK-107]** [Status: DONE] - Offline queue: `lib/offline/queue.ts` + `queuedMutation()` (optimistic local apply, `clientUuid`, dependsOn, per-user tagging) and `useOnline` hook (navigator.onLine + `/health` ping every 15 s).
 - [x] **[TASK-108]** [Status: DONE] - `lib/offline/syncEngine.ts` (batch push SYNC-03, temp-id replacement, retry, failure/conflict states, backoff) + `stores/offline.store.ts` + `OfflineBanner, ConnectionPill, SyncPill` + offline max-age lock screen.
-- [ ] **[TASK-109]** [Status: IN-PROGRESS] - PWA: `src/app/sw.ts` (Serwist precache + runtime caching rules ARCHITECTURE §7), `public/manifest.webmanifest`, icons, install prompt.
-- [ ] **[TASK-110]** [Status: TODO] - Scanning: `lib/scan/keyboardWedge.ts` + `hooks/useBarcodeScanner.ts` (rapid-key detection <50 ms + Enter), `lib/scan/camera.ts` (@zxing), sounds, `ScanInput` integration.
+- [x] **[TASK-109]** [Status: DONE] - PWA: `src/app/sw.ts` (Serwist precache + runtime caching rules ARCHITECTURE §7), `public/manifest.webmanifest`, icons, install prompt.
+- [ ] **[TASK-110]** [Status: IN-PROGRESS] - Scanning: `lib/scan/keyboardWedge.ts` + `hooks/useBarcodeScanner.ts` (rapid-key detection <50 ms + Enter), `lib/scan/camera.ts` (@zxing), sounds, `ScanInput` integration.
 - [ ] **[TASK-111]** [Status: TODO] - Auth pages: `(auth)/login`, `forgot-password`, `reset-password`, `(app)/profile` (UI §2.1) with forced password change flow.
 - [ ] **[TASK-112]** [Status: TODO] - Dashboard page `(app)/page.tsx` with role-variant blocks and quick actions (UI §2.2) + `features/dashboard`.
 - [ ] **[TASK-113]** [Status: TODO] - Customers: `/customers`, `/customers/new`, `/customers/[id]` (tabs, flags, addresses, risk reviews, credit tab) per UI §2.4.

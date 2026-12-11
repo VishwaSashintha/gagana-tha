@@ -4,11 +4,17 @@ import { Barcode, Camera } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
+import { playScanOk } from '@/lib/scan/sounds';
 import { cn } from '@/lib/utils';
+import { CameraScannerDialog } from './CameraScannerDialog';
 
 export interface ScanInputProps {
   onScan: (code: string) => void;
   onOpenCamera?: () => void;
+  enableCamera?: boolean;
+  globalScanner?: boolean;
+  sound?: boolean;
   placeholder?: string;
   autoFocus?: boolean;
   disabled?: boolean;
@@ -19,6 +25,9 @@ export interface ScanInputProps {
 export function ScanInput({
   onScan,
   onOpenCamera,
+  enableCamera = true,
+  globalScanner = false,
+  sound = true,
   placeholder = 'Scan barcode or enter SKU / code...',
   autoFocus = false,
   disabled = false,
@@ -28,13 +37,30 @@ export function ScanInput({
   const internalRef = useRef<HTMLInputElement | null>(null);
   const resolvedRef = externalRef ?? internalRef;
   const [value, setValue] = useState('');
+  const [cameraOpen, setCameraOpen] = useState(false);
 
-  const submitScan = () => {
-    const code = value.trim();
+  const emitScan = (raw: string) => {
+    const code = raw.trim();
     if (!code) return;
+    if (sound) playScanOk();
     onScan(code);
     setValue('');
   };
+
+  useBarcodeScanner({
+    enabled: globalScanner && !disabled && !cameraOpen,
+    onScan: emitScan,
+  });
+
+  const handleCameraClick = () => {
+    if (onOpenCamera) {
+      onOpenCamera();
+      return;
+    }
+    setCameraOpen(true);
+  };
+
+  const showCameraBtn = Boolean(onOpenCamera) || enableCamera;
 
   return (
     <div className={cn('flex items-center gap-2', className)}>
@@ -55,25 +81,34 @@ export function ScanInput({
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              submitScan();
+              emitScan(value);
             }
           }}
           className="min-h-[44px] bg-n-0 pl-9 font-mono text-sm"
         />
       </div>
 
-      {onOpenCamera && (
+      {showCameraBtn && (
         <Button
           type="button"
           variant="outline"
           disabled={disabled}
-          onClick={onOpenCamera}
+          onClick={handleCameraClick}
           className="min-h-[44px] min-w-[44px] px-3"
           aria-label="Scan with camera"
           title="Scan with camera"
         >
           <Camera className="h-4 w-4" />
         </Button>
+      )}
+
+      {enableCamera && !onOpenCamera && (
+        <CameraScannerDialog
+          open={cameraOpen}
+          onOpenChange={setCameraOpen}
+          onDetected={emitScan}
+          sound={false}
+        />
       )}
     </div>
   );

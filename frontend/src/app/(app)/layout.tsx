@@ -5,6 +5,7 @@ import {
   OfflineBanner,
   OfflineLockScreen,
   OfflineManager,
+  PwaInstallPrompt,
   SyncPill,
 } from '@/components/offline';
 
@@ -18,6 +19,7 @@ export default function AppSectionLayout({
       bannerSlot={
         <>
           <OfflineManager />
+          <PwaInstallPrompt />
           <OfflineBanner />
           <OfflineLockScreen />
         </>
