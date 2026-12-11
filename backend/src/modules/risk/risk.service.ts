@@ -6,10 +6,7 @@ import { ErrorCodes } from '../../common/errors/error-codes';
 import { tryNormalizeSlPhone } from '../../common/utils/phone';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import {
-  CustomerMatchDto,
-  CustomersService,
-} from '../customers/customers.service';
+import { CustomerMatchDto, CustomersService } from '../customers/customers.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SettingsService } from '../settings/settings.service';
 import { CreateRiskReviewDto, RiskCheckQueryDto } from './dto/risk.dto';
@@ -92,9 +89,7 @@ export class RiskService {
       where: {
         customerId,
         decision: 'PROCEED',
-        ...(latestLabelChange
-          ? { reviewedAt: { gt: latestLabelChange.changedAt } }
-          : {}),
+        ...(latestLabelChange ? { reviewedAt: { gt: latestLabelChange.changedAt } } : {}),
       },
       orderBy: { reviewedAt: 'desc' },
     });
@@ -199,10 +194,7 @@ export class RiskService {
         severity: 'HIGH',
         message: 'Phone number failed Sri Lankan phone validation',
       });
-    } else if (
-      targetCustomer &&
-      !tryNormalizeSlPhone(targetCustomer.phonePrimary)
-    ) {
+    } else if (targetCustomer && !tryNormalizeSlPhone(targetCustomer.phonePrimary)) {
       indicators.push({
         code: 'INVALID_PHONE',
         severity: 'HIGH',
@@ -228,15 +220,11 @@ export class RiskService {
       const missingCityOrDistrict =
         !addressToInspect.city ||
         ('district' in addressToInspect && !addressToInspect.district);
-      if (
-        addressToInspect.addressLine.trim().length < 10 ||
-        missingCityOrDistrict
-      ) {
+      if (addressToInspect.addressLine.trim().length < 10 || missingCityOrDistrict) {
         indicators.push({
           code: 'INCOMPLETE_ADDRESS',
           severity: 'WARN',
-          message:
-            'Address is under 10 characters or missing city/district information',
+          message: 'Address is under 10 characters or missing city/district information',
         });
       }
     }
@@ -255,9 +243,7 @@ export class RiskService {
       ]),
     );
 
-    const distinctNames = new Set(
-      matches.map((m) => m.fullName.trim().toLowerCase()),
-    );
+    const distinctNames = new Set(matches.map((m) => m.fullName.trim().toLowerCase()));
     let addressPhoneConflict = false;
     if (query.addressLine && query.addressLine.trim().length >= 5) {
       const matchingAddresses = await this.prisma.customerAddress.findMany({
@@ -471,11 +457,7 @@ export class RiskService {
     };
   }
 
-  async createReview(
-    customerId: string,
-    dto: CreateRiskReviewDto,
-    actor: AuthUser,
-  ) {
+  async createReview(customerId: string, dto: CreateRiskReviewDto, actor: AuthUser) {
     const customer = await this.prisma.customer.findFirst({
       where: { id: customerId, deletedAt: null },
       select: { id: true, customerCode: true, fullName: true },
@@ -550,7 +532,7 @@ export class RiskService {
             body: dto.reason.trim(),
             entityType: 'Customer',
             entityId: customerId,
-            severity: 'HIGH',
+            severity: 'WARN',
           },
           undefined,
           tx,
@@ -570,7 +552,8 @@ export class RiskService {
             orderId: dto.orderId ?? null,
           },
           meta: {
-            important: dto.decision === 'REFER_TO_MANAGEMENT' || dto.decision === 'DO_NOT_PROCEED',
+            important:
+              dto.decision === 'REFER_TO_MANAGEMENT' || dto.decision === 'DO_NOT_PROCEED',
             summary: `Risk review (${dto.decision}) for ${customer.customerCode}`,
           },
         },

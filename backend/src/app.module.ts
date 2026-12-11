@@ -20,14 +20,25 @@ import configuration, { AppConfiguration } from './config/configuration';
 import { validateEnv } from './config/env.schema';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BarcodesModule } from './modules/barcodes/barcodes.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { EmailModule } from './modules/email/email.module';
+import { ExpensesModule } from './modules/expenses/expenses.module';
 import { FilesModule } from './modules/files/files.module';
+import { GrnsModule } from './modules/grns/grns.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { OrdersModule } from './modules/orders/orders.module';
+import { PeriodsModule } from './modules/periods/periods.module';
+import { ProductsModule } from './modules/products/products.module';
+import { PurchaseOrdersModule } from './modules/purchase-orders/purchase-orders.module';
 import { RiskModule } from './modules/risk/risk.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { SupplierPaymentsModule } from './modules/supplier-payments/supplier-payments.module';
+import { SupplierReturnsModule } from './modules/supplier-returns/supplier-returns.module';
+import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -111,6 +122,17 @@ import { PrismaModule } from './prisma/prisma.module';
     NotificationsModule,
     CustomersModule,
     RiskModule,
+    ProductsModule,
+    BarcodesModule,
+    InventoryModule,
+    ExpensesModule,
+    PeriodsModule,
+    SuppliersModule,
+    PurchaseOrdersModule,
+    GrnsModule,
+    SupplierReturnsModule,
+    SupplierPaymentsModule,
+    OrdersModule,
   ],
   controllers: [],
   providers: [

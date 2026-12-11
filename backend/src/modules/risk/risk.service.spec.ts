@@ -33,7 +33,9 @@ describe('RiskService', () => {
   };
 
   const mockPrisma = {
-    $transactionWithRetry: jest.fn((fn: (tx: typeof mockTx) => Promise<unknown>) => fn(mockTx)),
+    $transactionWithRetry: jest.fn((fn: (tx: typeof mockTx) => Promise<unknown>) =>
+      fn(mockTx),
+    ),
     customer: { findFirst: jest.fn() },
     customerAddress: { findMany: jest.fn() },
     customerRiskLabelHistory: { findFirst: jest.fn() },
@@ -78,7 +80,11 @@ describe('RiskService', () => {
         blocksBooking: false,
       },
       addresses: [
-        { addressLine: '125 Galle Road, Colombo 03', city: 'Colombo', district: 'Colombo' },
+        {
+          addressLine: '125 Galle Road, Colombo 03',
+          city: 'Colombo',
+          district: 'Colombo',
+        },
       ],
     });
     mockCustomers.findMatchingCustomers.mockResolvedValue([]);
@@ -283,7 +289,7 @@ describe('RiskService', () => {
       expect.objectContaining({
         entityType: 'Customer',
         entityId: 'cus-1',
-        severity: 'HIGH',
+        severity: 'WARN',
       }),
       undefined,
       mockTx,
