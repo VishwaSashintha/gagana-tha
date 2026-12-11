@@ -102,10 +102,10 @@ Rules for the coding agent: (1) Execute in order; do not start a task before ear
 - [x] **[TASK-096]** [Status: DONE] - Update `/docs/API_SPEC.md` with the addenda from UI_UX_DESIGN §5 (USR-09, SYNC-01 extra keys, DSH-01 verificationActivity, DEL-01 note) if not already applied, and re-export OpenAPI.
 
 ## Phase 3: Frontend Foundation & UI
-- [ ] **[TASK-097]** [Status: IN-PROGRESS] - `/frontend/src/lib/api/{client.ts,csrf.ts,errors.ts,query-keys.ts}`: fetch wrapper (credentials, CSRF header, envelope parsing, `ApiError`, single-flight refresh on TOKEN_EXPIRED, 403/423 handling) and typed helpers.
-- [ ] **[TASK-098]** [Status: TODO] - `/frontend/src/lib/auth/{session.tsx,permissions.ts}` + `src/hooks/usePermission.ts` + `PermissionGate` + `src/middleware.ts` (cookie-presence redirect) + idle-timeout logout timer.
-- [ ] **[TASK-099]** [Status: TODO] - `/frontend/src/i18n/*` + `messages/{en,si,ta}.json` (all strings keyed), `lib/format/{money,date,phone}.ts`, `lib/constants/{districts,status}.ts` (status/payment/risk color maps from UI §1.1).
-- [ ] **[TASK-100]** [Status: TODO] - Shared data components: `PageHeader, DataTable (server pagination, mobile card mode, column chooser, export menu), FilterBar, SavedFilters (SF API), DateRangePicker, Pagination`.
+- [x] **[TASK-097]** [Status: DONE] - `/frontend/src/lib/api/{client.ts,csrf.ts,errors.ts,query-keys.ts}`: fetch wrapper (credentials, CSRF header, envelope parsing, `ApiError`, single-flight refresh on TOKEN_EXPIRED, 403/423 handling) and typed helpers.
+- [x] **[TASK-098]** [Status: DONE] - `/frontend/src/lib/auth/{session.tsx,permissions.ts}` + `src/hooks/usePermission.ts` + `PermissionGate` + `src/middleware.ts` (cookie-presence redirect) + idle-timeout logout timer.
+- [x] **[TASK-099]** [Status: DONE] - `/frontend/src/i18n/*` + `messages/{en,si,ta}.json` (all strings keyed), `lib/format/{money,date,phone}.ts`, `lib/constants/{districts,status}.ts` (status/payment/risk color maps from UI §1.1).
+- [ ] **[TASK-100]** [Status: IN-PROGRESS] - Shared data components: `PageHeader, DataTable (server pagination, mobile card mode, column chooser, export menu), FilterBar, SavedFilters (SF API), DateRangePicker, Pagination`.
 - [ ] **[TASK-101]** [Status: TODO] - Badges & tags: `StatusBadge, PaymentStatusBadge, RiskBadge, PriorityBadge, SourceTag (API/Manual/System), CourierChip, PendingBadge` per UI §1.6.
 - [ ] **[TASK-102]** [Status: TODO] - Form/picker components: `MoneyInput, Money, PhoneInput, CustomerPicker (dup dialog), VariantPicker, ScanInput, AddressForm, UserPicker (USR-09), FileUploader, ReasonDialog, ConfirmDialog`.
 - [ ] **[TASK-103]** [Status: TODO] - Feedback/misc components: `EmptyState, ErrorState, ForbiddenState, Skeleton variants, KpiCard, Timeline, RiskAlertPanel, PrintMenu, Stepper`.
