@@ -3,7 +3,6 @@ import { writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
-import { AppModule } from '../app.module';
 import { buildSwaggerConfig } from '../swagger';
 
 function ensureExportEnvDefaults(): void {
@@ -23,6 +22,7 @@ function ensureExportEnvDefaults(): void {
 
 async function exportOpenApi(): Promise<void> {
   ensureExportEnvDefaults();
+  const { AppModule } = await import('../app.module');
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
   app.setGlobalPrefix('api/v1');
 
