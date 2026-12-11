@@ -11,8 +11,10 @@ describe('CustomersService', () => {
     fullName: 'Staff User',
     roleId: 'role-1',
     roleName: 'Manager',
+    isSystemAdmin: false,
+    branchId: null,
+    tokenVersion: 1,
     permissions: ['customers.view', 'customers.create', 'customers.update'],
-    sessionId: 'sess-1',
   };
 
   const financialActor: AuthUser = {
