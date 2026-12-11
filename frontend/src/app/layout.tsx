@@ -8,7 +8,7 @@ import {
   Noto_Sans_Sinhala,
   Noto_Sans_Tamil,
 } from 'next/font/google';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { AppProviders } from './providers';
 import './globals.css';
 
 const bricolage = Bricolage_Grotesque({
@@ -76,7 +76,7 @@ export default async function RootLayout({
     >
       <body className="min-h-screen bg-n-50 text-n-900 font-sans antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <TooltipProvider>{children}</TooltipProvider>
+          <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>
     </html>

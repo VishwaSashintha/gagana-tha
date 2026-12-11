@@ -112,6 +112,10 @@ export class SyncService {
       riskLabels,
       labelTemplates,
       discountPresets,
+      expenseCategories,
+      returnReasons,
+      paymentTerms,
+      branches,
       customers,
       variants,
     ] = await Promise.all([
@@ -188,6 +192,22 @@ export class SyncService {
         where: { isActive: true },
         orderBy: { sortOrder: 'asc' },
       }),
+      this.prisma.expenseCategory?.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: 'asc' },
+      }) ?? Promise.resolve([]),
+      this.prisma.returnReason?.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: 'asc' },
+      }) ?? Promise.resolve([]),
+      this.prisma.paymentTerm?.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: 'asc' },
+      }) ?? Promise.resolve([]),
+      this.prisma.branch?.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+      }) ?? Promise.resolve([]),
       canCustomers
         ? this.prisma.customer.findMany({
             where: { deletedAt: null, status: RecordStatus.ACTIVE },
@@ -266,6 +286,10 @@ export class SyncService {
       riskLabels,
       labelTemplates,
       discountPresets,
+      expenseCategories,
+      returnReasons,
+      paymentTerms,
+      branches,
       customers: customers.map((c) => ({
         id: c.id,
         code: c.customerCode,
