@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand & Ink Palette (Night-sky ledger) */
+  --color-ink-950: #0B1230;
+  --color-ink-900: #0E1737;
+  --color-ink-800: #16224F;
+
+  --color-brand-700: #1F2F6B;
+  --color-brand-600: #2A3F8F;
+  --color-brand-500: #3A55B8;
+  --color-brand-100: #E6EBFA;
+  --color-brand-50: #F3F5FC;
+
+  --color-star-500: #F2A900;
+  --color-star-600: #D18F00;
+  --color-star-100: #FFF1CC;
+
+  /* Neutrals */
+  --color-n-0: #FFFFFF;
+  --color-n-50: #F7F8FA;
+  --color-n-100: #EEF0F4;
+  --color-n-200: #DFE3EA;
+  --color-n-300: #C6CCD8;
+  --color-n-500: #7B8499;
+  --color-n-700: #3F475A;
+  --color-n-900: #141824;
+
+  /* Semantic Status Colors */
+  --color-success-600: #1E9E6A;
+  --color-success-50: #E3F6EE;
+  --color-warning-600: #E08A00;
+  --color-warning-50: #FFF3DC;
+  --color-danger-600: #D63B3B;
+  --color-danger-50: #FDE7E7;
+  --color-info-600: #2B7BE4;
+  --color-info-50: #E4F0FD;
+  --color-offline-600: #6B4FBB;
+  --color-offline-50: #EFEAFB;
+  --color-manual-600: #8A5A00;
+  --color-manual-50: #FBF1DC;
+  --color-api-600: #0F766E;
+  --color-api-50: #DDF5F2;
+
+  /* shadcn/ui semantic color mappings */
+  --color-background: var(--color-n-50);
+  --color-foreground: var(--color-n-900);
+  --color-card: var(--color-n-0);
+  --color-card-foreground: var(--color-n-900);
+  --color-popover: var(--color-n-0);
+  --color-popover-foreground: var(--color-n-900);
+  --color-primary: var(--color-brand-700);
+  --color-primary-foreground: var(--color-n-0);
+  --color-secondary: var(--color-n-100);
+  --color-secondary-foreground: var(--color-n-900);
+  --color-muted: var(--color-n-100);
+  --color-muted-foreground: var(--color-n-500);
+  --color-accent: var(--color-brand-50);
+  --color-accent-foreground: var(--color-brand-700);
+  --color-destructive: var(--color-danger-600);
+  --color-destructive-foreground: var(--color-n-0);
+  --color-border: var(--color-n-200);
+  --color-input: var(--color-n-200);
+  --color-ring: var(--color-brand-500);
+
+  /* Fonts */
+  --font-display: var(--font-bricolage), var(--font-manrope), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-sans: var(--font-manrope), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-sh-1: 0 1px 2px rgba(11, 18, 48, 0.06);
+  --shadow-sh-2: 0 4px 12px rgba(11, 18, 48, 0.08);
+  --shadow-sh-3: 0 12px 32px rgba(11, 18, 48, 0.14);
+
+  /* Breakpoints */
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-n-200);
+  }
+
+  body {
+    background-color: var(--color-n-50);
+    color: var(--color-n-900);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

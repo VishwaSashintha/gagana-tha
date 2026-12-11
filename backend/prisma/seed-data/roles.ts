@@ -1,0 +1,204 @@
+import { PrismaClient } from '@prisma/client';
+import { ALL_PERMISSION_KEYS } from '../../src/common/constants/permissions';
+
+export interface RoleSeed {
+  name: string;
+  description: string;
+  isSystem: boolean;
+  sortOrder: number;
+  permissions: string[];
+}
+
+const MANAGER_PERMISSIONS: string[] = [
+  'dashboard.view',
+  'customers.view',
+  'customers.create',
+  'customers.update',
+  'customers.flag',
+  'customers.risk_review',
+  'customers.export',
+  'leads.view',
+  'leads.create',
+  'leads.update',
+  'leads.log_call',
+  'leads.reassign',
+  'orders.view',
+  'orders.view_all',
+  'orders.create',
+  'orders.update',
+  'orders.duplicate',
+  'orders.submit',
+  'orders.verify',
+  'orders.confirm',
+  'orders.cancel',
+  'orders.assign',
+  'orders.export',
+  'orders.print',
+  'store_sales.view',
+  'store_sales.create',
+  'store_sales.print',
+  'store_sales.export',
+  'pos.open_shift',
+  'pos.close_shift',
+  'pos.cash_movement',
+  'pos.review_discrepancy',
+  'pos.view_discrepancies',
+  'deliveries.view',
+  'deliveries.book',
+  'deliveries.manual_dispatch',
+  'deliveries.manual_status',
+  'deliveries.print_label',
+  'deliveries.sync',
+  'deliveries.export',
+  'couriers.view',
+  'returns.view',
+  'returns.create',
+  'returns.inspect',
+  'returns.export',
+  'products.view',
+  'products.create',
+  'products.update',
+  'products.print_barcode',
+  'products.export',
+  'inventory.view',
+  'inventory.adjust',
+  'suppliers.view',
+  'purchasing.view',
+  'purchasing.create_po',
+  'purchasing.receive_grn',
+  'payments.view',
+  'cod.view',
+  'expenses.view',
+  'expenses.create',
+  'reports.view',
+  'reports.orders',
+  'reports.customers',
+  'reports.suspicious_customers',
+  'reports.deliveries',
+  'reports.returns',
+  'reports.store_sales',
+  'reports.leads',
+  'reports.courier_performance',
+  'reports.staff_activity',
+  'reports.shifts',
+  'reports.stock_movements',
+  'reports.inventory',
+  'staff.view',
+  'audit.view',
+  'sync.resolve',
+  'tasks.assign',
+];
+
+const ORDER_CHECKER_PERMISSIONS: string[] = [
+  'dashboard.view',
+  'customers.view',
+  'customers.risk_review',
+  'leads.view',
+  'orders.view',
+  'orders.view_all',
+  'orders.verify',
+  'orders.print',
+  'products.view',
+  'deliveries.view',
+  'returns.view',
+];
+
+const DATA_ENTRY_PERMISSIONS: string[] = [
+  'dashboard.view',
+  'customers.view',
+  'customers.create',
+  'customers.update',
+  'customers.flag',
+  'leads.view',
+  'leads.create',
+  'leads.update',
+  'leads.log_call',
+  'orders.view',
+  'orders.create',
+  'orders.update',
+  'orders.duplicate',
+  'orders.submit',
+  'store_sales.view',
+  'store_sales.create',
+  'store_sales.print',
+  'pos.open_shift',
+  'pos.close_shift',
+  'pos.cash_movement',
+  'products.view',
+  'products.print_barcode',
+  'deliveries.view',
+  'returns.create',
+  'purchasing.receive_grn',
+];
+
+export const ROLE_SEEDS: RoleSeed[] = [
+  {
+    name: 'Administrator',
+    description: 'Full system access including financials, security, and settings',
+    isSystem: true,
+    sortOrder: 1,
+    permissions: ALL_PERMISSION_KEYS,
+  },
+  {
+    name: 'Manager',
+    description: 'Operational supervisor without financial reports or admin security by default',
+    isSystem: true,
+    sortOrder: 2,
+    permissions: MANAGER_PERMISSIONS,
+  },
+  {
+    name: 'Order Checker',
+    description: 'Verifies submitted orders and reviews customer risk',
+    isSystem: true,
+    sortOrder: 3,
+    permissions: ORDER_CHECKER_PERMISSIONS,
+  },
+  {
+    name: 'Data Entry',
+    description: 'Creates leads, orders, store sales, and draft GRNs',
+    isSystem: true,
+    sortOrder: 4,
+    permissions: DATA_ENTRY_PERMISSIONS,
+  },
+];
+
+export async function seedRoles(prisma: PrismaClient): Promise<Map<string, string>> {
+  const roleMap = new Map<string, string>();
+
+  for (const roleSeed of ROLE_SEEDS) {
+    const existing = await prisma.role.findUnique({ where: { name: roleSeed.name } });
+    const role = existing
+      ? await prisma.role.update({
+          where: { id: existing.id },
+          data: {
+            description: roleSeed.description,
+            isSystem: roleSeed.isSystem,
+            sortOrder: roleSeed.sortOrder,
+          },
+        })
+      : await prisma.role.create({
+          data: {
+            name: roleSeed.name,
+            description: roleSeed.description,
+            isSystem: roleSeed.isSystem,
+            sortOrder: roleSeed.sortOrder,
+          },
+        });
+
+    roleMap.set(role.name, role.id);
+
+    // Administrator always gets every permission key; other system roles only get default grants when newly created
+    // or missing keys added on initial seed (preserving admin edits to Manager/Order Checker/Data Entry on re-seed)
+    if (role.name === 'Administrator' || !existing) {
+      await prisma.rolePermission.createMany({
+        data: roleSeed.permissions.map((permissionKey) => ({
+          roleId: role.id,
+          permissionKey,
+        })),
+        skipDuplicates: true,
+      });
+    }
+  }
+
+  return roleMap;
+}

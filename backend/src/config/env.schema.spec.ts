@@ -1,0 +1,59 @@
+import { buildRedisOptions } from './configuration';
+import { validateEnv } from './env.schema';
+
+describe('env.schema and redis configuration', () => {
+  const validEnv = {
+    NODE_ENV: 'test',
+    PORT: '4000',
+    TZ: 'Asia/Colombo',
+    APP_URL: 'http://localhost:3000',
+    DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/gagana_tharu',
+    REDIS_URL: 'redis://localhost:6379',
+    JWT_ACCESS_SECRET: 'a'.repeat(48),
+    JWT_REFRESH_SECRET: 'b'.repeat(48),
+    CSRF_SECRET: 'c'.repeat(32),
+    ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
+  };
+
+  it('validates complete environment config', () => {
+    const parsed = validateEnv(validEnv);
+    expect(parsed.PORT).toBe(4000);
+    expect(parsed.TZ).toBe('Asia/Colombo');
+  });
+
+  it('throws on invalid ENCRYPTION_KEY length or short JWT secrets', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        ENCRYPTION_KEY: Buffer.alloc(16, 1).toString('base64'),
+      }),
+    ).toThrow(/Invalid environment configuration/);
+
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        JWT_ACCESS_SECRET: 'too-short',
+      }),
+    ).toThrow(/Invalid environment configuration/);
+  });
+
+  it('supports both redis:// and rediss:// TLS URLs', () => {
+    const local = buildRedisOptions('redis://localhost:6379/1');
+    expect(local.host).toBe('localhost');
+    expect(local.port).toBe(6379);
+    expect(local.db).toBe(1);
+    expect(local.tls).toBeUndefined();
+
+    const upstash = buildRedisOptions(
+      'rediss://default:secret-token@subtle-aardvark-12345.upstash.io:6379',
+    );
+    expect(upstash.host).toBe('subtle-aardvark-12345.upstash.io');
+    expect(upstash.port).toBe(6379);
+    expect(upstash.username).toBe('default');
+    expect(upstash.password).toBe('secret-token');
+    expect(upstash.tls).toEqual({
+      servername: 'subtle-aardvark-12345.upstash.io',
+      rejectUnauthorized: true,
+    });
+  });
+});

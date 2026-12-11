@@ -1,0 +1,153 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { randomUUID } from 'crypto';
+import { LoggerModule } from 'nestjs-pino';
+import { CommonModule } from './common/common.module';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { AuthGuard } from './common/guards/auth.guard';
+import { CsrfGuard } from './common/guards/csrf.guard';
+import { PermissionsGuard } from './common/guards/permissions.guard';
+import { AuditInterceptor } from './common/interceptors/audit.interceptor';
+import { FieldFilterInterceptor } from './common/interceptors/field-filter.interceptor';
+import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor';
+import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor';
+import { RedisModule } from './common/redis/redis.module';
+import configuration, { AppConfiguration } from './config/configuration';
+import { validateEnv } from './config/env.schema';
+import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { CustomersModule } from './modules/customers/customers.module';
+import { EmailModule } from './modules/email/email.module';
+import { FilesModule } from './modules/files/files.module';
+import { JobsModule } from './modules/jobs/jobs.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { RolesModule } from './modules/roles/roles.module';
+import { SettingsModule } from './modules/settings/settings.module';
+import { UsersModule } from './modules/users/users.module';
+import { PrismaModule } from './prisma/prisma.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration],
+      validate: validateEnv,
+    }),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<AppConfiguration, true>) => ({
+        pinoHttp: {
+          level: config.get('logLevel', { infer: true }),
+          genReqId: (req, res) => {
+            const existing = req.headers['x-request-id'];
+            const id =
+              typeof existing === 'string' && existing.length > 0
+                ? existing
+                : randomUUID();
+            res.setHeader('X-Request-Id', id);
+            return id;
+          },
+          redact: {
+            paths: [
+              'req.headers.cookie',
+              'req.headers.authorization',
+              'req.headers["x-csrf-token"]',
+              'req.body.password',
+              'req.body.currentPassword',
+              'req.body.newPassword',
+              'req.body.credentials',
+              'req.body.webhookSecret',
+              'res.headers["set-cookie"]',
+            ],
+            censor: '[REDACTED]',
+          },
+          autoLogging: config.get('nodeEnv', { infer: true }) !== 'test',
+        },
+      }),
+    }),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<AppConfiguration, true>) => {
+        const throttle = config.get('throttle', { infer: true });
+        return {
+          throttlers: [
+            {
+              name: 'default',
+              ttl: throttle.ttl * 1000,
+              limit: throttle.limit,
+            },
+            {
+              name: 'login',
+              ttl: 60_000,
+              limit: 10,
+            },
+            {
+              name: 'webhooks',
+              ttl: 60_000,
+              limit: 300,
+            },
+          ],
+        };
+      },
+    }),
+    JwtModule.register({ global: true }),
+    ScheduleModule.forRoot(),
+    PrismaModule,
+    RedisModule,
+    CommonModule,
+    AuditModule,
+    JobsModule,
+    EmailModule,
+    AuthModule,
+    UsersModule,
+    RolesModule,
+    SettingsModule,
+    FilesModule,
+    NotificationsModule,
+    CustomersModule,
+  ],
+  controllers: [],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: AuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: CsrfGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionsGuard,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: AllExceptionsFilter,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ResponseEnvelopeInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: IdempotencyInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: FieldFilterInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: AuditInterceptor,
+    },
+  ],
+})
+export class AppModule {}
