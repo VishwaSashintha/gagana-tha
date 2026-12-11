@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { writeFileSync } from 'fs';
-import { resolve } from 'path';
+import { resolve, sep } from 'path';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
 import { buildSwaggerConfig } from '../swagger';
@@ -30,7 +30,11 @@ async function exportOpenApi(): Promise<void> {
     deepScanRoutes: true,
   });
 
-  const outputPath = resolve(__dirname, '../../openapi.json');
+  const isCompiledDist = __dirname.includes(`dist${sep}src${sep}scripts`);
+  const outputPath = resolve(
+    __dirname,
+    isCompiledDist ? '../../../openapi.json' : '../../openapi.json',
+  );
   writeFileSync(outputPath, `${JSON.stringify(document, null, 2)}\n`, 'utf8');
 
   const pathCount = Object.keys(document.paths ?? {}).length;

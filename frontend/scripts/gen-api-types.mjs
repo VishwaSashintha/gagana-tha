@@ -27,8 +27,10 @@ const cliBin = resolve(
   process.platform === 'win32' ? 'openapi-typescript.cmd' : 'openapi-typescript',
 );
 
+const quote = (s) => (process.platform === 'win32' ? `"${s}"` : s);
+
 console.log(`Generating API types from ${inputSource} -> ${outFile}`);
-execFileSync(cliBin, [inputSource, '-o', outFile], {
+execFileSync(quote(cliBin), [quote(inputSource), '-o', quote(outFile)], {
   stdio: 'inherit',
   shell: process.platform === 'win32',
 });

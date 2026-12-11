@@ -22,7 +22,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
-    "openapi:export": "tsx src/scripts/export-openapi.ts"
+    "openapi:export": "nest build && node dist/src/scripts/export-openapi.js"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

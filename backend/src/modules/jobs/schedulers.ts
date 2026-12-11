@@ -1,5 +1,5 @@
 import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
 import { AppConfiguration } from '../../config/configuration';
@@ -19,6 +19,7 @@ export class JobSchedulersService implements OnModuleInit {
   private readonly logger = new Logger(JobSchedulersService.name);
 
   constructor(
+    @Inject(ConfigService)
     private readonly configService: ConfigService<AppConfiguration, true>,
     @Optional()
     @InjectQueue(QUEUE_NAMES.TRACKING_POLL)
