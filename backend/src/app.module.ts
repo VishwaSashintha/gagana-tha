@@ -25,6 +25,7 @@ import { EmailModule } from './modules/email/email.module';
 import { FilesModule } from './modules/files/files.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { RiskModule } from './modules/risk/risk.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { UsersModule } from './modules/users/users.module';
@@ -109,6 +110,7 @@ import { PrismaModule } from './prisma/prisma.module';
     FilesModule,
     NotificationsModule,
     CustomersModule,
+    RiskModule,
   ],
   controllers: [],
   providers: [
