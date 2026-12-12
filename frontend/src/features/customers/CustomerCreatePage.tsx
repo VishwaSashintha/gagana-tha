@@ -13,10 +13,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { usePermission } from '@/hooks/usePermission';
+import { useOnline } from '@/hooks/useOnline';
 import { api } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
+import { useSession } from '@/lib/auth/session';
 import { isValidSlPhone } from '@/lib/format/phone';
 import { SL_DISTRICTS } from '@/lib/constants/districts';
+import { getOfflineDb } from '@/lib/offline/db';
+import { queuedMutation } from '@/lib/offline/queue';
 import type { components } from '@/types/api.generated';
 import type { Customer } from './api';
 
@@ -55,6 +59,8 @@ function duplicateMatches(error: ApiError): DuplicateCustomerMatch[] {
 
 export function CustomerCreatePage() {
   const router = useRouter();
+  const { user } = useSession();
+  const { isOnline } = useOnline();
   const canCreate = usePermission('customers.create');
   const [fullName, setFullName] = useState('');
   const [phonePrimary, setPhonePrimary] = useState('');
@@ -73,6 +79,7 @@ export function CustomerCreatePage() {
   const [isSaving, setIsSaving] = useState(false);
 
   async function checkForDuplicates(): Promise<DuplicateCustomerMatch[]> {
+    if (!isOnline) return [];
     const phones = [phonePrimary, phoneSecondary]
       .map((phone) => phone.trim())
       .filter((phone) => isValidSlPhone(phone));
@@ -104,6 +111,7 @@ export function CustomerCreatePage() {
   }
 
   function handleDuplicateCheck() {
+    if (!isOnline) return;
     setError('');
     void checkForDuplicates().catch((cause: unknown) => {
       setError(
@@ -164,11 +172,46 @@ export function CustomerCreatePage() {
       ...(confirmDuplicate ? { confirmDuplicate: true } : {}),
     };
 
+    if (!user?.id) {
+      setError('Your session is unavailable. Sign in again before creating a customer.');
+      return;
+    }
+    const database = getOfflineDb();
+    if (!database) {
+      setError('Offline storage is unavailable. Enable IndexedDB or reconnect before creating a customer.');
+      return;
+    }
+
     setIsSaving(true);
     try {
-      const customer = await api.post<Customer>('/customers', request);
-      toast.success(`Customer ${customer.customerCode} created.`);
-      router.replace(`/customers/${encodeURIComponent(customer.id)}`);
+      const result = await queuedMutation<{
+        id: string;
+        customerCode?: string;
+        pendingSync?: boolean;
+      }>({
+        opType: 'CUSTOMER_CREATE',
+        userId: user.id,
+        payload: { ...request },
+        entityLabel: request.fullName,
+        isOnline,
+        tempEntityType: 'Customer',
+        db: database,
+        onlineFn: () => api.post<Customer>('/customers', request),
+        optimisticApply: ({ tempId, displayRef }) => ({
+          id: tempId,
+          customerCode: displayRef,
+          pendingSync: true,
+        }),
+      });
+      if (result.queued) {
+        const reference = result.displayRef ?? 'pending sync';
+        toast.success(`Customer saved offline (${reference}) and will sync when you're back online.`);
+        router.replace('/customers');
+        return;
+      }
+
+      toast.success(`Customer ${result.data.customerCode} created.`);
+      router.replace(`/customers/${encodeURIComponent(result.data.id)}`);
     } catch (cause) {
       if (cause instanceof ApiError && cause.code === 'DUPLICATE_CUSTOMER') {
         const duplicateList = duplicateMatches(cause);

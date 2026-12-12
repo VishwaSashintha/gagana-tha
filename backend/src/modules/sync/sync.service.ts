@@ -7,6 +7,7 @@ import { ErrorCodes } from '../../common/errors/error-codes';
 import { formatMoney } from '../../common/utils/money';
 import { colomboEndOfDayUtc, colomboStartOfDayUtc } from '../../common/utils/time';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ConnectorRegistry } from '../couriers/connectors/registry';
 import { SettingsService } from '../settings/settings.service';
 import { ListSyncOperationsQueryDto, SyncPullQueryDto } from './dto/sync.dto';
 
@@ -74,6 +75,7 @@ export class SyncService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly settingsService: SettingsService,
+    private readonly connectorRegistry: ConnectorRegistry,
   ) {}
 
   private hasPermission(actor: AuthUser, perm: string): boolean {
@@ -273,6 +275,11 @@ export class SyncService {
       })),
       couriers: couriers.map((c) => ({
         ...c,
+        capabilities: {
+          cities:
+            this.connectorRegistry.find(c.connectorKey)?.capabilities.cities ??
+            false,
+        },
         defaultCharge: c.defaultCharge !== null ? formatMoney(c.defaultCharge) : null,
       })),
       leadSources,

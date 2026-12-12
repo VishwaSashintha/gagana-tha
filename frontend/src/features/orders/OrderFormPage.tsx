@@ -697,7 +697,10 @@ export function OrderFormPage({
                   setAddressId('');
                 }}
                 courierId={courierId}
-                courierSupportsCities={Boolean(references?.couriers.find((courier) => courier.id === courierId)?.connectorKey)}
+                courierSupportsCities={
+                  references?.couriers.find((courier) => courier.id === courierId)
+                    ?.capabilities?.cities === true
+                }
               />
               {customer && (
                 <label className="flex items-center gap-2 text-sm">

@@ -25,7 +25,20 @@ describe('SyncService (SYNC-01, SYNC-02, SYNC-04, SYNC-05)', () => {
         findMany: jest
           .fn()
           .mockResolvedValue([
-            { id: 'c-1', name: 'Mock', code: 'MOCK', defaultCharge: null },
+            {
+              id: 'c-1',
+              name: 'Mock',
+              code: 'MOCK',
+              connectorKey: 'mock',
+              defaultCharge: null,
+            },
+            {
+              id: 'c-2',
+              name: 'No cities',
+              code: 'NO-CITIES',
+              connectorKey: 'no-cities',
+              defaultCharge: null,
+            },
           ]),
       },
       leadSource: { findMany: jest.fn().mockResolvedValue([]) },
@@ -68,11 +81,22 @@ describe('SyncService (SYNC-01, SYNC-02, SYNC-04, SYNC-05)', () => {
         'business.name': 'Gagana Tharu',
       }),
     };
+    const connectorRegistry = {
+      find: jest.fn((key: string) => ({
+        capabilities: { cities: key === 'mock' },
+      })),
+    };
 
-    const service = new SyncService(prisma as never, settings as never);
+    const service = new SyncService(
+      prisma as never,
+      settings as never,
+      connectorRegistry as never,
+    );
     const boot = await service.bootstrap(cashier);
 
     expect(boot.customers).toEqual([]);
+    expect(boot.couriers[0].capabilities).toEqual({ cities: true });
+    expect(boot.couriers[1].capabilities).toEqual({ cities: false });
     expect(prisma.customer.findMany).not.toHaveBeenCalled();
     expect(boot.variants[0]).not.toHaveProperty('costPrice');
     expect(boot.variants[0].availableStock).toBe(8);
@@ -113,7 +137,7 @@ describe('SyncService (SYNC-01, SYNC-02, SYNC-04, SYNC-05)', () => {
         }),
       },
     };
-    const service = new SyncService(prisma as never, {} as never);
+    const service = new SyncService(prisma as never, {} as never, {} as never);
 
     await expect(service.retryOperation('op-1', cashier)).rejects.toMatchObject({
       code: ErrorCodes.INVALID_TRANSITION,

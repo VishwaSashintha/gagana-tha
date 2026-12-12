@@ -16,6 +16,31 @@ export interface ApiEnvelope<T> {
   meta?: Record<string, unknown>;
 }
 
+type PaginationMeta = Pick<PaginatedResponse<unknown>, 'total' | 'page' | 'limit' | 'totalPages'>;
+
+function isPaginationMeta(meta: Record<string, unknown> | undefined): meta is Record<keyof PaginationMeta, number> {
+  return Boolean(
+    meta &&
+      ['total', 'page', 'limit', 'totalPages'].every(
+        (key) => typeof meta[key] === 'number' && Number.isFinite(meta[key]),
+      ),
+  );
+}
+
+function unwrapData<T>(envelope: ApiEnvelope<T>): T {
+  const { data, meta } = envelope;
+  if (
+    data !== null &&
+    typeof data === 'object' &&
+    'items' in data &&
+    Array.isArray(data.items) &&
+    isPaginationMeta(meta)
+  ) {
+    return { ...data, ...meta } as T;
+  }
+  return data;
+}
+
 export interface RequestOptions extends Omit<RequestInit, 'body' | 'method'> {
   method?: string;
   body?: unknown;
@@ -276,7 +301,7 @@ export async function apiBlob(
 export const api = {
   get: async <T>(path: string, params?: Record<string, unknown>, options?: RequestOptions) => {
     const res = await apiRequestWithMeta<T>(path, { ...options, method: 'GET', params });
-    return res.data;
+    return unwrapData(res);
   },
   getWithMeta: async <T>(
     path: string,

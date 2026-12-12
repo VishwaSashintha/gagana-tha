@@ -21,24 +21,24 @@ The source-level pass added live announcements for task/sync status, pressed sta
 
 ## TASK-158 — Offline end-to-end Playwright tests
 
-Blocked because the frontend and backend servers required for browser acceptance tests are not running.
+Blocked after attempting the live Playwright audit: Docker reports `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` because the Docker Desktop Linux engine pipe is absent. The frontend/backend processes stopped during the longer audit; the backend also reported Redis connection refusals and PostgreSQL authentication failure while Docker was down. Targeted Playwright flows did not complete, so no offline-sync acceptance result is claimed.
 
-1. Start Docker/Postgres/Redis from `backend/docker-compose.yml`.
-2. Install backend dependencies and run migrations/seed data.
-3. Start the backend on `http://localhost:4000` and the frontend on `http://localhost:3000`.
-4. Use test accounts with permission to create customers, leads, orders, POS sales, shift movements, GRNs, and manual deliveries.
-5. Run `cd frontend && pnpm test:e2e` or the offline acceptance suite once it is added under `frontend/e2e`.
-6. Verify reconnect reconciliation, duplicate prevention, stock/courier deduplication, pending queued bookings, conflict/failure display, and the 72-hour offline lock.
+1. Start Docker Desktop and wait for its Linux engine to finish starting. Verify `docker info` succeeds from PowerShell.
+2. From `backend`, run `docker compose up -d`, then verify PostgreSQL and Redis are healthy with `docker compose ps`.
+3. Check `backend/.env` matches the compose Postgres credentials and `DATABASE_URL`; run backend migrations and seed the administrator/test data.
+4. Start `pnpm start:dev`, `pnpm start:worker`, and `pnpm dev` in separate terminals. Wait for backend `http://localhost:4000/api/v1/health/ready` and frontend `http://localhost:3000` to return 200 before the audit.
+5. Run `pnpm exec playwright test e2e/full-system-demo.spec.ts --project=chromium --workers=1` from `frontend`; capture the command exit code and fix/re-run failures.
+6. Complete offline creation for customer, lead, draft order, scanned POS sale, shift movement, GRN draft, and manual dispatch; verify reconnect reconciliation, no duplicates/double stock/courier booking, queued booking status, conflict/failure display, and 72-hour lock.
 
 ## TASK-159 — SRS Playwright acceptance suites
 
-Blocked because the application is not running and Playwright acceptance coverage requires live multi-role workflows.
+Blocked after the live browser audit exited with code 1 and the local infrastructure stopped. Some navigation, report/export, expense, customer-picker, and offline scenarios were exercised, but the complete §29.1–29.13 coverage, multi-role permissions, direct URL/API bypass attempts, and end-to-end courier/POS/financial acceptance remain unverified.
 
-1. Start Docker/Postgres/Redis, migrate and seed the database, then run the backend, worker, and frontend.
-2. Create test users for Administrator, Manager, Data Entry, and Store Staff roles.
-3. Add the Playwright SRS suites under `frontend/e2e` or run an approved external test suite.
-4. Execute `cd frontend && pnpm test:e2e` with `PLAYWRIGHT_BASE_URL=http://localhost:3000`.
-5. Review the acceptance evidence for §29.1–29.13 and correct all failures before go-live.
+1. Start Docker Desktop's Linux engine and verify `docker info`; start and health-check PostgreSQL/Redis using `backend/docker-compose.yml`.
+2. Verify local database credentials, run migrations/seeds, and start backend, worker, and frontend in separate terminals.
+3. Create and verify Administrator, Manager, Data Entry, and Store Staff accounts with their intended role permissions.
+4. Run `pnpm exec playwright test --project=chromium --workers=1` from `frontend`, including the audit spec, and add/execute scenarios for uncovered §29.1–29.13 requirements.
+5. Verify UI permission hiding plus direct URL/API bypass rejection per role; review test artifacts and require exit code 0 before marking DONE.
 
 ## TASK-161 — Performance load verification
 

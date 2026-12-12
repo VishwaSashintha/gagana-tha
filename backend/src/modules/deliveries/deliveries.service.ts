@@ -152,7 +152,7 @@ export class DeliveriesService {
       await this.bookingQueue.add(
         'book-shipment',
         { shipmentId: shipment.id, triggeredBy: actor.id },
-        { jobId: `book:${shipment.id}:attempt:1` },
+        { jobId: `book-${shipment.id}-attempt-1` },
       );
     }
 
@@ -755,7 +755,7 @@ export class DeliveriesService {
       await this.bookingQueue.add(
         'book-shipment',
         { shipmentId, triggeredBy: actor.id },
-        { jobId: `book:${shipmentId}:retry:${Date.now()}` },
+        { jobId: `book-${shipmentId}-attempt-${shipment.attemptCount + 1}` },
       );
     }
 

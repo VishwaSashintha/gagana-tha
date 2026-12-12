@@ -40,6 +40,7 @@ import {
   type CreateFlagRequest,
   type CreateRiskReviewRequest,
   type UpdateAddressRequest,
+  getCustomerHistoryPaymentMethodLabel,
 } from './api';
 import type { components } from '@/types/api.generated';
 
@@ -702,7 +703,9 @@ export function CustomerDetailPage({ id }: { id: string }) {
                     </td>
                     <td className="px-4 py-3">{formatDate(order.orderDate)}</td>
                     <td className="px-4 py-3"><StatusBadge status={order.status} size="sm" /></td>
-                    <td className="px-4 py-3">{order.paymentMethod ?? '—'}</td>
+                    <td className="px-4 py-3">
+                      {getCustomerHistoryPaymentMethodLabel(order.paymentMethod)}
+                    </td>
                     <td className="px-4 py-3">{order.total === undefined ? '—' : formatMoney(order.total)}</td>
                   </tr>
                 ))}

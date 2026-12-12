@@ -35,6 +35,22 @@ export interface CustomerLookupItem {
   returnsCount?: number;
 }
 
+interface CustomerLookupMatch extends CustomerLookupItem {
+  orderCount?: number;
+}
+
+async function lookupCustomers(phone: string, name?: string): Promise<CustomerLookupItem[]> {
+  const response = await api.get<{ matches: CustomerLookupMatch[] }>('/customers/lookup', {
+    phone,
+    ...(name ? { name } : {}),
+  });
+
+  return response.matches.map(({ orderCount, ...customer }) => ({
+    ...customer,
+    ...(orderCount !== undefined ? { ordersCount: orderCount } : {}),
+  }));
+}
+
 export interface CustomerPickerProps {
   value?: CustomerLookupItem | null;
   onSelect: (customer: CustomerLookupItem | null) => void;
@@ -64,9 +80,7 @@ export function CustomerPicker({
     queryKey: queryKeys.customers.lookup(debounced),
     queryFn: async () => {
       try {
-        return await api.get<CustomerLookupItem[]>('/customers/lookup', {
-          q: debounced,
-        });
+        return await lookupCustomers(debounced, debounced);
       } catch (err) {
         if (err instanceof ApiError && err.isNetworkError && offlineCandidates) {
           const lower = debounced.toLowerCase();
@@ -103,8 +117,7 @@ export function CustomerPicker({
       toast.success(`Customer ${created.fullName} created`);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        const matches = await api
-          .get<CustomerLookupItem[]>('/customers/lookup', { q: newPhone.trim() })
+        const matches = await lookupCustomers(newPhone.trim())
           .catch(() => []);
         setDupMatches(matches);
       } else {

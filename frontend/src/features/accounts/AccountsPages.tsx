@@ -125,7 +125,7 @@ export function ExpensesPage() {
   const [form, setForm] = useState({ expenseDate: toColomboDateInput(), categoryId: '', description: '', amount: '', paymentMethodId: '', notes: '' });
   const [receipt, setReceipt] = useState<UploadedAttachment | null>(null);
   const params = useMemo<ExpenseParams>(() => ({
-    page, limit: 20, sort: '-expenseDate', q: query.trim() || undefined,
+    page, limit: 20, sort: 'expenseDate:desc', q: query.trim() || undefined,
     categoryId: categoryId || undefined, methodId: methodId || undefined,
     approvalStatus: approvalStatus || undefined, from: from || undefined, to: to || undefined,
   }), [approvalStatus, categoryId, from, methodId, page, query, to]);

@@ -32,7 +32,11 @@ export interface DashboardResponse {
     supplierPayablesDue?: number;
     myEnteredOrders?: number;
     ownEnteredOrders?: number;
-    ordersByCourier?: Array<{ courier: string; count: number }>;
+    ordersByCourier?: Array<{
+      courierId: string;
+      courier: { id: string; name: string; code: string } | null;
+      count: number;
+    }>;
     ordersByStatus?: Array<{ status: string; count: number }>;
     ownFollowupQueue?: { overdue?: number; dueToday?: number };
   };

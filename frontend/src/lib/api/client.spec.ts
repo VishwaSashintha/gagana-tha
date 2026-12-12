@@ -37,6 +37,43 @@ describe('API client (TASK-097)', () => {
     expect(headers.get('Content-Type')).toBe('application/json');
   });
 
+  it('merges pagination metadata into paginated get data while keeping getWithMeta enveloped', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: { items: [{ id: 'expense-1' }] },
+          meta: { page: 2, limit: 10, total: 17, totalPages: 2 },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: { items: [{ id: 'expense-2' }] },
+          meta: { page: 1, limit: 10, total: 1, totalPages: 1 },
+        }),
+      );
+
+    const paginated = await api.get<{
+      items: Array<{ id: string }>;
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    }>('/expenses');
+    expect(paginated).toEqual({
+      items: [{ id: 'expense-1' }],
+      page: 2,
+      limit: 10,
+      total: 17,
+      totalPages: 2,
+    });
+
+    const enveloped = await api.getWithMeta<{ items: Array<{ id: string }> }>('/expenses');
+    expect(enveloped).toEqual({
+      data: { items: [{ id: 'expense-2' }] },
+      meta: { page: 1, limit: 10, total: 1, totalPages: 1 },
+    });
+  });
+
   it('uses single-flight refresh on concurrent 401 TOKEN_EXPIRED and retries once', async () => {
     setCsrfToken('csrf-token-1');
     let ordersCall = 0;

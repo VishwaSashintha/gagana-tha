@@ -71,7 +71,14 @@ describe('Deliveries Booking & BookingWorkerService', () => {
     const riskService = { assertBookingAllowed: jest.fn().mockResolvedValue(undefined) };
     const settingsService = { getValue: jest.fn().mockResolvedValue(true) };
     const auditService = { log: jest.fn().mockResolvedValue(undefined) };
-    const bookingQueue = { add: jest.fn().mockResolvedValue({ id: 'job-1' }) };
+    const bookingQueue = {
+      add: jest.fn(async (_name: string, _data: unknown, options: { jobId: string }) => {
+        if (options.jobId.includes(':')) {
+          throw new Error('Custom Id cannot contain :');
+        }
+        return { id: options.jobId };
+      }),
+    };
 
     const service = new DeliveriesService(
       prisma as never,
@@ -142,7 +149,7 @@ describe('Deliveries Booking & BookingWorkerService', () => {
     expect(bookingQueue.add).toHaveBeenCalledWith(
       'book-shipment',
       { shipmentId: 'shp-1', triggeredBy: 'u-1' },
-      { jobId: 'book:shp-1:attempt:1' },
+      { jobId: 'book-shp-1-attempt-1' },
     );
   });
 
@@ -260,7 +267,10 @@ describe('Deliveries Booking & BookingWorkerService', () => {
     expect(bookingQueue.add).toHaveBeenCalledWith(
       'book-shipment',
       expect.objectContaining({ shipmentId: 'shp-1', attemptNo: 2 }),
-      expect.objectContaining({ delay: 60_000 }),
+      expect.objectContaining({
+        delay: 60_000,
+        jobId: 'book-shp-1-attempt-2',
+      }),
     );
     expect(createSpy).toHaveBeenCalledTimes(1);
 

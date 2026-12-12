@@ -407,7 +407,7 @@ export class BookingWorkerService {
             { shipmentId, triggeredBy, attemptNo: attemptNo + 1 },
             {
               delay: delayMs,
-              jobId: `book:${shipmentId}:attempt:${attemptNo + 1}`,
+              jobId: `book-${shipmentId}-attempt-${attemptNo + 1}`,
             },
           );
         }

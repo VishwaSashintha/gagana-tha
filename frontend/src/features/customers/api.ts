@@ -114,12 +114,26 @@ export interface CustomerHistory {
     orderDate: string;
     status: string;
     total?: number | string;
-    paymentMethod?: string;
-    courier?: string;
-    outcome?: string;
+    paymentMethod?: CustomerHistoryReference | null;
+    courier?: CustomerHistoryReference | null;
+    outcome?: CustomerHistoryReference | null;
   }>;
   returns: Array<Record<string, unknown> & { id: string }>;
   callSummary: { attempts: number; unanswered: number };
+}
+
+export interface CustomerHistoryReference {
+  id: string;
+  name: string;
+  code?: string;
+  kind?: string;
+}
+
+export function getCustomerHistoryPaymentMethodLabel(
+  paymentMethod: CustomerHistoryReference | string | null | undefined,
+): string {
+  if (typeof paymentMethod === 'string') return paymentMethod;
+  return paymentMethod?.name ?? '—';
 }
 
 export interface RiskReview {

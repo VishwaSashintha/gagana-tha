@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AddressForm,
   ConfirmDialog,
@@ -10,6 +10,10 @@ import {
   ReasonDialog,
 } from '@/components/forms';
 import { ScanInput, UserPicker, VariantPicker } from '@/components/pickers';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function withQuery(ui: React.ReactElement) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -107,5 +111,44 @@ describe('Forms & Pickers (TASK-102)', () => {
     fireEvent.change(scan, { target: { value: 'SKU-100' } });
     fireEvent.keyDown(scan, { key: 'Enter' });
     expect(onScan).toHaveBeenCalledWith('SKU-100');
+  });
+
+  it('does not request courier cities when the selected connector does not support them', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    withQuery(
+      <AddressForm
+        value={{ addressLine: '', city: '', district: '' }}
+        onChange={vi.fn()}
+        courierId="unsupported-courier"
+        courierSupportsCities={false}
+      />,
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('requests courier cities only when the selected connector supports them', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ data: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    withQuery(
+      <AddressForm
+        value={{ addressLine: '', city: '', district: '' }}
+        onChange={vi.fn()}
+        courierId="supported-courier"
+        courierSupportsCities
+      />,
+    );
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/couriers/supported-courier/cities',
+        expect.any(Object),
+      ),
+    );
   });
 });

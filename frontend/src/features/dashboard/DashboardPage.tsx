@@ -427,8 +427,10 @@ function DashboardContent() {
             <h2 className="mb-4 font-semibold text-ink-950">{t('ordersByCourier')}</h2>
             <ul className="space-y-3">
               {ordersByCourier.map((item) => (
-                <li key={item.courier} className="flex items-center gap-3 text-sm">
-                  <span className="w-32 truncate text-n-700">{item.courier}</span>
+                <li key={item.courierId} className="flex items-center gap-3 text-sm">
+                  <span className="w-32 truncate text-n-700">
+                    {item.courier?.name || item.courierId}
+                  </span>
                   <span className="h-2 flex-1 overflow-hidden rounded-full bg-n-100">
                     <span
                       className="block h-full rounded-full bg-brand-500"

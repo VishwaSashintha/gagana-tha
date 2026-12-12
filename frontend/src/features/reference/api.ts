@@ -40,6 +40,9 @@ export interface CourierRef {
   code: string;
   integrationType: 'API' | 'MANUAL' | string;
   connectorKey?: string | null;
+  capabilities?: {
+    cities?: boolean;
+  };
   isDefault?: boolean;
   supportsCod?: boolean;
   defaultCharge?: string | null;
