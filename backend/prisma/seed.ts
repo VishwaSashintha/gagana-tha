@@ -18,14 +18,29 @@ async function seedAdminUser(
     throw new Error('Administrator role was not seeded');
   }
 
-  const email = process.env.SEED_ADMIN_EMAIL || 'admin@gaganatharu.lk';
-  const password = process.env.SEED_ADMIN_PASSWORD || 'ChangeMeNow!123';
+  const email = (process.env.SEED_ADMIN_EMAIL || 'adminudayanga@gagana098@').trim();
+  const password = process.env.SEED_ADMIN_PASSWORD || 'akash345()@gagana';
   const fullName = process.env.SEED_ADMIN_NAME || 'System Administrator';
 
   const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) return;
-
   const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
+  if (existing) {
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        fullName,
+        email,
+        passwordHash,
+        roleId: adminRoleId,
+        isActive: true,
+        mustChangePassword: false,
+        failedLoginCount: 0,
+        lockedUntil: null,
+        tokenVersion: { increment: 1 },
+      },
+    });
+    return;
+  }
   await prisma.user.create({
     data: {
       fullName,

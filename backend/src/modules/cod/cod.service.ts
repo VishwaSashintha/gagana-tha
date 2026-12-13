@@ -17,6 +17,7 @@ import {
   moneyRound2,
   toDecimal,
 } from '../../common/utils/money';
+import { tryNormalizeSlPhone } from '../../common/utils/phone';
 import {
   colomboEndOfDayUtc,
   colomboStartOfDayUtc,
@@ -183,11 +184,19 @@ export class CodService {
     }
     if (query.q?.trim()) {
       const q = query.q.trim();
+      const normalizedPhone = tryNormalizeSlPhone(q);
+      const phoneVariants = [
+        q,
+        ...(normalizedPhone ? [normalizedPhone] : []),
+        ...(normalizedPhone ? [`0${normalizedPhone.slice(3)}`] : []),
+      ];
       where.OR = [
         { order: { orderNumber: { contains: q, mode: 'insensitive' } } },
         { order: { customerName: { contains: q, mode: 'insensitive' } } },
-        { order: { phonePrimary: { contains: q, mode: 'insensitive' } } },
         { shipment: { waybillNumber: { contains: q, mode: 'insensitive' } } },
+        ...phoneVariants.map((phone) => ({
+          order: { phonePrimary: { contains: phone, mode: 'insensitive' as const } },
+        })),
       ];
     }
 

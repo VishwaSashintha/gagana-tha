@@ -44,6 +44,7 @@ import {
   UpdateTrackingRefDto,
 } from './dto/deliveries.dto';
 import { TrackingSyncService } from './tracking-sync.service';
+import { BookingWorkerService } from './booking-worker.service';
 
 const BOOKABLE_ORDER_STATUSES = new Set(['CONFIRMED', 'PROCESSING', 'READY_TO_DISPATCH']);
 
@@ -71,6 +72,7 @@ export class DeliveriesService {
     @InjectQueue(QUEUE_NAMES.COURIER_BOOKING)
     private readonly bookingQueue?: Queue,
     @Optional() private readonly returnsService?: ReturnsService,
+    @Optional() private readonly bookingWorker?: BookingWorkerService,
   ) {}
 
   async bookShipment(orderId: string, dto: BookShipmentDto, actor: AuthUser) {
@@ -154,6 +156,15 @@ export class DeliveriesService {
         { shipmentId: shipment.id, triggeredBy: actor.id },
         { jobId: `book-${shipment.id}-attempt-1` },
       );
+    }
+
+    if (courier.connectorKey === 'mock' && this.bookingWorker) {
+      await this.bookingWorker.processBooking(shipment.id, actor.id);
+      const confirmed = await this.prisma.shipment.findUnique({
+        where: { id: shipment.id },
+        include: this.shipmentInclude(),
+      });
+      if (confirmed) return this.serializeShipment(confirmed);
     }
 
     return this.serializeShipment(shipment);

@@ -17,6 +17,7 @@ out/
 coverage/
 playwright-report/
 test-results/
+frontend/e2e/screenshots/
 
 # Logs & OS
 *.log
@@ -34,4 +35,5 @@ frontend/public/workbox-*.js.map
 # IDE
 .vscode/*
 !.vscode/extensions.json
+!.vscode/mcp.json
 .idea/

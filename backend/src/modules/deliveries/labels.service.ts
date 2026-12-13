@@ -97,21 +97,23 @@ export class DeliveryLabelsService {
           const creds = this.couriersService.decryptCredentials(shipment.courier);
           pdfBuffer = await connector.getLabel(creds, shipment.waybillNumber);
 
-          const candidateKey = `labels/shipments/${shipment.id}.pdf`;
-          try {
-            await this.storageService.putObject(
-              candidateKey,
-              pdfBuffer,
-              'application/pdf',
-            );
-            await this.prisma.shipment.update({
-              where: { id: shipment.id },
-              data: { labelFileKey: candidateKey, labelFetchedAt: new Date() },
-            });
-          } catch (storeErr) {
-            this.logger.warn(
-              `Could not cache official label PDF to storage: ${(storeErr as Error).message}`,
-            );
+          if (shipment.courier.connectorKey !== 'mock') {
+            const candidateKey = `labels/shipments/${shipment.id}.pdf`;
+            try {
+              await this.storageService.putObject(
+                candidateKey,
+                pdfBuffer,
+                'application/pdf',
+              );
+              await this.prisma.shipment.update({
+                where: { id: shipment.id },
+                data: { labelFileKey: candidateKey, labelFetchedAt: new Date() },
+              });
+            } catch (storeErr) {
+              this.logger.warn(
+                `Could not cache official label PDF to storage: ${(storeErr as Error).message}`,
+              );
+            }
           }
         }
       }

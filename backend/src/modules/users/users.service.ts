@@ -51,6 +51,12 @@ export class UsersService {
     private readonly auditService: AuditService,
   ) {}
 
+  private isProtectedAdministratorEmail(email: string): boolean {
+    const protectedEmail =
+      process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+    return Boolean(protectedEmail && email.trim().toLowerCase() === protectedEmail);
+  }
+
   async list(query: ListUsersQueryDto) {
     const { page, limit, skip, take } = normalizePagination(query);
     const orderBy = parseSort(query.sort, USER_SORT_WHITELIST, {
@@ -131,6 +137,11 @@ export class UsersService {
 
   async create(dto: CreateUserDto, actor: AuthUser): Promise<StaffUserDto> {
     const email = dto.email.trim().toLowerCase();
+    if (this.isProtectedAdministratorEmail(email)) {
+      throw AppError.forbidden(
+        'The protected System Administrator identity cannot be replaced or recreated',
+      );
+    }
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
       throw AppError.conflict(
@@ -201,6 +212,11 @@ export class UsersService {
     });
     if (!existing) {
       throw AppError.notFound('User not found');
+    }
+    if (this.isProtectedAdministratorEmail(existing.email) && dto.phone !== undefined) {
+      throw AppError.forbidden(
+        'The protected System Administrator contact number cannot be changed',
+      );
     }
 
     if (existing.version !== dto.version) {
@@ -293,6 +309,11 @@ export class UsersService {
     });
     if (!existing) {
       throw AppError.notFound('User not found');
+    }
+    if (this.isProtectedAdministratorEmail(existing.email)) {
+      throw AppError.forbidden(
+        'The protected System Administrator account cannot be disabled',
+      );
     }
 
     if (existing.role.isSystem && existing.role.name === 'Administrator') {
@@ -389,6 +410,11 @@ export class UsersService {
     });
     if (!existing) {
       throw AppError.notFound('User not found');
+    }
+    if (this.isProtectedAdministratorEmail(existing.email)) {
+      throw AppError.forbidden(
+        'The protected System Administrator password cannot be reset',
+      );
     }
 
     const minLen = await this.getPasswordMinLength();

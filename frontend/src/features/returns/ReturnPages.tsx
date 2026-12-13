@@ -240,9 +240,12 @@ export function ReturnCreatePage({ orderId: initialOrderId, storeSaleId: initial
   const router = useRouter();
   const canCreate = usePermission('returns.create');
   const references = useReturnReferenceData();
-  const [source, setSource] = useState<ReturnSource>(initialSaleId ? 'STORE_SALE' : 'COURIER_ORDER');
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const validInitialOrderId = initialOrderId && uuidPattern.test(initialOrderId) ? initialOrderId : '';
+  const validInitialSaleId = initialSaleId && uuidPattern.test(initialSaleId) ? initialSaleId : '';
+  const [source, setSource] = useState<ReturnSource>(validInitialSaleId ? 'STORE_SALE' : 'COURIER_ORDER');
   const [search, setSearch] = useState('');
-  const [targetId, setTargetId] = useState(initialOrderId ?? initialSaleId ?? '');
+  const [targetId, setTargetId] = useState(validInitialOrderId || validInitialSaleId);
   const [reasonId, setReasonId] = useState('');
   const [initiatedBy, setInitiatedBy] = useState<'STAFF' | 'CUSTOMER'>('STAFF');
   const [returnDate, setReturnDate] = useState(toColomboDateInput());

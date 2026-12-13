@@ -14,7 +14,6 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm prisma:generate && pnpm build
-RUN pnpm prune --prod
 
 FROM base AS runner
 ENV NODE_ENV=production
@@ -33,4 +32,4 @@ EXPOSE 4000
 
 # API default: runs Prisma migrations then starts API server.
 # For the BullMQ worker service, override command with: node dist/worker.js (and WORKER=true)
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/src/main.js"]

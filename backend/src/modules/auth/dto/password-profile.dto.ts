@@ -1,9 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class ForgotPasswordDto {
   @ApiProperty({ example: 'user@gaganatharu.lk' })
-  @IsEmail()
+  @IsString()
+  @MinLength(1)
   email!: string;
 }
 

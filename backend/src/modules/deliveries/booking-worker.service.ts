@@ -205,7 +205,7 @@ export class BookingWorkerService {
 
       let labelFileKey: string | null = shipment.labelFileKey;
       let labelFetchedAt: Date | null = shipment.labelFetchedAt;
-      if (connector.capabilities.label) {
+      if (connector.capabilities.label && shipment.courier.connectorKey !== 'mock') {
         try {
           const pdfBuf = await connector.getLabel(creds, booked.waybill);
           const candidateKey = `labels/shipments/${shipment.id}.pdf`;

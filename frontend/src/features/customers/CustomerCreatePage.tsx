@@ -343,7 +343,7 @@ export function CustomerCreatePage() {
           <div className="max-h-64 space-y-2 overflow-y-auto">
             {matches.map((match) => (
               <div
-                key={match.customerId}
+                key={`${match.customerId}:${match.customerCode ?? ''}:${match.phone ?? match.phonePrimary ?? ''}`}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
               >
                 <div>

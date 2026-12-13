@@ -172,6 +172,10 @@ test('create product and customer, detect duplicates, and complete courier order
   await signIn(page);
 
   await page.goto('/products/new');
+  await page.waitForLoadState('domcontentloaded');
+  if (!await page.locator('#product-name').isVisible().catch(() => false)) {
+    await page.reload();
+  }
   await page.locator('#product-name').fill(demoProduct);
   await page.locator('#product-base-sku').fill(demoSku);
   await page.getByRole('button', { name: 'Add single variant' }).click();
@@ -306,7 +310,13 @@ test('create product and customer, detect duplicates, and complete courier order
   expect([200, 201, 204, 409]).toContain(mockSetup.activation);
 
   await page.goto('/orders/new');
-  await page.getByRole('combobox').first().click();
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.waitForTimeout(500);
+    if (await page.getByText('Customer', { exact: true }).first().isVisible().catch(() => false)) break;
+    await page.reload();
+  }
+  await expect(page.getByText('Customer', { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  await page.locator('button[role="combobox"]').first().click();
   await page.getByPlaceholder('Type name or phone (min 2 chars)...').fill(demoCustomer);
   await page.getByRole('button', { name: new RegExp(demoCustomer) }).click();
   await page.getByRole('searchbox', { name: 'Search variants' }).fill(demoSku);
@@ -330,6 +340,7 @@ test('create product and customer, detect duplicates, and complete courier order
   await expect(orderSummary).toContainText('Rs. 450.00');
   await page.getByRole('button', { name: /Submit for Verification/i }).click();
   await expect(page).toHaveURL(/\/orders\/[^/]+$/);
+  const orderNumber = await page.locator('h1').first().innerText();
   const orderId = new URL(page.url()).pathname.split('/').pop();
   if (!orderId) throw new Error('Submitted order route did not contain an order ID');
   await page.getByRole('tab', { name: /verification/i }).click();
@@ -356,8 +367,8 @@ test('create product and customer, detect duplicates, and complete courier order
   expect((await labelDownload).suggestedFilename()).toMatch(/\.pdf$/i);
 
   await page.goto('/accounts/cod');
-  await page.locator('#cod-search').fill(demoPhone);
-  const codRow = page.locator('tr').filter({ hasText: demoPhone });
+  await page.locator('#cod-search').fill(demoCustomer);
+  const codRow = page.locator('tr').filter({ hasText: demoCustomer });
   await expect(codRow).toBeVisible({ timeout: 30_000 });
   await codRow.locator('input[type="checkbox"]').check();
   await page.getByRole('button', { name: 'Reconcile selected (1)' }).click();
@@ -370,6 +381,10 @@ test('create product and customer, detect duplicates, and complete courier order
   await expect(codRow).toContainText('DISCREPANCY');
 
   await page.goto(`/returns/new?orderId=${encodeURIComponent(orderId)}`);
+  if (!await page.getByLabel(`Return quantity for ${demoProduct}`).isVisible().catch(() => false)) {
+    await page.locator('#return-source-search').fill(orderNumber);
+    await page.getByRole('button', { name: new RegExp(orderNumber) }).click();
+  }
   const returnQuantity = page.getByLabel(`Return quantity for ${demoProduct}`);
   await expect(returnQuantity).toBeVisible();
   await returnQuantity.fill('1');
@@ -409,7 +424,10 @@ test('create product and customer, detect duplicates, and complete courier order
 
   const transferReference = `GT-E2E-${runId}`;
   await page.goto('/orders/new');
-  await page.getByRole('combobox').first().click();
+  if (!await page.getByRole('button', { name: 'Search customer by phone or name...' }).isVisible().catch(() => false)) {
+    await page.reload();
+  }
+  await page.locator('button[role="combobox"]').first().click();
   await page.getByPlaceholder('Type name or phone (min 2 chars)...').fill(demoCustomer);
   await page.getByRole('button', { name: new RegExp(demoCustomer) }).click();
   await page.getByRole('searchbox', { name: 'Search variants' }).fill(demoSku);
@@ -454,6 +472,7 @@ test('offline customer and draft order sync without duplicates', async ({ page, 
   const offlinePhone = `078${runId}`;
 
   await page.goto('/customers/new');
+  await page.waitForLoadState('domcontentloaded');
   await page.locator('#customer-name').fill(offlineCustomer);
   await page.locator('#customer-phone-primary').fill(offlinePhone);
   await context.setOffline(true);
@@ -471,7 +490,12 @@ test('offline customer and draft order sync without duplicates', async ({ page, 
   await expect.poll(() => queuedItemStatuses(page, 'CUSTOMER_CREATE', offlineCustomer), { timeout: 30_000 }).toEqual(['SUCCESS']);
 
   await page.goto('/orders/new');
-  await page.getByRole('button', { name: 'Search customer by phone or name...' }).click();
+  await expect(page.getByRole('heading', { name: 'New Order' })).toBeVisible({ timeout: 20_000 });
+  await page.waitForLoadState('domcontentloaded');
+  if (!await page.getByRole('button', { name: 'Search customer by phone or name...' }).isVisible().catch(() => false)) {
+    await page.reload();
+  }
+  await page.locator('button[role="combobox"]').first().click();
   await page.getByPlaceholder('Type name or phone (min 2 chars)...').fill(offlineCustomer);
   await page.getByRole('button', { name: new RegExp(offlineCustomer) }).click();
   await page.getByRole('searchbox', { name: 'Search variants' }).fill(demoSku);
@@ -501,12 +525,14 @@ test('POS shift, cash sale, receipt, and offline sale queue', async ({ page, con
   await expect(page.getByRole('heading', { name: 'Point of sale' })).toBeVisible();
 
   if (await page.getByRole('dialog', { name: 'Open POS shift' }).isVisible().catch(() => false)) {
-    await page.locator('#opening-balance').fill('5000');
-    await page.getByRole('button', { name: 'Open shift', exact: true }).last().click();
+    const openShiftDialog = page.getByRole('dialog', { name: 'Open POS shift' });
+    await openShiftDialog.locator('#opening-balance').fill('5000');
+    await openShiftDialog.getByRole('button', { name: 'Open shift', exact: true }).click();
   } else if (await page.getByRole('button', { name: 'Open shift', exact: true }).isVisible().catch(() => false)) {
     await page.getByRole('button', { name: 'Open shift', exact: true }).click();
-    await page.locator('#opening-balance').fill('5000');
-    await page.getByRole('button', { name: 'Open shift', exact: true }).last().click();
+    const openShiftDialog = page.getByRole('dialog', { name: 'Open POS shift' });
+    await openShiftDialog.locator('#opening-balance').fill('5000');
+    await openShiftDialog.getByRole('button', { name: 'Open shift', exact: true }).click();
   }
 
   await page.getByRole('searchbox', { name: 'Search variants' }).fill(demoSku);

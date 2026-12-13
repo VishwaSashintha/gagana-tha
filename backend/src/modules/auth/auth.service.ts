@@ -61,6 +61,12 @@ export class AuthService {
     @Optional() private readonly emailService?: EmailService,
   ) {}
 
+  private isProtectedAdministratorEmail(email: string): boolean {
+    const protectedEmail =
+      process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+    return Boolean(protectedEmail && email.trim().toLowerCase() === protectedEmail);
+  }
+
   async login(
     dto: LoginDto,
     meta: { ip?: string | null; userAgent?: string | null },
@@ -427,6 +433,11 @@ export class AuthService {
 
   async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string }> {
     const email = dto.email.trim().toLowerCase();
+    if (this.isProtectedAdministratorEmail(email)) {
+      return {
+        message: 'If the account exists, an account recovery request will be handled by the system administrator',
+      };
+    }
     const user = await this.prisma.user.findUnique({
       where: { email },
       select: { id: true, fullName: true, email: true, isActive: true, deletedAt: true },
@@ -489,6 +500,9 @@ export class AuthService {
     ) {
       throw AppError.badRequest('Invalid or expired password reset token');
     }
+    if (this.isProtectedAdministratorEmail(record.user.email)) {
+      throw AppError.forbidden('The protected System Administrator credentials cannot be reset');
+    }
 
     const newHash = await argon2.hash(dto.newPassword, { type: argon2.argon2id });
 
@@ -540,6 +554,9 @@ export class AuthService {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: actor.id },
     });
+    if (this.isProtectedAdministratorEmail(user.email)) {
+      throw AppError.forbidden('The protected System Administrator password cannot be changed');
+    }
 
     const currentValid = await argon2.verify(user.passwordHash, dto.currentPassword);
     if (!currentValid) {
@@ -592,6 +609,14 @@ export class AuthService {
       where: { id: actor.id },
       include: { role: true },
     });
+    if (
+      this.isProtectedAdministratorEmail(before.email)
+      && dto.phone !== undefined
+    ) {
+      throw AppError.forbidden(
+        'The protected System Administrator contact number cannot be changed',
+      );
+    }
 
     const normalizedPhone =
       dto.phone !== undefined

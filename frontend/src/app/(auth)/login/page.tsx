@@ -66,7 +66,7 @@ function LoginForm() {
           </label>
           <Input
             id="login-email"
-            type="email"
+            type="text"
             autoComplete="username"
             required
             value={email}

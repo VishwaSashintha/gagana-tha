@@ -328,7 +328,7 @@ export function CodPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const params = useMemo<CodParams>(() => ({
-    page, limit: 20, sort: '-createdAt', q: query.trim() || undefined,
+    page, limit: 20, sort: 'createdAt:desc', q: query.trim() || undefined,
     courierId: courierId || undefined, settlementStatus: settlementStatus || undefined,
     collectionStatus: collectionStatus || undefined, from: from || undefined, to: to || undefined,
   }), [collectionStatus, courierId, from, page, query, settlementStatus, to]);
