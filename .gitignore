@@ -14,11 +14,11 @@ build/
 out/
 
 # Testing & coverage
-coverage/
-playwright-report/
-test-results/
-frontend/e2e/screenshots/
-frontend/playwright/.auth/
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/e2e/screenshots/
+**/playwright/.auth/
 
 # Logs & OS
 *.log
@@ -34,7 +34,10 @@ frontend/public/workbox-*.js
 frontend/public/workbox-*.js.map
 
 # IDE
-.vscode/*
-!.vscode/extensions.json
-!.vscode/mcp.json
+.vscode/
 .idea/
+
+# Local tooling state
+.playwright-mcp/
+**/.tsupgrader/
+**/tsconfig.tsbuildinfo

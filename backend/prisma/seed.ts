@@ -1,3 +1,5 @@
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { seedCouriers } from './seed-data/couriers';
@@ -7,7 +9,13 @@ import { seedRoles } from './seed-data/roles';
 import { seedSettingsAndNotifications } from './seed-data/settings';
 import { seedLabelTemplates } from './seed-data/templates';
 
-const prisma = new PrismaClient();
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error('DATABASE_URL is required');
+}
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString }),
+});
 
 async function seedAdminUser(
   roleMap: Map<string, string>,

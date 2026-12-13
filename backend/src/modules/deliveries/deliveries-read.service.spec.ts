@@ -77,6 +77,56 @@ describe('DeliveriesReadService (DEL-01, DEL-02, DEL-12, DEL-14)', () => {
     });
   });
 
+  it('searches active shipments by sticker number', async () => {
+    const prisma = {
+      shipment: {
+        findMany: jest.fn().mockResolvedValue([]),
+        count: jest.fn().mockResolvedValue(0),
+      },
+    };
+    const service = new DeliveriesReadService(prisma as never);
+
+    await service.list({
+      filter: 'BOOKED',
+      q: 'STICKER-2042',
+      page: 1,
+      limit: 20,
+    });
+
+    expect(prisma.shipment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: [
+            {
+              OR: expect.arrayContaining([
+                {
+                  waybillNumber: {
+                    contains: 'STICKER-2042',
+                    mode: 'insensitive',
+                  },
+                },
+                {
+                  stickerNumber: {
+                    contains: 'STICKER-2042',
+                    mode: 'insensitive',
+                  },
+                },
+                {
+                  order: {
+                    phonePrimary: {
+                      contains: 'STICKER-2042',
+                      mode: 'insensitive',
+                    },
+                  },
+                },
+              ]),
+            },
+          ],
+        }),
+      }),
+    );
+  });
+
   it('DEL-12 hides booking request/response payloads from non-admin staff', async () => {
     const prisma = {
       shipment: { findUnique: jest.fn().mockResolvedValue({ id: 'shp-1' }) },

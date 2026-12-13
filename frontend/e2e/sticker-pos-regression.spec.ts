@@ -74,4 +74,36 @@ test('courier sync opens an internal thermal label and records its sticker numbe
   await expect(page.getByText(/Shipping label opened for .*\(\d+\)/)).toBeVisible();
   await expect(firstBookedCard).toContainText(/Sticker \d+/);
   await expect(firstBookedCard).toContainText('Label opened');
+
+  const orderNumber = (await firstBookedCard.locator('p').first().innerText())
+    .split(' · ')[0]
+    .trim();
+  const cardText = await firstBookedCard.innerText();
+  const stickerNumber = cardText.match(/Sticker (\d+)/)?.[1];
+  const waybillNumber = cardText.match(/Waybill ([^\s]+)/)?.[1];
+  expect(stickerNumber).toBeTruthy();
+  expect(waybillNumber).toBeTruthy();
+
+  const orderLookup = await page.evaluate(async (number) => {
+    const response = await fetch(`/api/v1/deliveries?q=${encodeURIComponent(number)}&limit=1`);
+    const envelope = await response.json() as {
+      data?: { items?: Array<{ phonePrimary?: string | null }> };
+    };
+    return { status: response.status, phone: envelope.data?.items?.[0]?.phonePrimary };
+  }, orderNumber);
+  expect(orderLookup.status).toBe(200);
+  expect(orderLookup.phone).toBeTruthy();
+
+  await page.goto('/deliveries');
+  const search = page.locator('#delivery-search');
+  for (const term of [orderLookup.phone!, waybillNumber!, stickerNumber!]) {
+    const resultPromise = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return url.pathname.endsWith('/api/v1/deliveries') && url.searchParams.get('q') === term;
+    });
+    await search.fill(term);
+    const result = await resultPromise;
+    expect(result.status()).toBe(200);
+    await expect(page.getByRole('link', { name: orderNumber, exact: true })).toBeVisible();
+  }
 });

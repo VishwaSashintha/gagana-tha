@@ -61,6 +61,23 @@ Confirm Docker is running with `docker info`, not only `docker --version`.
 
 Open `http://localhost:3000`. Sign in with the administrator values configured in `backend/.env`. The application opens at `/login`; public self-registration is not provided. Protected routes and APIs remain authenticated, including during tests.
 
+## Docker Compose setup
+
+From `backend/`, configure `backend/.env` as described above, then start PostgreSQL, Redis, the API, and the background worker:
+
+```powershell
+docker compose up -d --build
+docker compose ps
+```
+
+The API is available at `http://localhost:4000`; PostgreSQL and Redis are available on their local development ports. The API container applies pending migrations at startup. Prisma 7 does not automatically seed after `migrate reset`, so seed explicitly when needed:
+
+```powershell
+docker compose exec api pnpm prisma:seed
+```
+
+Run the frontend separately from `frontend/` with `pnpm dev`. Stop the containers with `docker compose down`; do not add `-v` unless you intentionally want to delete the local database and Redis volumes.
+
 ## Environment variables
 
 Backend variables are documented in `backend/.env.example`. The important groups are:
@@ -74,11 +91,24 @@ Backend variables are documented in `backend/.env.example`. The important groups
 
 Frontend variables are in `frontend/.env.example`. Only `NEXT_PUBLIC_*` values are sent to the browser. Never place secrets in a `NEXT_PUBLIC_*` variable.
 
+The complete variable-name inventory (values intentionally omitted) is:
+
+- Backend: `NODE_ENV`, `PORT`, `TZ`, `APP_URL`, `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `CSRF_SECRET`, `SUPER_ADMIN_PASSCODE`, `ENCRYPTION_KEY`, `COOKIE_SECURE`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`, `SIGNED_URL_TTL_SECONDS`, `UPLOAD_MAX_BYTES`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `THROTTLE_LIMIT`, `THROTTLE_TTL`, `COURIER_TRACKING_POLL_CRON`, `BACKUP_CRON`, `BACKUP_RETENTION_DAILY`, `BACKUP_RETENTION_MONTHLY`, `PG_DUMP_PATH`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`, `LOG_LEVEL`, `SENTRY_DSN`, `WORKER`.
+- Frontend: `BACKEND_INTERNAL_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_DEFAULT_LOCALE`, `NEXT_PUBLIC_OFFLINE_MAX_HOURS`, `NEXT_PUBLIC_SYNC_INTERVAL_SECONDS`, `NEXT_PUBLIC_IDLE_TIMEOUT_MINUTES`, `NEXT_PUBLIC_SENTRY_DSN`.
+
 The standard rate limit is 100 requests per 60 seconds. For a local automated browser run only, it may be raised in ignored `backend/.env` (for example `THROTTLE_LIMIT=1000`) and the API container restarted. Keep a deliberate, production-appropriate limit in production; do not disable throttling or bypass authentication/CSRF.
 
 ## Login, roles, and administrator protection
 
-The seed creates the System Administrator role and the system roles Manager, Order Checker, and Data Entry. Administrators can create additional roles, including a POS-focused role, from Staff Management. Permissions are enforced by the API, not only hidden in the interface.
+| Role | Intended access |
+|---|---|
+| Administrator | Full system access, including staff, security, and settings; protect the seeded administrator account. |
+| Manager | Operational supervision; financial reports and administrator security are not granted by default. |
+| Order Checker | Reviews customer risk and verifies submitted orders. |
+| Data Entry | Creates customers, leads, orders, and store sales, with limited operational access. |
+| POS User / Order Manager | Custom roles created in Staff Management by granting only the required POS, sales, or order permissions. |
+
+The seed creates the system roles Administrator, Manager, Order Checker, and Data Entry. Administrators can create additional roles, including POS-focused and order-management roles, from Staff Management. Permissions are enforced by the API, not only hidden in the interface.
 
 The seeded administrator identity is protected from ordinary profile/staff changes. `SUPER_ADMIN_PASSCODE` is required for designated protected business-profile changes; it is not a login password and is never returned by settings APIs. Updating seed credentials requires updating the local secret configuration and reseeding deliberately.
 
@@ -139,4 +169,4 @@ The internal connector contract currently expects a shipment request containing 
 
 ## Fresh local database
 
-`pnpm prisma migrate reset --force` is destructive: it drops local data, reapplies migrations, and runs the seed. Use it only when `DATABASE_URL` is confirmed to point to the intended local development database. It leaves baseline roles/settings and the seeded administrator, but no customer/order/sales demo records. Never run this command against a production or shared database.
+`pnpm exec prisma migrate reset --force` is destructive: it drops local data and reapplies migrations. Prisma 7 does not automatically run the seed after reset; run `pnpm prisma:seed` explicitly afterward to restore baseline roles, permissions, settings, and the configured administrator. Use these commands only after confirming `DATABASE_URL` points to the intended local development database. The seed does not create customer/order/sales demo records. Never run reset against a production or shared database.

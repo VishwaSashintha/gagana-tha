@@ -24,9 +24,6 @@
     "prisma:seed": "prisma db seed",
     "openapi:export": "nest build && node dist/src/scripts/export-openapi.js"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1188.0",
     "@aws-sdk/s3-request-presigner": "^3.1188.0",
@@ -39,7 +36,8 @@
     "@nestjs/schedule": "^6.0.0",
     "@nestjs/swagger": "^11.0.0",
     "@nestjs/throttler": "^6.8.0",
-    "@prisma/client": "^6.19.3",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "argon2": "^0.45.2",
     "bullmq": "^6.7.13",
     "bwip-js": "^4.11.4",
@@ -48,6 +46,7 @@
     "cookie-parser": "^1.4.7",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
+    "dotenv": "18.0.10",
     "exceljs": "^4.4.0",
     "express": "5.1.0",
     "fast-csv": "^5.0.8",
@@ -60,6 +59,7 @@
     "pdfkit": "0.17.2",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
+    "pg": "8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"
@@ -75,6 +75,7 @@
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
+    "@types/pg": "8.23.1",
     "@types/pdfkit": "^0.17.7",
     "@types/supertest": "^7.2.1",
     "cross-env": "^10.1.0",
@@ -83,7 +84,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "jest": "^30.5.2",
     "prettier": "^3.10.2",
-    "prisma": "^6.19.3",
+    "prisma": "7.10.1",
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
     "tsx": "^4.23.15",

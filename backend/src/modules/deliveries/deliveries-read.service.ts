@@ -164,6 +164,7 @@ export class DeliveriesReadService {
         {
           OR: [
             { waybillNumber: { contains: q, mode: 'insensitive' } },
+            { stickerNumber: { contains: q, mode: 'insensitive' } },
             { merchantReference: { contains: q, mode: 'insensitive' } },
             { order: { orderNumber: { contains: q, mode: 'insensitive' } } },
             { order: { customerName: { contains: q, mode: 'insensitive' } } },
