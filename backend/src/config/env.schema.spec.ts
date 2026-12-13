@@ -12,13 +12,41 @@ describe('env.schema and redis configuration', () => {
     JWT_ACCESS_SECRET: 'a'.repeat(48),
     JWT_REFRESH_SECRET: 'b'.repeat(48),
     CSRF_SECRET: 'c'.repeat(32),
+    SUPER_ADMIN_PASSCODE: 'test-passcode-value',
     ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
+    SEED_ADMIN_EMAIL: 'admin@example.test',
+    SEED_ADMIN_PASSWORD: 'test-seed-password-123',
   };
 
   it('validates complete environment config', () => {
     const parsed = validateEnv(validEnv);
     expect(parsed.PORT).toBe(4000);
     expect(parsed.TZ).toBe('Asia/Colombo');
+  });
+
+  it('accepts the configured local administrator username as a login identifier', () => {
+    const parsed = validateEnv({
+      ...validEnv,
+      SEED_ADMIN_EMAIL: 'adminudayanga@gagana098@',
+    });
+
+    expect(parsed.SEED_ADMIN_EMAIL).toBe('adminudayanga@gagana098@');
+  });
+
+  it('requires explicit seed administrator credentials', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        SEED_ADMIN_EMAIL: undefined,
+      }),
+    ).toThrow(/SEED_ADMIN_EMAIL/);
+
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        SEED_ADMIN_PASSWORD: undefined,
+      }),
+    ).toThrow(/SEED_ADMIN_PASSWORD/);
   });
 
   it('throws on invalid ENCRYPTION_KEY length or short JWT secrets', () => {
@@ -35,6 +63,22 @@ describe('env.schema and redis configuration', () => {
         JWT_ACCESS_SECRET: 'too-short',
       }),
     ).toThrow(/Invalid environment configuration/);
+  });
+
+  it('requires a sufficiently long SUPER_ADMIN_PASSCODE without echoing its value', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        SUPER_ADMIN_PASSCODE: undefined,
+      }),
+    ).toThrow(/SUPER_ADMIN_PASSCODE/);
+
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        SUPER_ADMIN_PASSCODE: 'short',
+      }),
+    ).toThrow(/SUPER_ADMIN_PASSCODE/);
   });
 
   it('supports both redis:// and rediss:// TLS URLs', () => {

@@ -1,10 +1,16 @@
+import { ConfigService } from '@nestjs/config';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { ErrorCodes } from '../../common/errors/error-codes';
+import { AppConfiguration } from '../../config/configuration';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { UsersService } from './users.service';
 
 describe('UsersService (USR-01..09)', () => {
+  const configService = {
+    get: jest.fn().mockReturnValue('system-admin@gt.lk'),
+  } as unknown as ConfigService<AppConfiguration, true>;
+
   const adminActor: AuthUser = {
     id: 'admin-1',
     email: 'admin@gt.lk',
@@ -40,7 +46,7 @@ describe('UsersService (USR-01..09)', () => {
     } as unknown as PrismaService;
     const audit = { log: jest.fn() } as unknown as AuditService;
 
-    const service = new UsersService(prisma, audit);
+    const service = new UsersService(prisma, audit, configService);
     await expect(
       service.create(
         {
@@ -59,6 +65,7 @@ describe('UsersService (USR-01..09)', () => {
       user: {
         findFirst: jest.fn().mockResolvedValue({
           id: 'admin-2',
+          email: 'other-admin@gt.lk',
           isActive: true,
           version: 1,
           roleId: 'role-admin',
@@ -69,7 +76,7 @@ describe('UsersService (USR-01..09)', () => {
     } as unknown as PrismaService;
     const audit = { log: jest.fn() } as unknown as AuditService;
 
-    const service = new UsersService(prisma, audit);
+    const service = new UsersService(prisma, audit, configService);
     await expect(service.deactivate('admin-2', {}, adminActor)).rejects.toMatchObject({
       code: ErrorCodes.CONFLICT,
     });
@@ -86,9 +93,51 @@ describe('UsersService (USR-01..09)', () => {
       },
     } as unknown as PrismaService;
     const audit = { log: jest.fn() } as unknown as AuditService;
-    const service = new UsersService(prisma, audit);
+    const service = new UsersService(prisma, audit, configService);
 
     const rows = await service.lookup({ q: 'Amal' });
     expect(rows).toEqual([{ id: 'u1', fullName: 'Amal Perera', roleName: 'Data Entry' }]);
+  });
+
+  it('blocks staff actions that could change or disable the configured administrator', async () => {
+    const protectedUser = {
+      id: 'system-admin',
+      email: 'system-admin@gt.lk',
+      isActive: true,
+      version: 1,
+      roleId: 'role-admin',
+      role: { id: 'role-admin', name: 'Administrator', isSystem: true },
+    };
+    const updateUser = jest.fn();
+    const prisma = {
+      user: {
+        findFirst: jest.fn().mockResolvedValue(protectedUser),
+        update: updateUser,
+      },
+    } as unknown as PrismaService;
+    const audit = { log: jest.fn() } as unknown as AuditService;
+    const service = new UsersService(prisma, audit, configService);
+
+    await expect(
+      service.update(
+        protectedUser.id,
+        { version: 1, phone: '0771234567' },
+        nonAdminActor,
+      ),
+    ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
+    await expect(
+      service.deactivate(protectedUser.id, {}, nonAdminActor),
+    ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
+    await expect(
+      service.resetPassword(
+        protectedUser.id,
+        { newPassword: 'ReplacementPassword1' },
+        nonAdminActor,
+      ),
+    ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
+    await expect(
+      service.revokeSessions(protectedUser.id, nonAdminActor),
+    ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
+    expect(updateUser).not.toHaveBeenCalled();
   });
 });

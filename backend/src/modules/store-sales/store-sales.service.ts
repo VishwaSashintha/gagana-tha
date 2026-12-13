@@ -5,6 +5,7 @@ import {
   PaymentKind,
   PaymentRecordStatus,
   Prisma,
+  RecordStatus,
   ShiftStatus,
 } from '@prisma/client';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
@@ -255,7 +256,13 @@ export class StoreSalesService {
 
     const variantIds = Array.from(new Set(dto.items.map((i) => i.variantId)));
     const variants = await this.prisma.productVariant.findMany({
-      where: { id: { in: variantIds }, deletedAt: null },
+      where: {
+        id: { in: variantIds },
+        deletedAt: null,
+        status: RecordStatus.ACTIVE,
+        showInPos: true,
+        product: { deletedAt: null, status: RecordStatus.ACTIVE, showInPos: true },
+      },
       include: { product: { select: { id: true, name: true, status: true } } },
     });
     const variantMap = new Map(variants.map((v) => [v.id, v]));

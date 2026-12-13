@@ -14,6 +14,8 @@ import {
   UpdateStatusMappingsDto,
 } from './dto/couriers.dto';
 import { StatusMappingService } from './status-mapping.service';
+import { StickerBatchesService } from './sticker-batches.service';
+import { CreateStickerBatchDto, UpdateStickerBatchDto } from './dto/sticker-batches.dto';
 
 @ApiTags('Couriers')
 @Controller('couriers')
@@ -21,6 +23,7 @@ export class CouriersController {
   constructor(
     private readonly couriersService: CouriersService,
     private readonly statusMappingService: StatusMappingService,
+    private readonly stickerBatchesService: StickerBatchesService,
   ) {}
 
   @Get('connectors')
@@ -42,6 +45,41 @@ export class CouriersController {
   @ApiOperation({ summary: 'CRR-01: List couriers' })
   list(@Query() query: ListCouriersQueryDto) {
     return this.couriersService.list(query);
+  }
+
+  @Get('sticker-batches/status')
+  @RequirePermissions('couriers.view', 'deliveries.view', 'orders.view')
+  @ApiOperation({ summary: 'Get courier sticker-batch readiness' })
+  stickerBatchStatus() {
+    return this.stickerBatchesService.getStatus();
+  }
+
+  @Get('sticker-batches')
+  @RequirePermissions('couriers.view', 'deliveries.view')
+  @ApiOperation({ summary: 'List courier sticker-number batches' })
+  listStickerBatches() {
+    return this.stickerBatchesService.list();
+  }
+
+  @Post('sticker-batches')
+  @RequirePermissions('couriers.manage')
+  @ApiOperation({ summary: 'Create or replace the active sticker range for a courier' })
+  createStickerBatch(
+    @Body() dto: CreateStickerBatchDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.stickerBatchesService.create(dto, actor);
+  }
+
+  @Patch('sticker-batches/:id')
+  @RequirePermissions('couriers.manage')
+  @ApiOperation({ summary: 'Activate or deactivate a sticker-number batch' })
+  updateStickerBatch(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: UpdateStickerBatchDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.stickerBatchesService.update(id, dto, actor);
   }
 
   @Post()

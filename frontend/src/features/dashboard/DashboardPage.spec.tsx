@@ -17,6 +17,9 @@ vi.mock('next/navigation', () => ({
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
 }));
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => ({ data: undefined }),
+}));
 vi.mock('@/lib/auth/session', () => ({
   useSession: () => ({ user: null, permissions: [] }),
 }));

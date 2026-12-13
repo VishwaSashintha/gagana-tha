@@ -133,6 +133,7 @@ Role variants (render only returned blocks): Admin/Manager full; **Order Checker
 | `/customers/[id]` | CUS-03..15, RSK-01..03, CRD-02 | Tabs: Overview (stats cards, flags list with resolve, notes) · Addresses (CRUD, default) · Orders & returns (CUS-06) · Risk (indicators, reviews timeline, **Record review** form: decision, reason, notes; manual label change with reason for `customers.risk_manage`) · Credit (if enabled). Archive/restore actions |
 
 ### 2.5 Store Sales, POS, Shifts, Credit
+POS searches and sale validation require both the product and variant to be active and POS-visible. Disabling POS visibility does not archive the product or affect courier-order availability.
 | Route | API | UI / V / S |
 |---|---|---|
 | `/store-sales` | SS-01, SS-07, SS-06 | List with external-ref column; filter by shift, credit, payment status; row → detail |
@@ -225,6 +226,7 @@ Allocation: (●) by value ( ) by quantity           Items 7,200.00 | Landed 0.0
 | `/staff/roles/[id]` | ROL-03, ROL-05, ROL-07 | **Permission matrix**: rows = modules, columns = View · Create · Update · Approve/Verify/Confirm · Reject · Archive/Delete · Export · Print · Manage-settings · Special (each cell = a permission key; unavailable cells blank; financial keys marked ₨). Bulk row/column toggles; sticky save bar with diff count; Administrator role read-only; warning when editing own role |
 
 ### 2.13 System Settings
+Courier sticker-batch settings show range readiness and manage sequential ranges per courier; assigned numbers are retained when a range is deactivated. API-courier A4/A6 labels use the carrier PDF, while the explicit 100×150 mm thermal format is an internal Gagana Tharu label, not a carrier-issued waybill.
 | Route | API | UI |
 |---|---|---|
 | `/settings` | – | Grid of sections: Business · Numbering · Workflow & Leads · Inventory & Costing · Risk thresholds · Payment methods · Delivery charges · Discounts · Order statuses · Risk labels · Lead sources · Follow-up statuses · Call outcomes · Expense categories · Return reasons · Cash-out reasons · Payment terms · Registers & POS · Credit · Product categories · Attributes · Barcode & SKU · Label templates · **Couriers** · Notifications · Backups · Imports · Change history |

@@ -88,6 +88,7 @@ import { PrismaModule } from './prisma/prisma.module';
               'req.body.password',
               'req.body.currentPassword',
               'req.body.newPassword',
+              'req.body.superAdminPasscode',
               'req.body.credentials',
               'req.body.webhookSecret',
               'res.headers["set-cookie"]',
@@ -108,16 +109,6 @@ import { PrismaModule } from './prisma/prisma.module';
               name: 'default',
               ttl: throttle.ttl * 1000,
               limit: throttle.limit,
-            },
-            {
-              name: 'login',
-              ttl: 60_000,
-              limit: 10,
-            },
-            {
-              name: 'webhooks',
-              ttl: 60_000,
-              limit: 300,
             },
           ],
         };

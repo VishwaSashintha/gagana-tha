@@ -188,6 +188,26 @@ export class DeliveriesController {
     res.send(buffer);
   }
 
+  @Post('shipments/:id/label-printed')
+  @RequirePermissions('deliveries.print_label')
+  @ApiOperation({ summary: 'Record that a shipment label was opened for printing' })
+  markLabelPrinted(
+    @Param('id', ParseUuidPipe) shipmentId: string,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.deliveriesService.markLabelPrinted(shipmentId, actor);
+  }
+
+  @Post('shipments/:id/assign-sticker')
+  @RequirePermissions('deliveries.print_label')
+  @ApiOperation({ summary: 'Assign the next available courier sticker number' })
+  assignStickerNumber(
+    @Param('id', ParseUuidPipe) shipmentId: string,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.deliveriesService.assignStickerNumber(shipmentId, actor);
+  }
+
   @Post('shipments/labels')
   @RequirePermissions('deliveries.print_label')
   @ApiOperation({ summary: 'DEL-11: Batch merge shipment labels PDF' })

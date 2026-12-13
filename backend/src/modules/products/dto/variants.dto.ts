@@ -123,6 +123,11 @@ export class UpdateVariantDto {
   @IsEnum(RecordStatus)
   status?: RecordStatus;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  showInPos?: boolean;
+
   @ApiProperty({ minimum: 1 })
   @Type(() => Number)
   @IsInt()
@@ -234,6 +239,16 @@ export class SearchVariantsQueryDto {
   @IsUUID()
   supplierId?: string;
 
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
+  @IsBoolean()
+  forPos?: boolean;
+
   @ApiPropertyOptional({ default: 20, minimum: 1, maximum: 50 })
   @IsOptional()
   @Type(() => Number)
@@ -255,4 +270,14 @@ export class VariantLookupQueryDto {
   @IsString()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : undefined))
   sku?: string;
+
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
+  @IsBoolean()
+  forPos?: boolean;
 }

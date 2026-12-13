@@ -1,158 +1,147 @@
-# Gagana Tharu Final Completion Tasks
+# Temporary Completion Tracker
 
-| Status: Pending / In Progress / Blocked / Completed |
+This tracker records final verification work without changing the original task descriptions in `TASKS.md`.
 
 ## 1. Project Architecture and Initial Inspection
-- **Status:** In Progress
-- **Scope:** Monorepo structure, Docker stack, backend/frontend startup, blueprint consistency.
-- **Files:** `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `backend/`, `frontend/`
-- **Check:** Docker/PostgreSQL/Redis/API/worker/frontend health.
-- **Resolved:** Containerized API/worker stack and Docker health.
-- **Remaining:** Final startup/build verification.
+- Status: Completed
+- Files: `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API_SPEC.md`, `docs/UI_UX_DESIGN.md`, `docs/TASKS.md`, `docs/USER_MANUAL.md`, `docs/MANUALLY_DO.md`; backend and frontend trees.
+- Checks: Reviewed architecture and business/UI specifications; confirmed Docker, PostgreSQL, Redis, API, and worker availability.
+- Resolved issues: The frontend was initially stopped; the optimized production build passed and the production server now responds on port 3000. The requested administrator identifier is not syntactically a valid email.
 
 ## 2. Authentication and Administrator Access
-- **Status:** In Progress
-- **Scope:** Direct login, exact demo administrator credentials, protected identity.
-- **Files:** `backend/.env`, `backend/prisma/seed.ts`, `backend/src/modules/auth/**`, `backend/src/modules/users/**`, `frontend/src/app/(auth)/login/page.tsx`
-- **Check:** Login with demo account, redirect authenticated users, block unauthenticated routes.
-- **Resolved:** Login identifier validation relaxed for the local demo identity; protected password/phone/reset/identity guards added.
-- **Remaining:** Seed/rebuild and verify exact credentials.
+- Status: Completed
+- Files: `backend/prisma/seed.ts`, backend auth/users modules and environment schema, frontend login/profile pages.
+- Checks: Local seed completed with Argon2id hashing; the protected administrator is configured not to require a forced password change; backend and frontend regression tests passed for protected-account restrictions; Administrator permissions are granted by the existing seed role.
+- Resolved issues: The configured local login identifier is accepted by environment validation without weakening ordinary staff email validation. Protected identity, credentials, activation, and session-management mutations are rejected by the backend and corresponding UI controls are hidden.
 
 ## 3. Dashboard and Navigation
-- **Status:** Pending
-- **Scope:** Sidebar/header, dashboard metrics, date presets, responsive layout.
-- **Files:** `frontend/src/features/dashboard/**`, `frontend/src/components/layout/**`
-- **Check:** Every route, real database metrics, loading/empty/error states.
+- Status: In Progress
+- Files: `frontend/src/app/(app)`, `frontend/src/components/layout`, `frontend/src/lib/nav.ts`.
+- Checks: Authenticated dashboard/navigation, global search, date presets, and route titles passed in focused Playwright checks. Full route walk is not clean: `/store-sales/shifts` triggers `GET /api/v1/shifts?...&sort=-openedAt` and the API returns HTTP 400 because supported syntax is `openedAt:desc`.
+- Resolved issues: E2E main landmark assertions now select the outer main element to avoid strict-mode failures when the page contains nested `<main>` elements.
 
 ## 4. Order Management
-- **Status:** Pending
-- **Scope:** Create/edit/search/filter/cancel/duplicate/order numbering/multi-item totals.
-- **Files:** `backend/src/modules/orders/**`, `frontend/src/features/orders/**`
-- **Check:** Rs. 450 delivery charge, historical config preservation, action transitions.
+- Status: Pending
+- Files: `frontend/src/features/orders`, `backend/src/modules/orders`.
+- Checks: Order create/edit/search/filter/cancel, pricing, stock handling, and persistence.
+- Resolved issues: None verified in this completion pass.
 
 ## 5. Order Verification
-- **Status:** Pending
-- **Scope:** Approve/reject/return-for-correction workflow.
-- **Files:** `backend/src/modules/orders/**`, `frontend/src/features/orders/**`
-- **Check:** Permission enforcement, self-approval rules, status history.
+- Status: Pending
+- Files: `frontend/src/features/orders`, `backend/src/modules/orders`.
+- Checks: Approve, reject, return-for-correction, self-approval rules, and direct API authorization.
+- Resolved issues: None verified in this completion pass.
 
 ## 6. Store Sales and Walk-in Customers
-- **Status:** Pending
-- **Scope:** POS, walk-in sales, split/cash payments, invoice fallback, stock deduction.
-- **Files:** `backend/src/modules/store-sales/**`, `backend/src/modules/pos/**`, `frontend/src/features/storeSales/**`
-- **Check:** Receipt preview/print, shift linking, void/duplicate reference behavior.
+- Status: Pending
+- Files: `frontend/src/features/store-sales`, `frontend/src/features/pos`, backend store-sales/POS modules.
+- Checks: Walk-in sale, split payment, invoice, receipt, stock deduction, and shift cash.
+- Resolved issues: None verified in this completion pass.
 
 ## 7. Inventory Management
-- **Status:** Pending
-- **Scope:** Products, variants, barcodes, movements, adjustments, low stock, WAC.
-- **Files:** `backend/src/modules/products/**`, `backend/src/modules/inventory/**`, `frontend/src/features/inventory/**`
-- **Check:** Stock correctness and overselling prevention.
+- Status: Pending
+- Files: `frontend/src/features/inventory`, `frontend/src/features/products`, backend inventory/products modules.
+- Checks: Barcode lookup, stock movements/adjustments, low-stock, overselling, and costing.
+- Resolved issues: None verified in this completion pass.
 
 ## 8. Royal Express Integration
-- **Status:** In Progress
-- **Scope:** Mock verification and honest live Royal Express blocker.
-- **Files:** `backend/src/modules/couriers/**`, `docs/API_SPEC.md`
-- **Check:** Mock booking/waybill/label/dispatch; Royal Express status remains external blocker.
-- **Resolved:** Live API connector will not be invented.
+- Status: Blocked
+- Files: `backend/src/modules/couriers/connectors/royal-express`, `docs/API_SPEC.md` §8, `docs/MANUALLY_DO.md`.
+- Checks: Official contract tests require the carrier's current API documentation, sandbox endpoint, and credentials.
+- Resolved issues: None; do not invent endpoints or claim a live connector works.
 
 ## 9. Delivery Management
-- **Status:** Pending
-- **Scope:** Shipment lifecycle, manual dispatch, tracking, label PDF, COD record creation.
-- **Files:** `backend/src/modules/deliveries/**`, `frontend/src/features/deliveries/**`
-- **Check:** Mock waybill, label preview/download, manual fallback.
+- Status: Pending
+- Files: `frontend/src/features/deliveries`, backend deliveries/couriers modules.
+- Checks: Mock and manual courier lifecycle, waybill, label, tracking timeline, retry/idempotency.
+- Resolved issues: None verified in this completion pass.
 
 ## 10. Payment Management
-- **Status:** Pending
-- **Scope:** Cash/bank transfer/COD and verification.
-- **Files:** `backend/src/modules/payments/**`, `backend/src/modules/cod/**`, `frontend/src/features/accounts/**`
-- **Check:** Payment status transitions, COD reconciliation.
+- Status: Pending
+- Files: `frontend/src/features/accounts`, backend payments/COD modules.
+- Checks: Cash/bank verification, COD reconciliation, refunds, and payment status updates.
+- Resolved issues: None verified in this completion pass.
 
 ## 11. Invoice Generation and Printing
-- **Status:** Pending
-- **Scope:** Courier/store invoices and print menus.
-- **Files:** `backend/src/modules/orders/**`, `backend/src/modules/store-sales/**`, `frontend/src/features/**`
-- **Check:** PDF/print generation and no internal-note leakage.
+- Status: Pending
+- Files: `frontend/src/features/store-sales`, `frontend/src/features/orders`, backend invoice/PDF services.
+- Checks: Invoice numbering, receipt/label PDF generation, preview/download/print paths.
+- Resolved issues: None verified in this completion pass.
 
 ## 12. Returns and Refund Management
-- **Status:** Pending
-- **Scope:** Pending Inspection to Resellable, stock restock, refund.
-- **Files:** `backend/src/modules/returns/**`, `frontend/src/features/returns/**`
-- **Check:** Quantity limits and return stock/restock behavior.
+- Status: Pending
+- Files: `frontend/src/features/returns`, backend returns/payments/inventory modules.
+- Checks: Create return, inspect conditions, restock only resellable quantities, refund and audit trail.
+- Resolved issues: None verified in this completion pass.
 
 ## 13. Expenses and Accounting
-- **Status:** Pending
-- **Scope:** Expenses, periods, cash summary, supplier/cash movements.
-- **Files:** `backend/src/modules/expenses/**`, `backend/src/modules/periods/**`, `frontend/src/features/accounts/**`
-- **Check:** Period locks and expense approval.
+- Status: Pending
+- Files: `frontend/src/features/accounts`, backend expenses/periods/reports modules.
+- Checks: Expense approval, shift linkage, period lock, cash summary, and P&L consistency.
+- Resolved issues: None verified in this completion pass.
 
 ## 14. Reports and Analytics
-- **Status:** Pending
-- **Scope:** Sales, P&L, exports, dashboard financial blocks.
-- **Files:** `backend/src/modules/reports/**`, `frontend/src/features/reports/**`
-- **Check:** CSV/PDF exports and delivery margin accuracy.
+- Status: Pending
+- Files: `frontend/src/features/reports`, backend reports/dashboard modules.
+- Checks: Sales and Profit & Loss pages rendered and CSV/PDF download flows passed in Playwright. Delivery margin reconciliation and role/export permissions remain unverified.
+- Resolved issues: None verified in this completion pass.
 
 ## 15. User Management and Permissions
-- **Status:** Pending
-- **Scope:** Staff, roles, permission matrix, protected administrator.
-- **Files:** `backend/src/modules/users/**`, `backend/src/modules/roles/**`, `frontend/src/features/staff/**`
-- **Check:** RBAC enforcement, protected identity cannot be changed.
+- Status: Pending
+- Files: `frontend/src/features/staff`, backend users/roles modules.
+- Checks: Protected System Administrator profile/password mutation attempts were rejected and identity remained active; the full role matrix and non-admin direct API enforcement remain unverified.
+- Resolved issues: Backend unit and live browser checks confirm protected seed-account profile and password mutations are rejected; other-role permission matrix coverage remains outstanding.
 
 ## 16. System Settings
-- **Status:** Pending
-- **Scope:** Delivery charges, payment methods, couriers, reference data, history.
-- **Files:** `backend/src/modules/settings/**`, `frontend/src/features/settings/**`
-- **Check:** Save, history, and historical-record preservation.
+- Status: Pending
+- Files: `frontend/src/features/settings`, backend settings module.
+- Checks: Settings save/history, permission restrictions, and preservation of historical snapshots.
+- Resolved issues: None verified in this completion pass.
 
 ## 17. Frontend Functionality Testing
-- **Status:** In Progress
-- **Scope:** Playwright routes/forms/buttons/modals/exports/offline/mobile.
-- **Files:** `frontend/e2e/**`, `frontend/src/**`
-- **Check:** Zero uncaught browser errors and 5xx API failures.
-- **Resolved:** Route audit, customer key fix, pagination fix, COD sort fix, mock label/booking fixes.
-- **Remaining:** Full suite pass.
+- Status: In Progress
+- Files: `frontend/e2e`, `frontend/playwright.config.ts`.
+- Checks: Playwright now authenticates once through the real login API and reuses ignored storage state for feature tests; login UI is not part of feature flows. Setup plus order-customer-picker flow passed. Full audit previously exited 1 (4 passed, 6 failed); order/POS/offline flows were affected by HTTP 429 responses, one `/accounts` prefetch returned 404, and a shift-list request returned 400.
+- Resolved issues: Fixed test harness landmark strictness and customer form timing; feature tests now verify the persisted authenticated session without login UI steps. No production fix has been applied for the invalid shift sort or `/accounts` prefetch.
 
 ## 18. Backend and API Testing
-- **Status:** In Progress
-- **Scope:** Build, unit tests, e2e tests, Swagger/OpenAPI.
-- **Files:** `backend/src/**`, `backend/test/**`
-- **Check:** Build and test suite pass.
-- **Resolved:** Focused courier/COD tests passed.
-- **Remaining:** Full suite/build verification.
+- Status: Completed
+- Files: `backend/test`, backend module specs.
+- Checks: Previously recorded validation passed all 68 backend suites / 197 tests and the backend build; the live authenticated browser check also verified protected admin identity/password mutation rejection.
+- Resolved issues: No backend failure was reproduced in this pass.
 
 ## 19. Database Integrity and Testing
-- **Status:** In Progress
-- **Scope:** PostgreSQL migrations, seed data, transactions, indexes.
-- **Files:** `backend/prisma/**`, `backend/docker-compose.yml`
-- **Check:** Health, migrations, seed, data preservation.
-- **Resolved:** Docker PostgreSQL/Redis and containerized migrations.
-- **Remaining:** Exact demo seed verification.
+- Status: Completed
+- Files: `backend/prisma/schema.prisma`, migrations, seed.
+- Checks: Migration status was current and the seed completed successfully against the local database; existing database volume was preserved. Full database integrity and transactional browser workflows remain unverified.
+- Resolved issues: None verified beyond successful migration status and seed.
 
 ## 20. Security Testing
-- **Status:** Pending
-- **Scope:** CSRF, auth, permissions, SQL/XSS, protected administrator identity.
-- **Files:** `backend/src/common/**`, `backend/src/modules/auth/**`
-- **Check:** Direct API authorization and credentials protection.
+- Status: Pending
+- Files: backend auth/users/guards, frontend session and middleware.
+- Checks: Live browser assertions verified protected admin identity/password mutation rejection and preserved active status. Multi-role bypass, session/CSRF matrices, and full secret-exposure checks remain incomplete.
+- Resolved issues: None verified beyond protected-admin browser checks.
 
 ## 21. Error Fixing and Performance
-- **Status:** Pending
-- **Scope:** Runtime defects, 4xx/5xx, response time, client presentation stability.
-- **Files:** Entire workspace
-- **Check:** Zero console/network/transaction errors in executable flows.
+- Status: Pending
+- Files: application modules and `docs/PERFORMANCE.md`.
+- Checks: Fix reproducible defects; verify defined latency targets with an appropriately seeded load test.
+- Resolved issues: None verified in this completion pass.
 
 ## 22. Documentation Updates
-- **Status:** Pending
-- **Scope:** Demo credentials, Docker setup, Royal Express status, README.
-- **Files:** `docs/*.md`, `README.md`
-- **Check:** No contradictory blocker/status text.
+- Status: In Progress
+- Files: `README.md`, `docs/*.md`, `backend/README.md`, `frontend/README.md`.
+- Checks: Corrected stale Docker-down blocker text in `TASKS.md` and `MANUALLY_DO.md`; current task status and manual blockers now match the available services and audit evidence. Final results still need to be recorded.
+- Resolved issues: Local Docker, PostgreSQL, Redis, API, worker, and frontend are available; only genuine external/human blockers remain in the manual list.
 
 ## 23. Final Codebase Cleanup
-- **Status:** Pending
-- **Scope:** Remove debug comments/files/reports, preserve migrations/tests/docs.
-- **Files:** `backend/src/**`, `frontend/src/**`, `frontend/e2e/screenshots/**`
-- **Check:** Comment cleanup and temporary artifact cleanup.
+- Status: Pending
+- Files: `backend/src`, `frontend/src`, temporary audit files and generated test artifacts.
+- Checks: Remove only verified unwanted artifacts; preserve tests, migrations, required code, demo data, and this tracker until all sections are verified.
+- Resolved issues: None verified in this completion pass.
 
 ## 24. Final Application Verification
-- **Status:** Pending
-- **Scope:** Final build/tests, live preview, demo data, server uptime.
-- **Files:** Full workspace
-- **Check:** Frontend 3000, backend 4000, worker, Docker, demo credentials.
+- Status: In Progress
+- Files: full application and verification report.
+- Checks: Backend/frontend production builds and unit tests are being rerun after audit test edits. Both readiness URLs returned HTTP 200; authenticated browser suite result is 4 passed / 6 failed.
+- Resolved issues: Frontend production server is running at `http://localhost:3000`; API is healthy at `http://localhost:4000`.

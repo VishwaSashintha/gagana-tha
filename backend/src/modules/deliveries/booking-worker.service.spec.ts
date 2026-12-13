@@ -68,6 +68,9 @@ describe('Deliveries Booking & BookingWorkerService', () => {
 
     const mockConnector = new MockCourierConnector();
     const registry = new ConnectorRegistry(mockConnector);
+    const stickerBatchesService = {
+      allocateNext: jest.fn().mockResolvedValue('2000001'),
+    };
     const riskService = { assertBookingAllowed: jest.fn().mockResolvedValue(undefined) };
     const settingsService = { getValue: jest.fn().mockResolvedValue(true) };
     const auditService = { log: jest.fn().mockResolvedValue(undefined) };
@@ -84,6 +87,7 @@ describe('Deliveries Booking & BookingWorkerService', () => {
       prisma as never,
       registry,
       {} as never,
+      stickerBatchesService as never,
       riskService as never,
       settingsService as never,
       {} as never,
@@ -97,7 +101,6 @@ describe('Deliveries Booking & BookingWorkerService', () => {
       bookingQueue as never,
     );
 
-    // Duplicate booking blocked
     prisma.shipment.findFirst.mockResolvedValueOnce({
       id: 'shp-existing',
       bookingStatus: BookingStatus.CONFIRMED,
@@ -107,7 +110,6 @@ describe('Deliveries Booking & BookingWorkerService', () => {
       code: ErrorCodes.DUPLICATE_BOOKING,
     });
 
-    // Fresh booking queued
     prisma.shipment.findFirst.mockResolvedValueOnce(null);
     prisma.shipment.create.mockResolvedValueOnce({
       id: 'shp-1',

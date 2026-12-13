@@ -19,7 +19,7 @@ import { ApiError } from '@/lib/api/errors';
 import { formatDateTime } from '@/lib/format/date';
 import { formatMoney } from '@/lib/format/money';
 import { queryKeys } from '@/lib/api/query-keys';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   type BulkBookRequest,
   type BulkBookResult,
@@ -63,6 +63,13 @@ export function OrdersPage() {
   const canPrintLabels = usePermission('deliveries.print_label');
   const canExport = usePermission('orders.export');
   const queryClient = useQueryClient();
+  const stickerBatchStatus = useQuery({
+    queryKey: ['couriers', 'sticker-batches', 'status'],
+    queryFn: () => api.get<{ warning: boolean }>('/couriers/sticker-batches/status'),
+    enabled: canView,
+    retry: false,
+    refetchInterval: 60_000,
+  });
   const referenceQuery = useReferenceData();
   const [activeTab, setActiveTab] = useState('all');
   const [query, setQuery] = useState<OrderListQuery>({ page: 1, limit: PAGE_SIZE });
@@ -217,6 +224,12 @@ export function OrdersPage() {
         }
       />
 
+      {stickerBatchStatus.data?.warning && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning-300 bg-warning-50 p-4 text-sm text-warning-900">
+          <span>No active courier sticker numbers are available. Configure a sticker batch before dispatching shipments.</span>
+          <Button asChild size="sm" variant="outline"><Link href="/settings/sticker-batches">Set sticker batch numbers</Link></Button>
+        </div>
+      )}
       <FilterBar
         search={search}
         onSearchChange={(value) => {

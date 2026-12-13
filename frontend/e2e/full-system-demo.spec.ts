@@ -1,8 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
-const adminEmail = 'admin@gaganatharu.lk';
-const adminPassword = 'Admin@12345';
 
 const runId = process.env.E2E_DEMO_RUN_ID ?? Date.now().toString().slice(-7);
 const demoCustomer = `Kasun Perera ${runId}`;
@@ -42,7 +40,7 @@ async function queuedItemStatuses(page: Page, opType: string, label: string) {
   }
 }
 
-async function signIn(page: Page) {
+async function openAuthenticatedApp(page: Page) {
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => {
     if (message.type() !== 'error') return;
@@ -61,35 +59,25 @@ async function signIn(page: Page) {
     if (response.status() >= 400) failedResponses.push(`${response.status()} ${url}`);
   });
 
-  await page.goto('/login');
-  if (await page.locator('#login-email').isVisible().catch(() => false)) {
-    await page.locator('#login-email').fill(adminEmail);
-    await page.locator('#login-password').fill(adminPassword);
-    const loginResponsePromise = page.waitForResponse((response) => response.url().includes('/api/v1/auth/login'));
-    await page.locator('form button[type="submit"]').click();
-    const loginResponse = await loginResponsePromise;
-    if (!loginResponse.ok()) {
-      throw new Error(`Admin login failed with HTTP ${loginResponse.status()}: ${await loginResponse.text()}`);
-    }
-    await page.waitForURL((url) => url.pathname === '/profile' || url.pathname === '/', { timeout: 15_000 });
-  }
-
+  await page.goto('/');
   await expect(page).not.toHaveURL(/\/login/);
   if (new URL(page.url()).pathname === '/profile') {
-    await expect(page.locator('#current-password')).toBeVisible();
-    await page.locator('#current-password').fill(adminPassword);
-    await page.locator('#new-password').fill(adminPassword);
-    await page.locator('#confirm-new-password').fill(adminPassword);
-    await page.locator('form button[type="submit"]').click();
-    await page.waitForURL((url) => url.pathname === '/', { timeout: 15_000 });
+    throw new Error('The protected System Administrator must not require a client-side password change.');
   }
-  await expect(page.locator('main')).toBeVisible();
+  await expect(page.getByRole('main').first()).toBeVisible();
+  const session = await page.evaluate(async () => {
+    const response = await fetch('/api/v1/auth/me');
+    const envelope = await response.json() as { data?: { user?: { id?: string } } };
+    return { ok: response.ok, userId: envelope.data?.user?.id };
+  });
+  expect(session.ok).toBe(true);
+  expect(session.userId).toBeTruthy();
 }
 
 test.setTimeout(180_000);
 
 test('order customer picker searches newly created customers by name', async ({ page }) => {
-  await signIn(page);
+  await openAuthenticatedApp(page);
 
   const customerName = `Lookup customer ${runId}`;
   const phone = `078${runId}`;
@@ -104,6 +92,7 @@ test('order customer picker searches newly created customers by name', async ({ 
   await expect(page).toHaveURL(/\/customers\/[0-9a-f-]{36}$/i);
 
   await page.goto('/orders/new');
+  await expect(page.getByRole('heading', { name: 'New Order' })).toBeVisible({ timeout: 15_000 });
   await page.locator('button[role="combobox"]').first().click();
   await page.getByPlaceholder('Type name or phone (min 2 chars)...').fill(customerName);
   const customerOption = page.getByRole('button', { name: new RegExp(customerName) });
@@ -113,7 +102,7 @@ test('order customer picker searches newly created customers by name', async ({ 
 });
 
 test('dashboard, navigation, global search, and date presets', async ({ page }) => {
-  await signIn(page);
+  await openAuthenticatedApp(page);
   const nav = page.locator('nav[aria-label="Primary Navigation"]');
   await expect(nav).toBeVisible();
 
@@ -138,7 +127,7 @@ test('dashboard, navigation, global search, and date presets', async ({ page }) 
       }
     }
     await link.click({ timeout: 10_000 });
-    await expect(page.locator('main')).toBeVisible();
+    await expect(page.getByRole('main').first()).toBeVisible();
     await expect(page).not.toHaveURL(/\/404(?:\?|$)/);
     await expect(page.locator('h1').first()).toBeVisible();
   }
@@ -149,7 +138,7 @@ test('dashboard, navigation, global search, and date presets', async ({ page }) 
   for (const href of await quickActionLinks.evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).getAttribute('href')).filter((href): href is string => Boolean(href)))) {
     await homeLink.click();
     await page.locator(`section[aria-labelledby="dashboard-quick-actions"] a[href="${href}"]`).click();
-    await expect(page.locator('main')).toBeVisible();
+    await expect(page.getByRole('main').first()).toBeVisible();
   }
 
   await homeLink.click();
@@ -169,7 +158,7 @@ test('dashboard, navigation, global search, and date presets', async ({ page }) 
 });
 
 test('create product and customer, detect duplicates, and complete courier order lifecycle', async ({ page }) => {
-  await signIn(page);
+  await openAuthenticatedApp(page);
 
   await page.goto('/products/new');
   await page.waitForLoadState('domcontentloaded');
@@ -212,8 +201,8 @@ test('create product and customer, detect duplicates, and complete courier order
   await page.goto('/inventory/movements');
   await page.getByRole('searchbox', { name: 'Search variants' }).fill(demoSku);
   await page.getByRole('button', { name: new RegExp(demoProduct) }).click();
-  await expect(page.locator('main')).toContainText('MANUAL_ADJUSTMENT');
-  await expect(page.locator('main')).toContainText(adjustmentReason);
+  await expect(page.getByRole('main').first()).toContainText('MANUAL_ADJUSTMENT');
+  await expect(page.getByRole('main').first()).toContainText(adjustmentReason);
 
   await page.goto('/customers/new');
   await expect(page.locator('#customer-name')).toBeVisible({ timeout: 15_000 });
@@ -230,11 +219,11 @@ test('create product and customer, detect duplicates, and complete courier order
   await expect(page).toHaveURL(/\/customers\/[0-9a-f-]{36}$/i);
   const customerId = new URL(page.url()).pathname.split('/').pop();
   expect(customerId).toBeTruthy();
-  await expect(page.locator('main')).toContainText(customerNote);
+  await expect(page.getByRole('main').first()).toContainText(customerNote);
   const customerFlagNote = `Confirm delivery instructions ${runId}`;
   await page.getByRole('textbox', { name: 'Note (optional)' }).fill(customerFlagNote);
   await page.getByRole('button', { name: 'Add flag' }).click();
-  await expect(page.locator('main')).toContainText(customerFlagNote);
+  await expect(page.getByRole('main').first()).toContainText(customerFlagNote);
   const customerTabs = page.getByRole('tab');
   await expect(customerTabs).toHaveCount(5);
   for (let index = 0; index < await customerTabs.count(); index += 1) {
@@ -339,10 +328,16 @@ test('create product and customer, detect duplicates, and complete courier order
   await expect(orderSummary).toContainText('Delivery Charge');
   await expect(orderSummary).toContainText('Rs. 450.00');
   await page.getByRole('button', { name: /Submit for Verification/i }).click();
-  await expect(page).toHaveURL(/\/orders\/[^/]+$/);
-  const orderNumber = await page.locator('h1').first().innerText();
+  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/i);
   const orderId = new URL(page.url()).pathname.split('/').pop();
   if (!orderId) throw new Error('Submitted order route did not contain an order ID');
+  const orderRecord = await page.evaluate(async (id) => {
+    const response = await fetch(`/api/v1/orders/${encodeURIComponent(id)}`);
+    const envelope = await response.json() as { data?: { orderNumber?: string } };
+    return { status: response.status, orderNumber: envelope.data?.orderNumber };
+  }, orderId);
+  expect(orderRecord.status).toBe(200);
+  expect(orderRecord.orderNumber).toBeTruthy();
   await page.getByRole('tab', { name: /verification/i }).click();
   await page.getByRole('button', { name: 'Approve' }).click();
   await expect(page.getByText(/VERIFIED|Verified/).first()).toBeVisible();
@@ -365,6 +360,14 @@ test('create product and customer, detect duplicates, and complete courier order
   const labelDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: /Print label/i }).click();
   expect((await labelDownload).suggestedFilename()).toMatch(/\.pdf$/i);
+  const trackingSyncResponse = page.waitForResponse(
+    (response) => response.url().includes('/sync-tracking') && response.request().method() === 'POST',
+  );
+  await page.getByRole('button', { name: /Sync tracking/i }).click();
+  const trackingSync = await trackingSyncResponse;
+  expect(trackingSync.ok(), `Tracking sync failed with HTTP ${trackingSync.status()}`).toBe(true);
+  const trackingResult = await trackingSync.json() as { data?: { currentStatus?: string } };
+  expect(trackingResult.data?.currentStatus).toBe('DELIVERED');
 
   await page.goto('/accounts/cod');
   await page.locator('#cod-search').fill(demoCustomer);
@@ -381,11 +384,8 @@ test('create product and customer, detect duplicates, and complete courier order
   await expect(codRow).toContainText('DISCREPANCY');
 
   await page.goto(`/returns/new?orderId=${encodeURIComponent(orderId)}`);
-  if (!await page.getByLabel(`Return quantity for ${demoProduct}`).isVisible().catch(() => false)) {
-    await page.locator('#return-source-search').fill(orderNumber);
-    await page.getByRole('button', { name: new RegExp(orderNumber) }).click();
-  }
-  const returnQuantity = page.getByLabel(`Return quantity for ${demoProduct}`);
+  const returnItemRow = page.locator('tbody tr').filter({ hasText: demoProduct }).first();
+  const returnQuantity = returnItemRow.locator('input[type="number"]');
   await expect(returnQuantity).toBeVisible();
   await returnQuantity.fill('1');
   const reasonSelect = page.locator('#return-reason-new');
@@ -393,10 +393,11 @@ test('create product and customer, detect duplicates, and complete courier order
   await reasonSelect.selectOption({ index: 1 });
   await page.getByRole('button', { name: 'Record return' }).click();
   await expect(page).toHaveURL(/\/returns\/[0-9a-f-]{36}$/i);
-  await page.getByLabel(`Condition for ${demoProduct}`).selectOption('RESELLABLE');
-  await page.getByLabel(`Restock quantity for ${demoProduct}`).fill('1');
+  const inspectedItemRow = page.locator('tbody tr').filter({ hasText: demoProduct }).first();
+  await inspectedItemRow.locator('select').selectOption('RESELLABLE');
+  await inspectedItemRow.locator('input[type="number"]').fill('1');
   await page.getByRole('button', { name: 'Complete inspection' }).click();
-  await expect(page.locator('main')).toContainText('INSPECTED');
+  await expect(page.getByRole('main').first()).toContainText('INSPECTED');
   const stockCheck = await page.evaluate(async (sku) => {
     const response = await fetch(`/api/v1/inventory/stock?q=${encodeURIComponent(sku)}&page=1&limit=20`);
     const envelope = await response.json() as { data?: { items?: Array<{ sku: string; currentStock: number }> } };
@@ -467,7 +468,7 @@ test('create product and customer, detect duplicates, and complete courier order
 });
 
 test('offline customer and draft order sync without duplicates', async ({ page, context }) => {
-  await signIn(page);
+  await openAuthenticatedApp(page);
   const offlineCustomer = `Offline customer ${runId}`;
   const offlinePhone = `078${runId}`;
 
@@ -520,7 +521,7 @@ test('offline customer and draft order sync without duplicates', async ({ page, 
 });
 
 test('POS shift, cash sale, receipt, and offline sale queue', async ({ page, context }) => {
-  await signIn(page);
+  await openAuthenticatedApp(page);
   await page.goto('/store-sales/new');
   await expect(page.getByRole('heading', { name: 'Point of sale' })).toBeVisible();
 
@@ -569,7 +570,7 @@ test('POS shift, cash sale, receipt, and offline sale queue', async ({ page, con
   const openShiftRow = page.locator('tr').filter({ hasText: 'OPEN' }).first();
   await expect(openShiftRow).toBeVisible();
   await openShiftRow.getByRole('link').click();
-  await expect(page.locator('main')).toContainText('Expected cash');
+  await expect(page.getByRole('main').first()).toContainText('Expected cash');
   await page.getByRole('button', { name: 'Close shift', exact: true }).click();
   const closeDialog = page.getByRole('dialog', { name: 'Close POS shift' });
   const expectedText = await closeDialog.getByText(/Expected cash:/).innerText();
@@ -577,7 +578,7 @@ test('POS shift, cash sale, receipt, and offline sale queue', async ({ page, con
   if (!expectedAmount) throw new Error(`Could not read the shift expected cash: ${expectedText}`);
   await closeDialog.locator('#counted-cash').fill(expectedAmount);
   await closeDialog.getByRole('button', { name: 'Close shift', exact: true }).click();
-  await expect(page.locator('main')).toContainText('CLOSED');
+  await expect(page.getByRole('main').first()).toContainText('CLOSED');
   const zReportDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Z-report' }).click();
   expect((await zReportDownload).suggestedFilename()).toMatch(/\.pdf$/i);
@@ -588,7 +589,7 @@ test('POS shift, cash sale, receipt, and offline sale queue', async ({ page, con
 });
 
 test('sales and profit-and-loss reports render and export', async ({ page }) => {
-  await signIn(page);
+  await openAuthenticatedApp(page);
   await page.goto('/reports');
   await page.getByRole('link', { name: /Sales performance/i }).click();
   await expect(page.getByRole('heading', { name: 'Sales performance' })).toBeVisible();
@@ -608,7 +609,7 @@ test('sales and profit-and-loss reports render and export', async ({ page }) => 
 });
 
 test('records and verifies a packaging expense', async ({ page }) => {
-  await signIn(page);
+  await openAuthenticatedApp(page);
   await page.goto('/accounts/expenses');
   await page.getByRole('button', { name: 'New expense' }).click();
 

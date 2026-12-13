@@ -250,6 +250,7 @@ export class SyncService {
               currentStock: true,
               reservedStock: true,
               minStock: true,
+              showInPos: true,
               version: true,
               product: {
                 select: {
@@ -257,6 +258,7 @@ export class SyncService {
                   baseSku: true,
                   categoryId: true,
                   unitOfMeasure: true,
+                  showInPos: true,
                 },
               },
             },
@@ -331,6 +333,8 @@ export class SyncService {
         reservedStock: Number(v.reservedStock),
         availableStock: Number(v.currentStock.minus(v.reservedStock)),
         minStock: Number(v.minStock),
+        showInPos: v.showInPos,
+        productShowInPos: v.product.showInPos,
         version: v.version,
       })),
     };

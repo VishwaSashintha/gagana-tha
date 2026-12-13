@@ -18,6 +18,7 @@ coverage/
 playwright-report/
 test-results/
 frontend/e2e/screenshots/
+frontend/playwright/.auth/
 
 # Logs & OS
 *.log

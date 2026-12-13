@@ -167,6 +167,7 @@ type CodSettlementRow = { waybill:string; collected:string; settled:string; sett
 ```
 Registry maps `couriers.connector_key` → implementation. `royal_express` implementation is written after official docs obtained; `mock` simulates booking/tracking with deterministic waybills `MOCK-<8 digits>`. Domex/Koombiyo/CityPak: keys `domex`,`koombiyo`,`citypak` reserved; couriers seeded as inactive MANUAL until API access confirmed (then set `integration_type=API`, `connector_key`, implement connector). Credentials: JSON encrypted AES-256-GCM (`ENCRYPTION_KEY`) in `couriers.credentials_enc`, write-only via CRR-08, never returned, never logged.
 **Storage:** S3 API (R2). **Email:** SMTP via nodemailer (password reset only). **Queue:** BullMQ. **Monitoring:** optional Sentry.
+**Labels & POS visibility:** Products and variants each have a `show_in_pos` flag; POS search and server-side sale validation require both to be enabled. Courier sticker batches allocate sequential numbers transactionally and retain assignments. API-courier A4/A6 labels use the carrier PDF; an explicitly requested 100×150 mm thermal label is an internal Gagana Tharu label, not a carrier-issued waybill.
 
 ## 10. Cross-cutting rules
 - Never trust client totals; recompute on server. Snapshots (names, SKU, price, cost, delivery charge) stored on documents.
@@ -175,6 +176,7 @@ Registry maps `couriers.connector_key` → implementation. `royal_express` imple
 - Offline-created numbers: client shows `OFF-XXXXXXXX`; server assigns real number on sync.
 - All list endpoints: `page`, `limit`(≤100), `sort`, `q`. All date filters: `from`,`to` (ISO date, inclusive, Asia/Colombo).
 - Phone normalization (backend `utils/phone.ts`, mirrored in frontend `lib/format/phone.ts`): strip spaces/`-`/`()`; mobile `^(?:\+94|0094|94|0)?(7\d{8})$`→`+94$1`; landline `^(?:\+94|0094|94|0)?([1-9]\d{8})$` (first digit≠7)→`+94$1`; else `INVALID_PHONE`. Display as `07X XXX XXXX`.
+- Protected business settings: changes to the administrator-protected identity/contact fields and website require a timing-safe match to `SUPER_ADMIN_PASSCODE`; this does not change the seeded administrator's login credentials. The passcode is write-only and is never returned by settings APIs.
 
 ## 11. Background jobs (BullMQ queues)
 | Queue/Job | Trigger | Action |

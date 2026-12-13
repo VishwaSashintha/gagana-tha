@@ -46,7 +46,8 @@ export function ProductDetailPage({ id }: ProductDetailPageProps) {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [unitOfMeasure, setUnitOfMeasure] = useState<string | null>(null);
   const [productStatus, setProductStatus] = useState<string | null>(null);
-  const [variantDrafts, setVariantDrafts] = useState<Record<string, { sku: string; sellingPrice: string; costPrice: string; minStock: string }>>({});
+  const [productShowInPos, setProductShowInPos] = useState<boolean | null>(null);
+  const [variantDrafts, setVariantDrafts] = useState<Record<string, { sku: string; sellingPrice: string; costPrice: string; minStock: string; showInPos: boolean }>>({});
   const [selectedVariantIds, setSelectedVariantIds] = useState<string[]>([]);
   const [bulkPrice, setBulkPrice] = useState('');
   const [bulkCost, setBulkCost] = useState('');
@@ -76,6 +77,7 @@ export function ProductDetailPage({ id }: ProductDetailPageProps) {
       sellingPrice: String(variant.sellingPrice),
       costPrice: String(variant.costPrice ?? 0),
       minStock: String(variant.minStock),
+      showInPos: variant.showInPos,
     };
   }
 
@@ -90,6 +92,7 @@ export function ProductDetailPage({ id }: ProductDetailPageProps) {
         ...(categoryId !== null ? { categoryId: categoryId || null } : {}),
         ...(unitOfMeasure !== null ? { unitOfMeasure: unitOfMeasure.trim() } : {}),
         ...(productStatus !== null ? { status: productStatus as 'ACTIVE' | 'INACTIVE' | 'ARCHIVED' } : {}),
+        ...(productShowInPos !== null ? { showInPos: productShowInPos } : {}),
       };
       await api.patch(`/products/${encodeURIComponent(id)}`, request);
       setName(null);
@@ -97,6 +100,7 @@ export function ProductDetailPage({ id }: ProductDetailPageProps) {
       setCategoryId(null);
       setUnitOfMeasure(null);
       setProductStatus(null);
+      setProductShowInPos(null);
       toast.success('Product details updated.');
       invalidateProduct();
     } catch (error) {
@@ -122,6 +126,7 @@ export function ProductDetailPage({ id }: ProductDetailPageProps) {
       ...(canUpdatePrice ? { sellingPrice: price } : {}),
       ...(canUpdateCost ? { costPrice: cost } : {}),
       minStock,
+      showInPos: draft.showInPos,
     };
     setBusy(true);
     try {
@@ -315,6 +320,7 @@ export function ProductDetailPage({ id }: ProductDetailPageProps) {
                     <div className="space-y-1"><Label>Selling price</Label><Input type="number" min="0" step="0.01" disabled={!canUpdatePrice || !isActive} value={draft.sellingPrice} onChange={(event) => setVariantDrafts((current) => ({ ...current, [variant.id]: { ...draft, sellingPrice: event.target.value } }))} /></div>
                     {canViewCost && <div className="space-y-1"><Label>Cost price</Label><Input type="number" min="0" step="0.01" disabled={!canUpdateCost || !isActive} value={draft.costPrice} onChange={(event) => setVariantDrafts((current) => ({ ...current, [variant.id]: { ...draft, costPrice: event.target.value } }))} /></div>}
                     <div className="space-y-1"><Label>Minimum stock</Label><Input type="number" min="0" step="0.001" disabled={!canUpdate || !isActive} value={draft.minStock} onChange={(event) => setVariantDrafts((current) => ({ ...current, [variant.id]: { ...draft, minStock: event.target.value } }))} /></div>
+                          <label className="inline-flex items-center gap-2 text-sm"><Checkbox checked={draft.showInPos} disabled={!canUpdate || !isActive} onCheckedChange={(checked) => setVariantDrafts((current) => ({ ...current, [variant.id]: { ...draft, showInPos: checked === true } }))} />Available in point of sale</label>
                     <div><Label>Current stock</Label><p className="rounded-md border bg-n-50 px-3 py-2 text-sm">{variant.currentStock} {product.unitOfMeasure} {variant.availableStock < variant.currentStock && <span className="text-n-500">({variant.availableStock} available)</span>}</p></div>
                     <div><Label>Price</Label><p className="rounded-md border bg-n-50 px-3 py-2 text-sm">{formatMoney(variant.sellingPrice)}</p></div>
                     {canViewCost && <div><Label>Cost</Label><p className="rounded-md border bg-n-50 px-3 py-2 text-sm">{formatMoney(variant.costPrice)}</p></div>}
@@ -346,6 +352,7 @@ export function ProductDetailPage({ id }: ProductDetailPageProps) {
               <div className="space-y-1.5"><Label htmlFor="detail-category">Category</Label><select id="detail-category" disabled={!canUpdate} className="h-10 w-full rounded-md border border-n-200 bg-white px-3 text-sm" value={categoryId ?? product.categoryId ?? ''} onChange={(event) => setCategoryId(event.target.value)}><option value="">Uncategorised</option>{(referenceQuery.data?.categories ?? []).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
               <div className="space-y-1.5"><Label htmlFor="detail-unit">Unit of measure</Label><Input id="detail-unit" disabled={!canUpdate} value={unitOfMeasure ?? product.unitOfMeasure} onChange={(event) => setUnitOfMeasure(event.target.value)} /></div>
               <div className="space-y-1.5"><Label htmlFor="detail-status">Status</Label><select id="detail-status" disabled={!canUpdate} className="h-10 w-full rounded-md border border-n-200 bg-white px-3 text-sm" value={productStatus ?? product.status} onChange={(event) => setProductStatus(event.target.value)}><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select></div>
+              <label className="inline-flex items-center gap-2 text-sm"><Checkbox checked={productShowInPos ?? product.showInPos} disabled={!canUpdate} onCheckedChange={(checked) => setProductShowInPos(checked === true)} />Available in point of sale</label>
               <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="detail-description">Description</Label><textarea id="detail-description" disabled={!canUpdate} className="min-h-24 w-full rounded-md border border-n-200 p-3 text-sm" value={description ?? product.description ?? ''} onChange={(event) => setDescription(event.target.value)} /></div>
             </div>
             {canUpdate && <div className="flex justify-end"><Button type="button" disabled={busy} onClick={() => void saveMetadata()}>Save product settings</Button></div>}

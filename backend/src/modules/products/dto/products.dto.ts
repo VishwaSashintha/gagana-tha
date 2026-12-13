@@ -68,6 +68,11 @@ export class CreateVariantInputDto {
   @IsOptional()
   @IsUUID()
   imageFileId?: string;
+
+  @ApiPropertyOptional({ default: true })
+  @IsOptional()
+  @IsBoolean()
+  showInPos?: boolean;
 }
 
 export class CreateProductDto {
@@ -112,6 +117,11 @@ export class CreateProductDto {
   @IsOptional()
   @IsUUID()
   defaultSupplierId?: string;
+
+  @ApiPropertyOptional({ default: true })
+  @IsOptional()
+  @IsBoolean()
+  showInPos?: boolean;
 
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()
@@ -206,6 +216,11 @@ export class UpdateProductDto {
   @IsOptional()
   @IsEnum(RecordStatus)
   status?: RecordStatus;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  showInPos?: boolean;
 
   @ApiProperty({ minimum: 1 })
   @Type(() => Number)

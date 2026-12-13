@@ -14,6 +14,7 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
 
     const prisma = {
       shipment: { findUnique: jest.fn() },
+      orderItem: { findMany: jest.fn().mockResolvedValue([]) },
       labelTemplate: { findFirst: jest.fn().mockResolvedValue(null) },
     };
     const couriersService = { decryptCredentials: jest.fn().mockReturnValue({}) };
@@ -71,9 +72,11 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
     // 3. MANUAL shipment generates valid PDF containing template dimensions and footer
     const manualRow = {
       id: 'shp-man',
+      orderId: 'ord-man',
       dispatchType: IntegrationType.MANUAL,
       bookingStatus: BookingStatus.NOT_BOOKED,
       waybillNumber: 'SLPOST-55',
+      stickerNumber: '2000001',
       merchantReference: 'GT-ORD-000011',
       codAmount: new Prisma.Decimal('1850.00'),
       parcelDescription: '2x Shirts',
@@ -86,6 +89,7 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
       },
       order: {
         orderNumber: 'GT-ORD-000011',
+        createdAt: new Date('2026-11-03T10:00:00.000Z'),
         customerName: 'Nimal',
         phonePrimary: '+94771234567',
         phoneSecondary: null,
@@ -93,13 +97,44 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
         city: 'Kandy',
         district: 'Kandy',
         paymentMethod: { kind: PaymentKind.COD, name: 'Cash on Delivery' },
+        items: [
+          {
+            productName: 'Shirt',
+            variantLabel: 'Blue',
+            quantity: new Prisma.Decimal('2'),
+          },
+        ],
       },
     };
+    prisma.orderItem.findMany.mockResolvedValueOnce(manualRow.order.items);
     prisma.shipment.findUnique.mockResolvedValueOnce(manualRow);
     const singleManual = await service.getSingleLabelPdf('shp-man', {
-      format: 'A6',
+      format: 'THERMAL_100x150',
     });
     expect(singleManual.buffer.subarray(0, 5).toString('utf8')).toBe('%PDF-');
+    const thermalDoc = await PDFDocument.load(singleManual.buffer);
+    const thermalSize = thermalDoc.getPage(0).getSize();
+    expect(thermalSize.width).toBeCloseTo((100 * 72) / 25.4, 2);
+    expect(thermalSize.height).toBeCloseTo((150 * 72) / 25.4, 2);
+    expect(prisma.orderItem.findMany).toHaveBeenCalledWith({
+      where: { orderId: 'ord-man' },
+      select: { productName: true, variantLabel: true, quantity: true },
+      orderBy: { sortOrder: 'asc' },
+    });
+
+    const internalApiLabel = {
+      ...manualRow,
+      id: 'shp-api-thermal',
+      dispatchType: IntegrationType.API,
+      bookingStatus: BookingStatus.CONFIRMED,
+    };
+    prisma.orderItem.findMany.mockResolvedValueOnce(manualRow.order.items);
+    prisma.shipment.findUnique.mockResolvedValueOnce(internalApiLabel);
+    const thermalApi = await service.getSingleLabelPdf('shp-api-thermal', {
+      format: 'THERMAL_100x150',
+    });
+    const thermalApiDoc = await PDFDocument.load(thermalApi.buffer);
+    expect(thermalApiDoc.getPage(0).getSize().width).toBeCloseTo((100 * 72) / 25.4, 2);
 
     // 4. Batch merge skips unavailable shipment and merges the 2 valid PDFs via pdf-lib
     prisma.shipment.findUnique

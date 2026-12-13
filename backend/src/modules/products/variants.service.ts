@@ -58,6 +58,7 @@ export class VariantsService {
       reservedStock: Prisma.Decimal;
       label: string | null;
       imageUrl: string | null;
+      showInPos: boolean;
       status: RecordStatus;
       isDefault: boolean;
       version: number;
@@ -70,6 +71,7 @@ export class VariantsService {
         productType: ProductType;
         unitOfMeasure: string;
         imageUrl: string | null;
+        showInPos: boolean;
         category: { id: string; name: string } | null;
       };
       attributeValues?: unknown[];
@@ -84,6 +86,7 @@ export class VariantsService {
       unitOfMeasure: variant.product.unitOfMeasure,
       category: variant.product.category,
       imageUrl: variant.imageUrl ?? variant.product.imageUrl,
+      showInPos: variant.showInPos && variant.product.showInPos,
     };
   }
 
@@ -95,9 +98,11 @@ export class VariantsService {
     const where: Prisma.ProductVariantWhereInput = {
       deletedAt: null,
       status: query.status ?? RecordStatus.ACTIVE,
+      ...(query.forPos ? { showInPos: true } : {}),
       product: {
         deletedAt: null,
         status: RecordStatus.ACTIVE,
+        ...(query.forPos ? { showInPos: true } : {}),
         ...(query.categoryId ? { categoryId: query.categoryId } : {}),
         ...(query.supplierId
           ? {
@@ -144,6 +149,7 @@ export class VariantsService {
             productType: true,
             unitOfMeasure: true,
             imageUrl: true,
+            showInPos: true,
             category: { select: { id: true, name: true } },
           },
         },
@@ -182,6 +188,13 @@ export class VariantsService {
     const variant = await this.prisma.productVariant.findFirst({
       where: {
         deletedAt: null,
+        ...(query.forPos ? { status: RecordStatus.ACTIVE } : {}),
+        ...(query.forPos
+          ? {
+              showInPos: true,
+              product: { showInPos: true, deletedAt: null, status: RecordStatus.ACTIVE },
+            }
+          : {}),
         ...(barcode ? { barcode } : { sku: { equals: sku, mode: 'insensitive' } }),
       },
       include: {
@@ -193,6 +206,7 @@ export class VariantsService {
             productType: true,
             unitOfMeasure: true,
             imageUrl: true,
+            showInPos: true,
             category: { select: { id: true, name: true } },
           },
         },
@@ -284,6 +298,7 @@ export class VariantsService {
       minStock: Prisma.Decimal;
       openingStock: Prisma.Decimal;
       label: string;
+      showInPos: boolean;
       imageUrl: string | null;
       imageFileId?: string;
       attributePairs: Array<{ attributeId: string; attributeValueId: string }>;
@@ -372,6 +387,7 @@ export class VariantsService {
         minStock: toDecimal(input.minStock ?? 0).toDecimalPlaces(3),
         openingStock: toDecimal(input.openingStock ?? 0).toDecimalPlaces(3),
         label: labels.join(' / '),
+        showInPos: input.showInPos ?? true,
         imageUrl: input.imageFileId ? `/api/v1/files/${input.imageFileId}` : null,
         imageFileId: input.imageFileId,
         attributePairs: pairs,
@@ -417,6 +433,7 @@ export class VariantsService {
             reservedStock: new Prisma.Decimal(0),
             label: item.label,
             imageUrl: item.imageUrl,
+            showInPos: item.showInPos ?? true,
             isDefault: false,
             createdBy: actor.id,
             updatedBy: actor.id,
@@ -586,6 +603,7 @@ export class VariantsService {
               }
             : {}),
           ...(dto.status !== undefined ? { status: dto.status } : {}),
+          ...(dto.showInPos !== undefined ? { showInPos: dto.showInPos } : {}),
           version: { increment: 1 },
           updatedBy: actor.id,
         },

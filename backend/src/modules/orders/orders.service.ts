@@ -147,6 +147,7 @@ export class OrdersService {
       andClauses.push({
         OR: [
           { orderNumber: { contains: q, mode: 'insensitive' } },
+          { stickerNumber: { contains: q, mode: 'insensitive' } },
           { customerName: { contains: q, mode: 'insensitive' } },
           ...(normalizedPhone
             ? [{ phonePrimary: normalizedPhone }, { phoneSecondary: normalizedPhone }]
@@ -162,6 +163,7 @@ export class OrdersService {
               some: {
                 OR: [
                   { waybillNumber: { contains: q, mode: 'insensitive' } },
+                  { stickerNumber: { contains: q, mode: 'insensitive' } },
                   { courierShipmentId: { contains: q, mode: 'insensitive' } },
                   { merchantReference: { contains: q, mode: 'insensitive' } },
                 ],
@@ -198,6 +200,7 @@ export class OrdersService {
     order: {
       id: string;
       orderNumber: string;
+      stickerNumber: string | null;
       status: string;
       priority: string;
       orderDate: Date;
@@ -283,6 +286,7 @@ export class OrdersService {
         dispatchType: string;
         bookingStatus: BookingStatus;
         waybillNumber: string | null;
+        stickerNumber: string | null;
         waybillSource: string | null;
         shipmentStatus: string | null;
         courierCharge: Prisma.Decimal | null;
@@ -300,6 +304,7 @@ export class OrdersService {
     return {
       id: order.id,
       orderNumber: order.orderNumber,
+      stickerNumber: order.stickerNumber,
       status: order.statusConfig ?? {
         code: order.status,
         label: order.status,
@@ -385,6 +390,7 @@ export class OrdersService {
             dispatchType: activeShipment.dispatchType,
             bookingStatus: activeShipment.bookingStatus,
             waybillNumber: activeShipment.waybillNumber,
+            stickerNumber: activeShipment.stickerNumber,
             waybillSource: activeShipment.waybillSource,
             shipmentStatus: activeShipment.shipmentStatus,
             courierCharge:

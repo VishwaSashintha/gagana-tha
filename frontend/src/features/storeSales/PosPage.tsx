@@ -164,7 +164,11 @@ export function PosPage() {
       db.heldCarts.where('userId').equals(user.id).toArray(),
     ]).then(([variants, customers, carts]) => {
       if (!active) return;
-      setOfflineVariants((variants as OfflineVariantRecord[]).map(mapVariant));
+      setOfflineVariants(
+        (variants as OfflineVariantRecord[])
+          .filter((variant) => variant.showInPos !== false && variant.productShowInPos !== false)
+          .map(mapVariant),
+      );
       setOfflineCustomers(customers.map((customer) => ({
         id: customer.id, customerCode: customer.code, fullName: customer.name, phonePrimary: customer.phone1, phoneSecondary: customer.phone2,
       })));
@@ -240,10 +244,10 @@ export function PosPage() {
       let variant: VariantPickerItem | undefined;
       if (isReallyOnline) {
         try {
-          variant = await api.get<VariantPickerItem>('/variants/lookup', { barcode: code });
+          variant = await api.get<VariantPickerItem>('/variants/lookup', { barcode: code, forPos: true });
         } catch (error) {
           if (!(error instanceof ApiError && error.code === 'UNKNOWN_BARCODE')) throw error;
-          variant = await api.get<VariantPickerItem>('/variants/lookup', { sku: code });
+          variant = await api.get<VariantPickerItem>('/variants/lookup', { sku: code, forPos: true });
         }
       } else {
         variant = offlineVariants.find((item) => item.barcode?.toLowerCase() === code.toLowerCase() || item.sku.toLowerCase() === code.toLowerCase());
@@ -587,7 +591,7 @@ export function PosPage() {
           <ScanInput inputRef={scanRef} onScan={(code) => void onScan(code)} enableCamera={false} globalScanner autoFocus sound={false} placeholder="Scan barcode or enter SKU..." />
           <p className="mt-2 text-xs text-n-500">F2 focuses scan · F4 pays · F6 holds cart · F8 clears cart</p>
         </div>
-        <VariantPicker onSelect={addItem} offlineVariants={offlineVariants} />
+        <VariantPicker onSelect={addItem} offlineVariants={offlineVariants} forPos />
         <Card><CardContent className="p-0">
           {lines.length === 0 ? <div className="p-8 text-center text-sm text-n-500">Scan a barcode or search for a variant to add items.</div> : <div className="space-y-3 p-3">{lines.map((line) => <div key={line.variantId} className="grid items-center gap-2 rounded-md border p-3 sm:grid-cols-[minmax(0,1fr)_92px_120px_100px_auto]">
             <div className="min-w-0"><p className="truncate font-medium">{line.productName}{line.variantLabel ? ` · ${line.variantLabel}` : ''}</p><p className="font-mono text-xs text-n-500">{line.sku} · Available {line.availableStock}</p></div>

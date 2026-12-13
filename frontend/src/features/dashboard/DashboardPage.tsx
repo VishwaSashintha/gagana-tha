@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { DateRangePicker, type DateRangeValue } from '@/components/data/DateRangePicker';
 import { PageHeader } from '@/components/data/PageHeader';
 import { ErrorState, SkeletonKpiGrid } from '@/components/feedback';
@@ -13,6 +14,7 @@ import { formatMoney } from '@/lib/format/money';
 import { toColomboDateInput } from '@/lib/format/date';
 import { getOfflineDb } from '@/lib/offline/db';
 import { useSession } from '@/lib/auth/session';
+import { api } from '@/lib/api/client';
 import {
   useDashboard,
   type DashboardQuery,
@@ -101,6 +103,13 @@ function DashboardContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { user, permissions } = useSession();
+  const stickerBatchStatus = useQuery({
+    queryKey: ['couriers', 'sticker-batches', 'status'],
+    queryFn: () => api.get<{ warning: boolean }>('/couriers/sticker-batches/status'),
+    enabled: permissions.includes('deliveries.view') || permissions.includes('couriers.view'),
+    retry: false,
+    refetchInterval: 60_000,
+  });
   const canSeeFinancials =
     permissions.includes('dashboard.financial') &&
     permissions.includes('accounts.financial');
@@ -326,6 +335,8 @@ function DashboardContent() {
     { permission: 'orders.create', href: '/orders/new', label: t('createOrder') },
     { permission: 'customers.create', href: '/customers/new', label: t('registerCustomer') },
     { permission: 'store_sales.create', href: '/store-sales/new', label: t('recordStoreSale') },
+    { permission: 'deliveries.view', href: '/deliveries/sync', label: 'Courier Sync & Print' },
+    { permission: 'couriers.manage', href: '/settings/sticker-batches', label: 'Set Sticker Batch Numbers' },
   ].filter((action) => permissions.includes(action.permission));
   const ordersByCourier = operational?.ordersByCourier ?? [];
   const ordersByStatus = Object.entries(operational?.orderCounts ?? {});
@@ -339,11 +350,17 @@ function DashboardContent() {
           <DateRangePicker
             value={range}
             onChange={setDateRange}
-            className="min-w-[190px]"
+            className="min-w-47.5"
           />
         }
       />
 
+      {stickerBatchStatus.data?.warning && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning-300 bg-warning-50 p-4 text-sm text-warning-900">
+          <span>No active courier sticker numbers are available. Configure a sticker batch before dispatching shipments.</span>
+          <Button asChild size="sm" variant="outline"><Link href="/settings/sticker-batches">Set sticker batch numbers</Link></Button>
+        </div>
+      )}
       {quickActions.length > 0 && (
         <section aria-labelledby="dashboard-quick-actions" className="rounded-xl border border-n-200 bg-n-0 p-4">
           <div className="mb-3 flex items-center justify-between">

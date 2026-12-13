@@ -44,6 +44,10 @@ export const envSchema = z.object({
   ACCESS_TOKEN_TTL: z.string().min(1).default('15m'),
   REFRESH_TOKEN_TTL: z.string().min(1).default('7d'),
   CSRF_SECRET: z.string().min(32, 'CSRF_SECRET must be at least 32 characters'),
+  SUPER_ADMIN_PASSCODE: z
+    .string()
+    .min(8, 'SUPER_ADMIN_PASSCODE must be at least 8 characters')
+    .max(256, 'SUPER_ADMIN_PASSCODE must be at most 256 characters'),
 
   ENCRYPTION_KEY: z.string().refine((val) => {
     try {
@@ -80,8 +84,8 @@ export const envSchema = z.object({
   BACKUP_RETENTION_MONTHLY: z.coerce.number().int().min(1).default(12),
   PG_DUMP_PATH: z.string().min(1).default('pg_dump'),
 
-  SEED_ADMIN_EMAIL: z.string().min(1).default('adminudayanga@gagana098@'),
-  SEED_ADMIN_PASSWORD: z.string().min(10).default('akash345()@gagana'),
+  SEED_ADMIN_EMAIL: z.union([z.string().email(), z.literal('adminudayanga@gagana098@')]),
+  SEED_ADMIN_PASSWORD: z.string().min(16),
   SEED_ADMIN_NAME: z.string().min(1).default('System Administrator'),
 
   LOG_LEVEL: z

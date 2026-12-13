@@ -181,6 +181,8 @@ export interface BootstrapVariantRef {
   reservedStock: number;
   availableStock: number;
   minStock: number;
+  showInPos: boolean;
+  productShowInPos: boolean;
   version: number;
 }
 

@@ -37,6 +37,11 @@ export const SYSTEM_SETTINGS_REGISTRY = {
     defaultValue: '',
     description: 'Business contact email',
   },
+  'business.website': {
+    schema: z.union([z.literal(''), z.string().url().max(500)]),
+    defaultValue: '',
+    description: 'Business website URL',
+  },
   'business.logo_url': {
     schema: z.string().max(500),
     defaultValue: '',

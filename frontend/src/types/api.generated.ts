@@ -2747,6 +2747,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/couriers/sticker-batches/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get courier sticker-batch readiness */
+        get: operations["CouriersController_stickerBatchStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/couriers/sticker-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List courier sticker-number batches */
+        get: operations["CouriersController_listStickerBatches"];
+        put?: never;
+        /** Create or replace the active sticker range for a courier */
+        post: operations["CouriersController_createStickerBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/couriers/sticker-batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Activate or deactivate a sticker-number batch */
+        patch: operations["CouriersController_updateStickerBatch"];
+        trace?: never;
+    };
     "/api/v1/couriers/{id}": {
         parameters: {
             query?: never;
@@ -3117,6 +3169,40 @@ export interface paths {
         get: operations["DeliveriesController_getLabel"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipments/{id}/label-printed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that a shipment label was opened for printing */
+        post: operations["DeliveriesController_markLabelPrinted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipments/{id}/assign-sticker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign the next available courier sticker number */
+        post: operations["DeliveriesController_assignStickerNumber"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4123,19 +4209,13 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         LoginDto: {
-            /**
-             * Format: email
-             * @example admin@gaganatharu.lk
-             */
+            /** @example admin@gaganatharu.lk */
             email: string;
             /** @example ChangeMeNow!123 */
             password: string;
         };
         ForgotPasswordDto: {
-            /**
-             * Format: email
-             * @example user@gaganatharu.lk
-             */
+            /** @example user@gaganatharu.lk */
             email: string;
         };
         ResetPasswordDto: {
@@ -4200,11 +4280,13 @@ export interface components {
             nextValue?: number;
         };
         UpdateBusinessSettingsDto: {
+            superAdminPasscode?: string;
             name?: string;
             address?: string;
             phone?: string;
             email?: string;
-            logoFileId?: string;
+            website?: string;
+            logoFileId?: string | null;
             receiptFooter?: string;
         };
         ReorderConfigDto: {
@@ -4301,6 +4383,8 @@ export interface components {
             openingStock: number;
             /** Format: uuid */
             imageFileId?: string;
+            /** @default true */
+            showInPos: boolean;
         };
         CreateProductDto: {
             name: string;
@@ -4316,6 +4400,8 @@ export interface components {
             unitOfMeasure: string;
             /** Format: uuid */
             defaultSupplierId?: string;
+            /** @default true */
+            showInPos: boolean;
             attributeIds?: string[];
             variants?: components["schemas"]["CreateVariantInputDto"][];
             sku?: string;
@@ -4352,6 +4438,7 @@ export interface components {
             defaultSupplierId?: string | null;
             /** @enum {string} */
             status?: "ACTIVE" | "INACTIVE" | "ARCHIVED";
+            showInPos?: boolean;
             version: number;
         };
         AddProductVariantsDto: {
@@ -4383,6 +4470,7 @@ export interface components {
             imageFileId?: string | null;
             /** @enum {string} */
             status?: "ACTIVE" | "INACTIVE" | "ARCHIVED";
+            showInPos?: boolean;
             version: number;
         };
         GenerateBarcodeDto: {
@@ -4910,6 +4998,17 @@ export interface components {
             courierCollectionStatus?: "NOT_COLLECTED" | "COLLECTED" | "REFUSED" | "UNKNOWN";
             notes?: string;
             version?: number;
+        };
+        CreateStickerBatchDto: {
+            /** Format: uuid */
+            courierId: string;
+            /** @example 2000001 */
+            startNumber: string;
+            /** @example 2000500 */
+            endNumber: string;
+        };
+        UpdateStickerBatchDto: {
+            isActive?: boolean;
         };
         CreateCourierDto: {
             name: string;
@@ -7165,6 +7264,7 @@ export interface operations {
                 status?: "ACTIVE" | "INACTIVE" | "ARCHIVED";
                 inStock?: boolean;
                 supplierId?: string;
+                forPos?: boolean;
                 limit?: number;
             };
             header?: never;
@@ -7186,6 +7286,7 @@ export interface operations {
             query?: {
                 barcode?: string;
                 sku?: string;
+                forPos?: boolean;
             };
             header?: never;
             path?: never;
@@ -9632,6 +9733,84 @@ export interface operations {
             };
         };
     };
+    CouriersController_stickerBatchStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CouriersController_listStickerBatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CouriersController_createStickerBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStickerBatchDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CouriersController_updateStickerBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStickerBatchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CouriersController_getById: {
         parameters: {
             query?: never;
@@ -10149,6 +10328,46 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    DeliveriesController_markLabelPrinted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeliveriesController_assignStickerNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
             };
         };
     };

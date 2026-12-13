@@ -42,7 +42,7 @@ openssl rand -base64 32   # ENCRYPTION_KEY (losing it = lose stored courier cred
 (Windows without openssl: use Git Bash, which includes it.)
 
 ## 4. Environment files
-1. `cp /backend/.env.example /backend/.env` and fill: `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/gagana_tharu`, `REDIS_URL=redis://localhost:6379`, secrets from §3, `APP_URL=http://localhost:3000`, `S3_*` from §1.2, `SMTP_*` from §1.5, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (temporary; you must change on first login), `TZ=Asia/Colombo`.
+1. `cp /backend/.env.example /backend/.env` and fill: `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/gagana_tharu`, `REDIS_URL=redis://localhost:6379`, secrets from §3, `APP_URL=http://localhost:3000`, `S3_*` from §1.2, `SMTP_*` from §1.5, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SUPER_ADMIN_PASSCODE`, `TZ=Asia/Colombo`. Keep credentials and secrets only in ignored environment files or a password manager. The seed administrator identity is protected from client-side profile, password-reset, and staff-management changes; update it locally and reseed when rotating credentials. The business-settings passcode only authorizes protected business identity/contact edits; it does not change login credentials.
 2. `cp /frontend/.env.example /frontend/.env.local` and set `BACKEND_INTERNAL_URL=http://localhost:4000`, `NEXT_PUBLIC_APP_NAME=Gagana Tharu`.
 3. `.env*` files are in `.gitignore` — never commit them. Production values go in Railway/Vercel dashboards (§7).
 
@@ -69,7 +69,7 @@ cd backend && pnpm start:worker
 # Terminal 3 – frontend
 cd frontend && pnpm install && pnpm gen:api && pnpm dev   # http://localhost:3000
 ```
-Log in with `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` → change password → open Settings and review business info, delivery charges, couriers.
+Log in with `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` → open Settings and review business info, delivery charges, couriers. For local demos, `SEED_ADMIN_EMAIL` may be a login username; the seed administrator's identity and credentials are managed locally rather than through the UI.
 
 ## 7. Give instructions to your AI coding agent (Antigravity)
 Paste: *"Read all files in /docs. Execute /docs/TASKS.md strictly in order, one task at a time. After each task, update its status in TASKS.md, run tests/lint, and commit with a clear message. If something is ambiguous or blocked (e.g. Royal Express API docs), stop and ask me."* Review each phase before approving the next (run the app, click through the screens).
@@ -84,7 +84,8 @@ Paste: *"Read all files in /docs. Execute /docs/TASKS.md strictly in order, one 
 ## 9. Hardware & printing
 - **Barcode scanner:** buy a USB/Bluetooth scanner in *keyboard (HID) mode*; test by scanning into any text box — it must type the code + Enter.
 - **Product label printer:** thermal label printer (e.g. 50×25 mm roll) or use A4 sticker sheets (e.g. 3×8). Install the printer driver, set paper size, then print a test from `/products/labels` and adjust the template in Settings → Label templates.
-- **Courier waybills:** official Royal Express label PDFs print on thermal 100×150 mm (or A4/A6 as the courier supports). Manual courier labels (e.g. Sri Lanka Post) use Settings → Label templates (A4/A5/A6/thermal).
+- **Courier waybills:** official API-courier label PDFs are carrier-provided; print them in their supported sizes. The explicit 100×150 mm thermal option generates an internal Gagana Tharu label and is not an official carrier waybill. Manual courier labels use Settings → Label templates (A4/A5/A6/thermal).
+- **Courier sticker ranges:** in Courier Settings, configure a sequential sticker range before assigning shipment stickers. Deactivating a range retains numbers already assigned; do not assume an internal sticker number is a carrier tracking number.
 - **Receipt printer:** 80 mm thermal receipt printer; in browser print dialog choose the printer, margins "None".
 - Use Chrome/Edge; allow pop-ups for the app domain (PDF tabs).
 

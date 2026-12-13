@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { buildColomboDateRangeFilter } from '../../common/dto/date-range.dto';
 import { normalizePagination, paginatedResult } from '../../common/dto/pagination.dto';
 import { AppError } from '../../common/errors/app-error';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AppConfiguration } from '../../config/configuration';
 import { AuditService } from '../audit/audit.service';
 import {
   SettingsHistoryQueryDto,
@@ -20,11 +23,21 @@ import {
   SystemSettingValueMap,
 } from './settings.registry';
 
+const PROTECTED_BUSINESS_SETTING_KEYS = new Set([
+  'business.name',
+  'business.email',
+  'business.phone',
+  'business.address',
+  'business.website',
+  'business.logo_url',
+]);
+
 @Injectable()
 export class SettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly configService: ConfigService<AppConfiguration, true>,
   ) {}
 
   async getSystemSettings(): Promise<Record<string, unknown>> {
@@ -53,6 +66,23 @@ export class SettingsService {
   async updateSystemSettings(
     dto: UpdateSystemSettingsDto,
     actor: AuthUser,
+  ): Promise<Record<string, unknown>> {
+    const protectedKeys = Object.keys(dto.values).filter((key) =>
+      PROTECTED_BUSINESS_SETTING_KEYS.has(key),
+    );
+    if (protectedKeys.length > 0) {
+      throw AppError.forbidden(
+        'Protected business profile fields must be changed through business settings',
+      );
+    }
+
+    return this.persistSystemSettings(dto, actor);
+  }
+
+  private async persistSystemSettings(
+    dto: UpdateSystemSettingsDto,
+    actor: AuthUser,
+    superAdminPasscode?: string,
   ): Promise<Record<string, unknown>> {
     const entries = Object.entries(dto.values);
     if (entries.length === 0) {
@@ -96,6 +126,19 @@ export class SettingsService {
         where: { key: { in: validatedEntries.map((e) => e.key) } },
       });
       const existingMap = new Map(existingRows.map((r) => [r.key, r.value]));
+
+      const protectedChange = validatedEntries.some((item) => {
+        if (!PROTECTED_BUSINESS_SETTING_KEYS.has(item.key)) {
+          return false;
+        }
+        const previousValue = existingMap.has(item.key)
+          ? existingMap.get(item.key)
+          : SYSTEM_SETTINGS_REGISTRY[item.key].defaultValue;
+        return JSON.stringify(previousValue) !== JSON.stringify(item.value);
+      });
+      if (protectedChange) {
+        this.verifySuperAdminPasscode(superAdminPasscode);
+      }
 
       for (const item of validatedEntries) {
         const previousValue =
@@ -279,6 +322,7 @@ export class SettingsService {
       address: String(all['business.address'] ?? ''),
       phone: String(all['business.phone'] ?? ''),
       email: String(all['business.email'] ?? ''),
+      website: String(all['business.website'] ?? ''),
       logoFileId: String(all['business.logo_url'] ?? '') || null,
       receiptFooter: String(all['business.receipt_footer'] ?? ''),
     };
@@ -290,12 +334,26 @@ export class SettingsService {
     if (dto.address !== undefined) values['business.address'] = dto.address;
     if (dto.phone !== undefined) values['business.phone'] = dto.phone;
     if (dto.email !== undefined) values['business.email'] = dto.email;
-    if (dto.logoFileId !== undefined) values['business.logo_url'] = dto.logoFileId;
+    if (dto.website !== undefined) values['business.website'] = dto.website;
+    if (dto.logoFileId !== undefined) values['business.logo_url'] = dto.logoFileId ?? '';
     if (dto.receiptFooter !== undefined) {
       values['business.receipt_footer'] = dto.receiptFooter;
     }
 
-    await this.updateSystemSettings({ values }, actor);
+    await this.persistSystemSettings({ values }, actor, dto.superAdminPasscode);
     return this.getBusinessSettings();
+  }
+
+  private verifySuperAdminPasscode(passcode?: string): void {
+    const configuredPasscode = this.configService.get('superAdminPasscode', {
+      infer: true,
+    });
+    const submittedHash = createHash('sha256')
+      .update(passcode ?? '')
+      .digest();
+    const configuredHash = createHash('sha256').update(configuredPasscode).digest();
+    if (!timingSafeEqual(submittedHash, configuredHash)) {
+      throw AppError.forbidden('A valid super admin passcode is required');
+    }
   }
 }

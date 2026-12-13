@@ -18,6 +18,7 @@ export default function ProfilePage() {
   const t = useTranslations('auth');
   const router = useRouter();
   const { user, updateUser } = useSession();
+  const protectedAdministrator = user?.role.name === 'Administrator';
   const forceChange = Boolean(user?.mustChangePassword);
   const [tab, setTab] = useState<ProfileTab>('profile');
   const [fullName, setFullName] = useState(user?.fullName ?? '');
@@ -40,8 +41,12 @@ export default function ProfilePage() {
     setIsSaving(true);
     try {
       const request: UpdateProfileRequest = {
-        fullName: fullName.trim(),
-        phone: phone.trim() || undefined,
+        ...(!protectedAdministrator
+          ? {
+              fullName: fullName.trim(),
+              phone: phone.trim() || undefined,
+            }
+          : {}),
         locale,
       };
       await api.patch<void>('/auth/me', request);
@@ -104,7 +109,7 @@ export default function ProfilePage() {
         {forceChange && <p className="mt-2 text-sm text-amber-800">{t('forcePasswordNotice')}</p>}
       </div>
 
-      {!forceChange && (
+      {!forceChange && !protectedAdministrator && (
         <div role="tablist" aria-label={t('profileTitle')} className="mb-5 flex gap-2 border-b">
           {(['profile', 'security'] as const).map((value) => (
             <button
@@ -126,7 +131,13 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {(!forceChange && tab === 'profile') ? (
+      {protectedAdministrator && !forceChange && (
+        <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          The System Administrator identity and credentials are managed through the local environment and seed process.
+        </p>
+      )}
+
+      {(!forceChange && (tab === 'profile' || protectedAdministrator)) ? (
         <form onSubmit={saveProfile} className="space-y-5 rounded-xl border bg-white p-5 shadow-sm md:p-7">
           <div className="space-y-2">
             <label htmlFor="profile-name" className="text-sm font-medium">{t('fullName')}</label>
@@ -134,6 +145,7 @@ export default function ProfilePage() {
               id="profile-name"
               autoComplete="name"
               required
+              disabled={protectedAdministrator}
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
             />
@@ -148,6 +160,7 @@ export default function ProfilePage() {
               id="profile-phone"
               type="tel"
               autoComplete="tel"
+              disabled={protectedAdministrator}
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
             />

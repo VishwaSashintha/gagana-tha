@@ -38,6 +38,7 @@ export interface ProductVariant {
   reservedStock: number;
   availableStock: number;
   label?: string | null;
+  showInPos: boolean;
   status: string;
   isDefault: boolean;
   version: number;
@@ -58,6 +59,7 @@ export interface ProductRecord {
   imageUrl?: string | null;
   unitOfMeasure: string;
   defaultSupplierId?: string | null;
+  showInPos: boolean;
   status: string;
   version: number;
   productAttributes: Array<{

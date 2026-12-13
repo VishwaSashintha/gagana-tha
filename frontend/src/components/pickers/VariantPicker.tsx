@@ -30,6 +30,7 @@ export interface VariantPickerProps {
   showScanInput?: boolean;
   onScanCode?: (code: string) => void;
   disabled?: boolean;
+  forPos?: boolean;
   className?: string;
 }
 
@@ -39,16 +40,20 @@ export function VariantPicker({
   showScanInput = false,
   onScanCode,
   disabled = false,
+  forPos = false,
   className,
 }: VariantPickerProps) {
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search.trim(), 250);
 
   const { data: variants = [], isFetching } = useQuery({
-    queryKey: queryKeys.variants.search({ q: debounced }),
+    queryKey: queryKeys.variants.search({ q: debounced, forPos }),
     queryFn: async () => {
       try {
-        return await api.get<VariantPickerItem[]>('/variants', { q: debounced });
+        return await api.get<VariantPickerItem[]>('/variants', {
+          q: debounced,
+          ...(forPos ? { forPos: true } : {}),
+        });
       } catch (err) {
         if (err instanceof ApiError && err.isNetworkError && offlineVariants) {
           const q = debounced.toLowerCase();
@@ -80,7 +85,7 @@ export function VariantPicker({
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search variants by product name, SKU, or barcode..."
         aria-label="Search variants"
-        className="min-h-[42px] bg-n-0"
+        className="min-h-10.5 bg-n-0"
       />
 
       {debounced.length >= 1 && (

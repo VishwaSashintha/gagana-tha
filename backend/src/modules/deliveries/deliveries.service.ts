@@ -21,6 +21,7 @@ import { AuditService } from '../audit/audit.service';
 import { CodService } from '../cod/cod.service';
 import { ConnectorRegistry } from '../couriers/connectors/registry';
 import { CouriersService } from '../couriers/couriers.service';
+import { StickerBatchesService } from '../couriers/sticker-batches.service';
 import { FilesService } from '../files/files.service';
 import { QUEUE_NAMES } from '../jobs/queues';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -58,6 +59,7 @@ export class DeliveriesService {
     private readonly prisma: PrismaService,
     private readonly registry: ConnectorRegistry,
     private readonly couriersService: CouriersService,
+    private readonly stickerBatchesService: StickerBatchesService,
     private readonly riskService: RiskService,
     private readonly settingsService: SettingsService,
     private readonly orderStateMachine: OrderStateMachine,
@@ -110,10 +112,19 @@ export class DeliveriesService {
         : new Prisma.Decimal(0);
 
     const shipment = await this.prisma.$transactionWithRetry(async (tx) => {
-      if (courier.id !== order.courierId) {
+      const courierChanged = courier.id !== order.courierId;
+      const stickerNumber =
+        !courierChanged && order.stickerNumber
+          ? order.stickerNumber
+          : await this.stickerBatchesService.allocateNext(tx, courier.id);
+      if (courierChanged || (stickerNumber && stickerNumber !== order.stickerNumber)) {
         await tx.order.update({
           where: { id: orderId },
-          data: { courierId: courier.id, updatedBy: actor.id },
+          data: {
+            courierId: courier.id,
+            stickerNumber,
+            updatedBy: actor.id,
+          },
         });
       }
 
@@ -121,6 +132,7 @@ export class DeliveriesService {
         data: {
           orderId,
           courierId: courier.id,
+          stickerNumber,
           dispatchType: IntegrationType.API,
           bookingStatus: BookingStatus.QUEUED,
           idempotencyKey,
@@ -222,10 +234,19 @@ export class DeliveriesService {
     ]);
 
     const shipment = await this.prisma.$transactionWithRetry(async (tx) => {
-      if (courier.id !== order.courierId) {
+      const courierChanged = courier.id !== order.courierId;
+      const stickerNumber =
+        !courierChanged && order.stickerNumber
+          ? order.stickerNumber
+          : await this.stickerBatchesService.allocateNext(tx, courier.id);
+      if (courierChanged || (stickerNumber && stickerNumber !== order.stickerNumber)) {
         await tx.order.update({
           where: { id: orderId },
-          data: { courierId: courier.id, updatedBy: actor.id },
+          data: {
+            courierId: courier.id,
+            stickerNumber,
+            updatedBy: actor.id,
+          },
         });
       }
 
@@ -233,6 +254,7 @@ export class DeliveriesService {
         data: {
           orderId,
           courierId: courier.id,
+          stickerNumber,
           dispatchType: IntegrationType.MANUAL,
           bookingStatus: BookingStatus.NOT_BOOKED,
           waybillNumber: trackingRef,
@@ -714,6 +736,106 @@ export class DeliveriesService {
     };
   }
 
+  async assignStickerNumber(shipmentId: string, actor: AuthUser) {
+    return this.prisma.$transactionWithRetry(async (tx) => {
+      const shipments = await tx.$queryRaw<
+        Array<{
+          id: string;
+          order_id: string;
+          courier_id: string;
+          sticker_number: string | null;
+        }>
+      >`
+        SELECT id, order_id, courier_id, sticker_number
+        FROM shipments
+        WHERE id = ${shipmentId}::uuid AND is_active = TRUE
+        FOR UPDATE
+      `;
+      const shipment = shipments[0];
+      if (!shipment) {
+        throw AppError.notFound(`Active shipment ${shipmentId} not found`);
+      }
+      if (shipment.sticker_number) {
+        return { shipmentId, stickerNumber: shipment.sticker_number, assigned: false };
+      }
+
+      const order = await tx.order.findUnique({
+        where: { id: shipment.order_id },
+        select: { stickerNumber: true },
+      });
+      const stickerNumber =
+        order?.stickerNumber ??
+        (await this.stickerBatchesService.allocateNext(tx, shipment.courier_id));
+      if (!stickerNumber) {
+        return { shipmentId, stickerNumber: null, assigned: false };
+      }
+
+      await tx.shipment.update({
+        where: { id: shipmentId },
+        data: { stickerNumber, updatedBy: actor.id },
+      });
+      if (order?.stickerNumber !== stickerNumber) {
+        await tx.order.update({
+          where: { id: shipment.order_id },
+          data: { stickerNumber, updatedBy: actor.id },
+        });
+      }
+      await this.auditService.log(
+        {
+          userId: actor.id,
+          action: 'SHIPMENT_STICKER_ASSIGNED',
+          entityType: 'Shipment',
+          entityId: shipmentId,
+          after: { stickerNumber },
+        },
+        tx,
+      );
+      return { shipmentId, stickerNumber, assigned: true };
+    });
+  }
+
+  async markLabelPrinted(shipmentId: string, actor: AuthUser) {
+    const updated = await this.prisma.$transactionWithRetry(async (tx) => {
+      const shipment = await tx.shipment.findUnique({
+        where: { id: shipmentId },
+        select: { id: true, isActive: true, labelPrintedAt: true },
+      });
+      if (!shipment || !shipment.isActive) {
+        throw AppError.notFound(`Active shipment ${shipmentId} not found`);
+      }
+      const result = await tx.shipment.update({
+        where: { id: shipmentId },
+        data: {
+          labelPrintedAt: new Date(),
+          labelPrintedBy: actor.id,
+          updatedBy: actor.id,
+        },
+        select: { id: true, stickerNumber: true, labelPrintedAt: true },
+      });
+      await this.auditService.log(
+        {
+          userId: actor.id,
+          action: 'SHIPMENT_LABEL_PRINTED',
+          entityType: 'Shipment',
+          entityId: shipmentId,
+          before: { labelPrintedAt: shipment.labelPrintedAt?.toISOString() ?? null },
+          after: {
+            stickerNumber: result.stickerNumber,
+            labelPrintedAt: result.labelPrintedAt?.toISOString() ?? null,
+          },
+        },
+        tx,
+      );
+      return result;
+    });
+
+    return {
+      shipmentId: updated.id,
+      stickerNumber: updated.stickerNumber,
+      labelPrintedAt: updated.labelPrintedAt?.toISOString() ?? null,
+    };
+  }
+
   async retryBooking(shipmentId: string, actor: AuthUser) {
     const shipment = await this.prisma.shipment.findUnique({
       where: { id: shipmentId },
@@ -935,6 +1057,8 @@ export class DeliveriesService {
       dispatchedAt: s.dispatchedAt?.toISOString() ?? null,
       hasLabel: Boolean(s.labelFileKey),
       labelFetchedAt: s.labelFetchedAt?.toISOString() ?? null,
+      stickerNumber: s.stickerNumber,
+      labelPrintedAt: s.labelPrintedAt?.toISOString() ?? null,
       courierCharge: s.courierCharge !== null ? formatMoney(s.courierCharge) : null,
       codAmount: formatMoney(s.codAmount),
       parcelDescription: s.parcelDescription,

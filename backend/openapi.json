@@ -3266,6 +3266,15 @@
             }
           },
           {
+            "name": "forPos",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
             "name": "limit",
             "required": false,
             "in": "query",
@@ -3306,6 +3315,15 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "forPos",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
             }
           }
         ],
@@ -7913,6 +7931,93 @@
         ]
       }
     },
+    "/api/v1/couriers/sticker-batches/status": {
+      "get": {
+        "operationId": "CouriersController_stickerBatchStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get courier sticker-batch readiness",
+        "tags": [
+          "Couriers"
+        ]
+      }
+    },
+    "/api/v1/couriers/sticker-batches": {
+      "get": {
+        "operationId": "CouriersController_listStickerBatches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List courier sticker-number batches",
+        "tags": [
+          "Couriers"
+        ]
+      },
+      "post": {
+        "operationId": "CouriersController_createStickerBatch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStickerBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create or replace the active sticker range for a courier",
+        "tags": [
+          "Couriers"
+        ]
+      }
+    },
+    "/api/v1/couriers/sticker-batches/{id}": {
+      "patch": {
+        "operationId": "CouriersController_updateStickerBatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStickerBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Activate or deactivate a sticker-number batch",
+        "tags": [
+          "Couriers"
+        ]
+      }
+    },
     "/api/v1/couriers/{id}": {
       "get": {
         "operationId": "CouriersController_getById",
@@ -8778,6 +8883,61 @@
           }
         },
         "summary": "DEL-10: Get official API label or generated manual label PDF",
+        "tags": [
+          "Deliveries"
+        ]
+      }
+    },
+    "/api/v1/shipments/{id}/label-printed": {
+      "post": {
+        "operationId": "DeliveriesController_markLabelPrinted",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Record that a shipment label was opened for printing",
+        "tags": [
+          "Deliveries"
+        ]
+      }
+    },
+    "/api/v1/shipments/{id}/assign-sticker": {
+      "post": {
+        "operationId": "DeliveriesController_assignStickerNumber",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Assign the next available courier sticker number",
         "tags": [
           "Deliveries"
         ]
@@ -11435,7 +11595,7 @@
         "properties": {
           "email": {
             "type": "string",
-            "format": "email",
+            "minLength": 1,
             "example": "admin@gaganatharu.lk"
           },
           "password": {
@@ -11454,7 +11614,7 @@
         "properties": {
           "email": {
             "type": "string",
-            "format": "email",
+            "minLength": 1,
             "example": "user@gaganatharu.lk"
           }
         },
@@ -11672,6 +11832,12 @@
       "UpdateBusinessSettingsDto": {
         "type": "object",
         "properties": {
+          "superAdminPasscode": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 256,
+            "writeOnly": true
+          },
           "name": {
             "type": "string",
             "minLength": 1
@@ -11685,8 +11851,13 @@
           "email": {
             "type": "string"
           },
+          "website": {
+            "type": "string",
+            "maxLength": 500
+          },
           "logoFileId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "receiptFooter": {
             "type": "string"
@@ -12067,6 +12238,10 @@
           "imageFileId": {
             "type": "string",
             "format": "uuid"
+          },
+          "showInPos": {
+            "type": "boolean",
+            "default": true
           }
         },
         "required": [
@@ -12110,6 +12285,10 @@
           "defaultSupplierId": {
             "type": "string",
             "format": "uuid"
+          },
+          "showInPos": {
+            "type": "boolean",
+            "default": true
           },
           "attributeIds": {
             "type": "array",
@@ -12254,6 +12433,9 @@
             ],
             "type": "string"
           },
+          "showInPos": {
+            "type": "boolean"
+          },
           "version": {
             "type": "number",
             "minimum": 1
@@ -12386,6 +12568,9 @@
               "ARCHIVED"
             ],
             "type": "string"
+          },
+          "showInPos": {
+            "type": "boolean"
           },
           "version": {
             "type": "number",
@@ -14075,6 +14260,38 @@
           "version": {
             "type": "number",
             "minimum": 1
+          }
+        }
+      },
+      "CreateStickerBatchDto": {
+        "type": "object",
+        "properties": {
+          "courierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startNumber": {
+            "type": "string",
+            "pattern": "^[1-9]\\d{0,18}$",
+            "example": "2000001"
+          },
+          "endNumber": {
+            "type": "string",
+            "pattern": "^[1-9]\\d{0,18}$",
+            "example": "2000500"
+          }
+        },
+        "required": [
+          "courierId",
+          "startNumber",
+          "endNumber"
+        ]
+      },
+      "UpdateStickerBatchDto": {
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean"
           }
         }
       },

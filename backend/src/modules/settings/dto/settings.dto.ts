@@ -4,6 +4,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  MaxLength,
   Max,
   Min,
   MinLength,
@@ -50,6 +51,13 @@ export class UpdateNumberSequenceDto {
 }
 
 export class UpdateBusinessSettingsDto {
+  @ApiPropertyOptional({ writeOnly: true, minLength: 8, maxLength: 256 })
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(256)
+  superAdminPasscode?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -71,10 +79,16 @@ export class UpdateBusinessSettingsDto {
   @IsString()
   email?: string;
 
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  website?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  logoFileId?: string;
+  logoFileId?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()

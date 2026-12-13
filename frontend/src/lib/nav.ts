@@ -88,6 +88,7 @@ export const APP_NAV_ITEMS: readonly NavItemConfig[] = [
     anyOf: ['deliveries.view'],
     children: [
       { label: 'Shipments', href: '/deliveries', anyOf: ['deliveries.view'] },
+      { label: 'Courier Sync & Print', href: '/deliveries/sync', anyOf: ['deliveries.view'] },
       { label: 'Batch Labels', href: '/deliveries/labels', anyOf: ['deliveries.print_label'] },
     ],
   },
@@ -168,6 +169,7 @@ export const APP_NAV_ITEMS: readonly NavItemConfig[] = [
     children: [
       { label: 'General & Lists', href: '/settings', anyOf: ['settings.view'] },
       { label: 'Couriers', href: '/settings/couriers', anyOf: ['couriers.view'] },
+      { label: 'Sticker Batches', href: '/settings/sticker-batches', anyOf: ['couriers.manage'] },
       { label: 'Bulk Imports', href: '/settings/imports', anyOf: ['products.import', 'customers.update'] },
       { label: 'Backups', href: '/settings/backups', anyOf: ['backups.manage'] },
     ],

@@ -41,6 +41,7 @@ export interface AppConfiguration {
     refreshTtl: string;
   };
   csrfSecret: string;
+  superAdminPasscode: string;
   encryptionKey: Buffer;
   cookieSecure: boolean;
   s3: {
@@ -99,6 +100,7 @@ export default (): AppConfiguration => {
       refreshTtl: env.REFRESH_TOKEN_TTL,
     },
     csrfSecret: env.CSRF_SECRET,
+    superAdminPasscode: env.SUPER_ADMIN_PASSCODE,
     encryptionKey: Buffer.from(env.ENCRYPTION_KEY, 'base64'),
     cookieSecure: env.COOKIE_SECURE,
     s3: {

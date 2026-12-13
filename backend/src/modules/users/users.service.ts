@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
@@ -11,6 +12,7 @@ import { AppError } from '../../common/errors/app-error';
 import { ErrorCodes } from '../../common/errors/error-codes';
 import { validatePasswordStrength } from '../../common/utils/password.util';
 import { normalizeSlPhone } from '../../common/utils/phone';
+import { AppConfiguration } from '../../config/configuration';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import {
@@ -49,13 +51,8 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly configService: ConfigService<AppConfiguration, true>,
   ) {}
-
-  private isProtectedAdministratorEmail(email: string): boolean {
-    const protectedEmail =
-      process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
-    return Boolean(protectedEmail && email.trim().toLowerCase() === protectedEmail);
-  }
 
   async list(query: ListUsersQueryDto) {
     const { page, limit, skip, take } = normalizePagination(query);
@@ -137,11 +134,6 @@ export class UsersService {
 
   async create(dto: CreateUserDto, actor: AuthUser): Promise<StaffUserDto> {
     const email = dto.email.trim().toLowerCase();
-    if (this.isProtectedAdministratorEmail(email)) {
-      throw AppError.forbidden(
-        'The protected System Administrator identity cannot be replaced or recreated',
-      );
-    }
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
       throw AppError.conflict(
@@ -213,11 +205,7 @@ export class UsersService {
     if (!existing) {
       throw AppError.notFound('User not found');
     }
-    if (this.isProtectedAdministratorEmail(existing.email) && dto.phone !== undefined) {
-      throw AppError.forbidden(
-        'The protected System Administrator contact number cannot be changed',
-      );
-    }
+    this.assertNotProtectedAdministrator(existing.email);
 
     if (existing.version !== dto.version) {
       throw AppError.conflict(
@@ -310,11 +298,7 @@ export class UsersService {
     if (!existing) {
       throw AppError.notFound('User not found');
     }
-    if (this.isProtectedAdministratorEmail(existing.email)) {
-      throw AppError.forbidden(
-        'The protected System Administrator account cannot be disabled',
-      );
-    }
+    this.assertNotProtectedAdministrator(existing.email);
 
     if (existing.role.isSystem && existing.role.name === 'Administrator') {
       await this.assertNotLastActiveAdmin(existing.id);
@@ -368,6 +352,7 @@ export class UsersService {
     if (!existing) {
       throw AppError.notFound('User not found');
     }
+    this.assertNotProtectedAdministrator(existing.email);
 
     const updated = await this.prisma.$transactionWithRetry(async (tx) => {
       const user = await tx.user.update({
@@ -411,11 +396,7 @@ export class UsersService {
     if (!existing) {
       throw AppError.notFound('User not found');
     }
-    if (this.isProtectedAdministratorEmail(existing.email)) {
-      throw AppError.forbidden(
-        'The protected System Administrator password cannot be reset',
-      );
-    }
+    this.assertNotProtectedAdministrator(existing.email);
 
     const minLen = await this.getPasswordMinLength();
     validatePasswordStrength(dto.newPassword, minLen, 'newPassword');
@@ -466,6 +447,7 @@ export class UsersService {
     if (!existing) {
       throw AppError.notFound('User not found');
     }
+    this.assertNotProtectedAdministrator(existing.email);
 
     const now = new Date();
     await this.prisma.$transactionWithRetry(async (tx) => {
@@ -515,6 +497,17 @@ export class UsersService {
       where: { key: 'password.min_length' },
     });
     return typeof row?.value === 'number' && row.value >= 8 ? row.value : 10;
+  }
+
+  private assertNotProtectedAdministrator(email: string): void {
+    const configuredEmail = this.configService.get('seed.adminEmail', {
+      infer: true,
+    });
+    if (email.trim().toLowerCase() === configuredEmail.trim().toLowerCase()) {
+      throw AppError.forbidden(
+        'The configured System Administrator account is protected and managed locally',
+      );
+    }
   }
 
   private toDto(user: {

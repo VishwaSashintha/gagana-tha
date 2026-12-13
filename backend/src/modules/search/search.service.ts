@@ -46,13 +46,19 @@ export class SearchService {
                 {
                   OR: [
                     { orderNumber: { contains: q, mode: 'insensitive' } },
+                    { stickerNumber: { contains: q, mode: 'insensitive' } },
                     { customerName: { contains: q, mode: 'insensitive' } },
                     ...phoneQueries.map((pq) => ({
                       phonePrimary: { contains: pq, mode: 'insensitive' as const },
                     })),
                     {
                       shipments: {
-                        some: { waybillNumber: { contains: q, mode: 'insensitive' } },
+                        some: {
+                          OR: [
+                            { waybillNumber: { contains: q, mode: 'insensitive' } },
+                            { stickerNumber: { contains: q, mode: 'insensitive' } },
+                          ],
+                        },
                       },
                     },
                   ],
@@ -64,6 +70,7 @@ export class SearchService {
             select: {
               id: true,
               orderNumber: true,
+              stickerNumber: true,
               customerName: true,
               status: true,
               total: true,
@@ -74,7 +81,7 @@ export class SearchService {
             rows.map((o) => ({
               id: o.id,
               title: o.orderNumber,
-              subtitle: `${o.customerName} • ${o.status} • LKR ${formatMoney(o.total)}`,
+              subtitle: `${o.customerName} • ${o.status}${o.stickerNumber ? ` • Sticker ${o.stickerNumber}` : ''} • LKR ${formatMoney(o.total)}`,
               url: `/orders/${o.id}`,
             })),
           ]),
@@ -135,6 +142,7 @@ export class SearchService {
             select: {
               id: true,
               waybillNumber: true,
+              stickerNumber: true,
               merchantReference: true,
               shipmentStatus: true,
               courier: { select: { name: true } },
@@ -144,8 +152,8 @@ export class SearchService {
             'shipments',
             rows.map((s) => ({
               id: s.id,
-              title: s.waybillNumber ?? s.merchantReference,
-              subtitle: `${s.courier.name} • ${s.merchantReference}${s.shipmentStatus ? ` (${s.shipmentStatus})` : ''}`,
+              title: s.waybillNumber ?? s.stickerNumber ?? s.merchantReference,
+              subtitle: `${s.courier.name} • ${s.stickerNumber ? `Sticker ${s.stickerNumber} • ` : ''}${s.merchantReference}${s.shipmentStatus ? ` (${s.shipmentStatus})` : ''}`,
               url: `/deliveries/${s.id}`,
             })),
           ]),

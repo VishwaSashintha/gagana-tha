@@ -12,14 +12,14 @@ const prisma = new PrismaClient();
 async function seedAdminUser(
   roleMap: Map<string, string>,
   mainBranchId: string,
+  email: string,
+  password: string,
 ): Promise<void> {
   const adminRoleId = roleMap.get('Administrator');
   if (!adminRoleId) {
     throw new Error('Administrator role was not seeded');
   }
 
-  const email = (process.env.SEED_ADMIN_EMAIL || 'adminudayanga@gagana098@').trim();
-  const password = process.env.SEED_ADMIN_PASSWORD || 'akash345()@gagana';
   const fullName = process.env.SEED_ADMIN_NAME || 'System Administrator';
 
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -49,20 +49,29 @@ async function seedAdminUser(
       roleId: adminRoleId,
       branchId: mainBranchId,
       isActive: true,
-      mustChangePassword: true,
+      mustChangePassword: false,
       locale: 'en',
     },
   });
 }
 
 async function main(): Promise<void> {
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim();
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (!adminEmail) {
+    throw new Error('SEED_ADMIN_EMAIL must be configured before seeding');
+  }
+  if (!adminPassword || adminPassword.length < 16) {
+    throw new Error('SEED_ADMIN_PASSWORD must be configured with at least 16 characters before seeding');
+  }
+
   await seedPermissions(prisma);
   const roleMap = await seedRoles(prisma);
   const { mainBranchId } = await seedLookups(prisma);
   await seedCouriers(prisma);
   await seedLabelTemplates(prisma);
   await seedSettingsAndNotifications(prisma, roleMap);
-  await seedAdminUser(roleMap, mainBranchId);
+  await seedAdminUser(roleMap, mainBranchId, adminEmail, adminPassword);
   console.log('Database seed completed successfully');
 }
 

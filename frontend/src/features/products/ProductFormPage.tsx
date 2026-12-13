@@ -57,6 +57,7 @@ export function ProductFormPage() {
   const [categoryId, setCategoryId] = useState('');
   const [unitOfMeasure, setUnitOfMeasure] = useState('piece');
   const [description, setDescription] = useState('');
+  const [showInPos, setShowInPos] = useState(true);
   const [attributeSelections, setAttributeSelections] = useState<Record<string, string[]>>({});
   const [variants, setVariants] = useState<VariantDraft[]>([]);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
@@ -242,11 +243,13 @@ export function ProductFormPage() {
       sellingPrice: Number(variant.sellingPrice),
       minStock: Number(variant.minStock),
       openingStock: Number(variant.openingStock),
+      showInPos: true,
     }));
     return {
       name: name.trim(),
       baseSku: normalizedBaseSku,
       productType,
+      showInPos,
       unitOfMeasure: unitOfMeasure.trim() || 'piece',
       ...(categoryId ? { categoryId } : {}),
       ...(description.trim() ? { description: description.trim() } : {}),
@@ -286,6 +289,7 @@ export function ProductFormPage() {
           <div className="space-y-1.5"><Label htmlFor="product-unit">Unit</Label><Input id="product-unit" maxLength={20} value={unitOfMeasure} onChange={(event) => setUnitOfMeasure(event.target.value)} /></div>
           <div className="space-y-1.5 sm:col-span-2 lg:col-span-4"><Label htmlFor="product-description">Description</Label><textarea id="product-description" className="min-h-20 w-full rounded-md border border-n-200 p-3 text-sm" value={description} onChange={(event) => setDescription(event.target.value)} /></div>
         </div>
+        <label className="inline-flex items-center gap-2 text-sm"><Checkbox checked={showInPos} onCheckedChange={(checked) => setShowInPos(checked === true)} />Available in point of sale</label>
 
         {productType === 'VARIABLE' && (
           <section className="space-y-4 rounded-lg border p-4">

@@ -41,7 +41,7 @@ export class AuthController {
   ) {}
 
   @Public()
-  @Throttle({ login: { limit: 10, ttl: 60_000 } })
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'AUTH-01: Login with email and password' })

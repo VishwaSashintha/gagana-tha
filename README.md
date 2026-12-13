@@ -1,19 +1,142 @@
-# Gagana Tharu BMS
+# Gagana Tharu Business Management System
 
-Business Management System for Gagana Tharu (Courier Orders, Leads & Follow-Ups, Store Sales & POS, Shifts, Credit, Delivery & Couriers, Returns, Products & Barcodes, Inventory, Purchasing & Suppliers, Accounts & Reporting).
+An authenticated business operations system for courier orders and leads, customer risk, POS sales and shifts, delivery tracking, returns, products, inventory, purchasing, expenses, payments, and reporting.
 
-## Repository Structure
+## Architecture
 
-- `/backend` — NestJS 11 + TypeScript + Prisma ORM + PostgreSQL 16 + Redis 7 (BullMQ) API & background worker
-- `/frontend` — Next.js 15 (App Router) + TypeScript + Tailwind CSS 4 + shadcn/ui + Serwist PWA + Dexie offline engine
-- `/docs` — Authoritative project blueprints:
-  - [ARCHITECTURE.md](./docs/ARCHITECTURE.md)
-  - [DATABASE.md](./docs/DATABASE.md)
-  - [API_SPEC.md](./docs/API_SPEC.md)
-  - [UI_UX_DESIGN.md](./docs/UI_UX_DESIGN.md)
-  - [TASKS.md](./docs/TASKS.md)
-  - [USER_MANUAL.md](./docs/USER_MANUAL.md)
+- `backend/`: NestJS 11, TypeScript, Prisma, PostgreSQL 16, Redis 7, and BullMQ. The API listens on port 4000; `src/worker.ts` runs background jobs.
+- `frontend/`: Next.js 15 App Router, TypeScript, Tailwind CSS 4, shadcn/ui, React Query, Serwist, and Dexie.js for offline queueing.
+- Authentication uses Argon2id password hashes, short-lived JWT access tokens, rotating refresh sessions in httpOnly cookies, CSRF double-submit protection, and backend-enforced role permissions.
+- Money and stock calculations are authoritative on the backend. Courier operations use pluggable connectors; Mock is for local testing.
 
-## Getting Started
+## Requirements
 
-See [USER_MANUAL.md](./docs/USER_MANUAL.md) for environment setup, database startup, migrations, seeding, and local development commands.
+- Node.js 24 LTS and pnpm 12
+- Docker Desktop with the Linux container engine
+- A modern Chromium-based browser for browser tests
+
+Confirm Docker is running with `docker info`, not only `docker --version`.
+
+## Local setup
+
+1. Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env.local`.
+2. Set every required backend secret and administrator value before starting. Generate secrets with a trusted local tool or password manager; do not use example placeholders:
+
+   ```powershell
+   openssl rand -base64 48
+   openssl rand -base64 48
+   openssl rand -base64 48
+   openssl rand -base64 32
+   ```
+
+   Use the first three values for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `CSRF_SECRET`; use the 32-byte value for `ENCRYPTION_KEY`. Set `SUPER_ADMIN_PASSCODE` to a separate, strong value. Keep all values in ignored environment files or a secret manager, never in source control or chat.
+3. Configure `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (at least 16 characters), and `SEED_ADMIN_NAME`. The email may be the supported local administrator identifier. Seed refuses to run when the email or sufficiently long password is missing. Passwords are hashed with Argon2id; there is no built-in seed password.
+4. Configure `frontend/.env.local` with `BACKEND_INTERNAL_URL=http://localhost:4000`.
+5. From `backend/`, start PostgreSQL and Redis and install dependencies:
+
+   ```powershell
+   docker compose up -d
+   pnpm install
+   pnpm prisma migrate deploy
+   pnpm prisma db seed
+   ```
+
+6. Run the backend API, worker, and frontend in separate terminals:
+
+   ```powershell
+   # backend/
+   pnpm start:dev
+   ```
+
+   ```powershell
+   # backend/
+   pnpm start:worker
+   ```
+
+   ```powershell
+   # frontend/
+   pnpm install
+   pnpm dev
+   ```
+
+Open `http://localhost:3000`. Sign in with the administrator values configured in `backend/.env`. The application opens at `/login`; public self-registration is not provided. Protected routes and APIs remain authenticated, including during tests.
+
+## Environment variables
+
+Backend variables are documented in `backend/.env.example`. The important groups are:
+
+- Database/queue: `DATABASE_URL`, `REDIS_URL`
+- Authentication and encryption: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CSRF_SECRET`, `ENCRYPTION_KEY`, `COOKIE_SECURE`, `SUPER_ADMIN_PASSCODE`
+- Seed administrator: `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`
+- Public app/email: `APP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+- Private file storage: `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`
+- Jobs and operations: `THROTTLE_LIMIT`, `THROTTLE_TTL`, `BACKUP_CRON`, retention values, `PG_DUMP_PATH`, `LOG_LEVEL`, optional `SENTRY_DSN`
+
+Frontend variables are in `frontend/.env.example`. Only `NEXT_PUBLIC_*` values are sent to the browser. Never place secrets in a `NEXT_PUBLIC_*` variable.
+
+The standard rate limit is 100 requests per 60 seconds. For a local automated browser run only, it may be raised in ignored `backend/.env` (for example `THROTTLE_LIMIT=1000`) and the API container restarted. Keep a deliberate, production-appropriate limit in production; do not disable throttling or bypass authentication/CSRF.
+
+## Login, roles, and administrator protection
+
+The seed creates the System Administrator role and the system roles Manager, Order Checker, and Data Entry. Administrators can create additional roles, including a POS-focused role, from Staff Management. Permissions are enforced by the API, not only hidden in the interface.
+
+The seeded administrator identity is protected from ordinary profile/staff changes. `SUPER_ADMIN_PASSCODE` is required for designated protected business-profile changes; it is not a login password and is never returned by settings APIs. Updating seed credentials requires updating the local secret configuration and reseeding deliberately.
+
+Automated browser tests authenticate through `frontend/e2e/auth.setup.ts`. Do not add a test-mode route, fake administrator session, or auth/CSRF bypass to the application.
+
+## Testing and builds
+
+```powershell
+# backend/
+pnpm build
+pnpm test -- --runInBand
+pnpm test:e2e
+```
+
+```powershell
+# frontend/
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm test:e2e
+```
+
+Authenticated Playwright runs require `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD`, or the corresponding `SEED_ADMIN_*` values in the local backend environment. Screenshots, Playwright reports, and local auth state are ignored by `.gitignore`.
+
+## Royal Express integration
+
+### Publicly verified information
+
+Royal Express publicly advertises e-commerce cash-on-delivery, domestic courier, courier-on-call, next-day delivery, nationwide coverage, and shipment tracking. Its public site lists:
+
+- Website: <https://www.royalexpress.lk>
+- Merchant portal: <https://royalexpress.merchant.curfox.com>
+- Contact: `info@royalexpress.lk`, `+94 11 2 417 417`
+- Office: No. 69, Subadrarama Road, Kattiya Junction, Nugegoda
+
+The public pages reviewed do not publish a developer API specification, API base URL, authentication scheme, request/response field definitions, webhook signature rules, COD settlement API, or sandbox instructions. Do not infer or fabricate these details from the merchant portal.
+
+### Manual onboarding and safe enablement
+
+1. Contact Royal Express using the official contact information above and request the current merchant API documentation, sandbox/test account, credentials, base URL(s), authentication and token rotation procedure, rate limits, booking/cancellation contract, waybill and label retrieval, tracking polling/webhook contract and signature verification, COD settlement/export contract, and support contact.
+2. Ask Royal Express to confirm exact request/response examples, required fields, optional fields, status values, error codes, idempotency behavior, retry rules, and any IP allow-listing or callback URL requirements. Obtain written confirmation for production enablement.
+3. Keep credentials in the password manager until the connector has been implemented and tested against the official sandbox. Do not paste credentials into source code, README, test fixtures, logs, or chat.
+4. The application stores courier credentials encrypted (AES-256-GCM using `ENCRYPTION_KEY`) and exposes them as write-only through Settings > Couriers. Add credentials there only after the verified connector is available; run Test Connection and contract tests before activation.
+5. Until that work is complete, use Mock for local flows or configure a courier as Manual and record tracking references/statuses using the manual workflow.
+
+The internal connector contract currently expects a shipment request containing merchant reference, recipient name and phone(s), address, city/district, parcel description/count, COD amount, instructions, and sender details. It returns courier shipment ID, waybill, optional label URL, charge, and raw response. Other internal methods cover reference lookup, label PDF retrieval, tracking events, webhook parsing, COD settlements, cities, and cancellation. These are **our adapter requirements, not Royal Express API field names or endpoints**. Implement/enable only after mapping the official specification.
+
+## Client handoff checklist
+
+- Replace all local values with unique production secrets. Use a password manager or secret manager; back up `ENCRYPTION_KEY` securely because losing it makes stored courier/bank data unreadable.
+- Provision production PostgreSQL, Redis, private S3-compatible storage, SMTP, TLS, domain, and separate API and worker processes. Configure least-privilege credentials and production `COOKIE_SECURE=true`.
+- Create and verify production administrator credentials, then create staff accounts and review Manager, Order Checker, Data Entry, and POS permissions. Test API authorization for each role.
+- Obtain official courier API documents and sandbox access; complete the Royal Express connector and sandbox verification before enabling it. Until then use Mock/manual courier processes.
+- Configure and verify backup retention, download a backup, and perform a restore test before entering business data.
+- Configure business profile, delivery charges, payment methods, numbering, registers, printer templates, inventory opening balances, and any required import data.
+- Verify printer/scanner hardware, COD reconciliation, payment verification, return inspection, report exports, offline queue conflict handling, and staff training with the business owner.
+- Review logs/monitoring, privacy/retention, accessibility, load/performance, and disaster-recovery readiness before go-live.
+
+## Fresh local database
+
+`pnpm prisma migrate reset --force` is destructive: it drops local data, reapplies migrations, and runs the seed. Use it only when `DATABASE_URL` is confirmed to point to the intended local development database. It leaves baseline roles/settings and the seeded administrator, but no customer/order/sales demo records. Never run this command against a production or shared database.

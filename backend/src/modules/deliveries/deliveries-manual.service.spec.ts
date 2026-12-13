@@ -55,6 +55,9 @@ function makeDeliveriesDeps() {
   const mock = new MockCourierConnector();
   const registry = new ConnectorRegistry(mock);
   const couriersService = { decryptCredentials: jest.fn().mockReturnValue({}) };
+  const stickerBatchesService = {
+    allocateNext: jest.fn().mockResolvedValue('2000001'),
+  };
   const riskService = { assertBookingAllowed: jest.fn().mockResolvedValue(undefined) };
   const settingsService = {
     getValue: jest.fn(async (key: string) => {
@@ -81,6 +84,7 @@ function makeDeliveriesDeps() {
     prisma as never,
     registry,
     couriersService as never,
+    stickerBatchesService as never,
     riskService as never,
     settingsService as never,
     orderStateMachine as never,

@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { ErrorCodes } from '../../common/errors/error-codes';
+import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { sha256Hex } from '../../common/utils/crypto';
 import { validatePasswordStrength } from '../../common/utils/password.util';
 import { AppConfiguration } from '../../config/configuration';
@@ -19,6 +20,7 @@ describe('AuthService (AUTH-01..04)', () => {
           refreshTtl: '7d',
         };
       }
+      if (key === 'seed.adminEmail') return 'system-admin@gt.lk';
       return undefined;
     }),
   } as unknown as ConfigService<AppConfiguration, true>;
@@ -137,7 +139,12 @@ describe('AuthService (AUTH-01..04)', () => {
           tokenHash: sha256Hex(rawToken),
           usedAt: null,
           expiresAt: new Date(Date.now() + 3600_000),
-          user: { id: 'u1', isActive: true, deletedAt: null },
+          user: {
+            id: 'u1',
+            email: 'user@gt.lk',
+            isActive: true,
+            deletedAt: null,
+          },
         }),
       },
       $transactionWithRetry: async (fn: (tx: unknown) => Promise<unknown>) =>
@@ -161,5 +168,38 @@ describe('AuthService (AUTH-01..04)', () => {
       }),
     );
     expect(updateSessions).toHaveBeenCalled();
+  });
+
+  it('does not allow the protected administrator to change credentials through auth APIs', async () => {
+    const prisma = {
+      user: {
+        findUniqueOrThrow: jest.fn().mockResolvedValue({
+          id: 'system-admin',
+          email: 'system-admin@gt.lk',
+          passwordHash: 'unused',
+        }),
+      },
+    } as unknown as PrismaService;
+    const service = new AuthService(prisma, jwtService, configService);
+
+    await expect(
+      service.changePassword(
+        {
+          id: 'system-admin',
+          email: 'system-admin@gt.lk',
+          fullName: 'System Administrator',
+          roleId: 'role-admin',
+          roleName: 'Administrator',
+          isSystemAdmin: true,
+          branchId: null,
+          tokenVersion: 1,
+          permissions: ['*'],
+        } satisfies AuthUser,
+        {
+          currentPassword: 'CurrentPassword1',
+          newPassword: 'ReplacementPassword1',
+        },
+      ),
+    ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
   });
 });

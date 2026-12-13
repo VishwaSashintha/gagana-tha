@@ -89,6 +89,7 @@ export class ProductsService {
       reservedStock: Prisma.Decimal;
       label: string | null;
       imageUrl: string | null;
+      showInPos: boolean;
       status: RecordStatus;
       isDefault: boolean;
       version: number;
@@ -115,6 +116,7 @@ export class ProductsService {
       ),
       label: variant.label,
       imageUrl: variant.imageUrl,
+      showInPos: variant.showInPos,
       status: variant.status,
       isDefault: variant.isDefault,
       version: variant.version,
@@ -227,6 +229,7 @@ export class ProductsService {
         baseSku: p.baseSku,
         category: p.category,
         imageUrl: p.imageUrl,
+        showInPos: p.showInPos,
         unitOfMeasure: p.unitOfMeasure,
         status: p.status,
         version: p.version,
@@ -418,6 +421,7 @@ export class ProductsService {
       minStock: Prisma.Decimal;
       openingStock: Prisma.Decimal;
       label: string | null;
+      showInPos: boolean;
       imageUrl: string | null;
       imageFileId?: string;
       isDefault: boolean;
@@ -525,6 +529,7 @@ export class ProductsService {
         minStock,
         openingStock,
         label: valueLabels.length > 0 ? valueLabels.join(' / ') : null,
+        showInPos: v.showInPos ?? dto.showInPos ?? true,
         imageUrl: v.imageFileId ? `/api/v1/files/${v.imageFileId}` : null,
         imageFileId: v.imageFileId,
         isDefault: i === 0,
@@ -574,6 +579,7 @@ export class ProductsService {
           imageUrl: dto.imageFileId ? `/api/v1/files/${dto.imageFileId}` : null,
           unitOfMeasure: dto.unitOfMeasure?.trim() || 'piece',
           defaultSupplierId: dto.defaultSupplierId ?? null,
+          showInPos: dto.showInPos ?? true,
           createdBy: actor.id,
           updatedBy: actor.id,
           ...(attributeIds.length > 0
@@ -601,6 +607,7 @@ export class ProductsService {
             currentStock: rv.openingStock,
             reservedStock: new Prisma.Decimal(0),
             label: rv.label,
+            showInPos: rv.showInPos,
             imageUrl: rv.imageUrl,
             isDefault: rv.isDefault,
             createdBy: actor.id,
@@ -739,6 +746,7 @@ export class ProductsService {
           ...(dto.defaultSupplierId !== undefined
             ? { defaultSupplierId: dto.defaultSupplierId }
             : {}),
+          ...(dto.showInPos !== undefined ? { showInPos: dto.showInPos } : {}),
           ...(dto.status !== undefined ? { status: dto.status } : {}),
           version: { increment: 1 },
           updatedBy: actor.id,

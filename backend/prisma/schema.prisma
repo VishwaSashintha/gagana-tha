@@ -366,6 +366,8 @@ model User {
   assignedTasks          Task[]                      @relation("TaskAssignedTo")
   assignedByTasks        Task[]                      @relation("TaskAssignedBy")
   triggeredBackups       BackupRun[]                 @relation("BackupTriggeredBy")
+  createdStickerBatches StickerBatch[]             @relation("StickerBatchCreatedBy")
+  printedLabels         Shipment[]                  @relation("ShipmentLabelPrintedBy")
 
   @@index([roleId])
   @@map("users")
@@ -961,6 +963,7 @@ model Product {
   imageUrl          String?      @map("image_url") @db.Text
   unitOfMeasure     String       @default("piece") @map("unit_of_measure") @db.VarChar(20)
   defaultSupplierId String?      @map("default_supplier_id") @db.Uuid
+  showInPos         Boolean      @default(true) @map("show_in_pos")
   status            RecordStatus @default(ACTIVE)
   version           Int          @default(1)
   createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz()
@@ -1001,6 +1004,7 @@ model ProductVariant {
   currentStock  Decimal      @default(0) @map("current_stock") @db.Decimal(12, 3)
   reservedStock Decimal      @default(0) @map("reserved_stock") @db.Decimal(12, 3)
   label         String?      @db.VarChar(200)
+  showInPos     Boolean      @default(true) @map("show_in_pos")
   imageUrl      String?      @map("image_url") @db.Text
   status        RecordStatus @default(ACTIVE)
   isDefault     Boolean      @default(false) @map("is_default")
@@ -1206,6 +1210,7 @@ model Order {
   gateOverriddenBy       String?       @map("gate_overridden_by") @db.Uuid
   gateOverriddenAt       DateTime?     @map("gate_overridden_at") @db.Timestamptz()
   courierId              String?       @map("courier_id") @db.Uuid
+  stickerNumber          String?       @unique @map("sticker_number") @db.VarChar(40)
   subtotal               Decimal       @default(0) @db.Decimal(14, 2)
   discountTotal          Decimal       @default(0) @map("discount_total") @db.Decimal(14, 2)
   orderDiscount          Decimal       @default(0) @map("order_discount") @db.Decimal(14, 2)
@@ -1777,8 +1782,27 @@ model Courier {
   shipments            Shipment[]
   codRecords           CodRecord[]
   codSettlements       CodSettlement[]
+  stickerBatches      StickerBatch[]
 
   @@map("couriers")
+}
+
+model StickerBatch {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courierId     String   @map("courier_id") @db.Uuid
+  startNumber   BigInt   @map("start_number")
+  endNumber     BigInt   @map("end_number")
+  nextNumber    BigInt   @map("next_number")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdBy     String?  @map("created_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  courier       Courier @relation(fields: [courierId], references: [id], onDelete: Cascade)
+  createdByUser User?   @relation("StickerBatchCreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([courierId, isActive])
+  @@map("sticker_batches")
 }
 
 model CourierStatusMapping {
@@ -1813,6 +1837,9 @@ model Shipment {
   dispatchedBy          String?         @map("dispatched_by") @db.Uuid
   labelFileKey          String?         @map("label_file_key") @db.VarChar(255)
   labelFetchedAt        DateTime?       @map("label_fetched_at") @db.Timestamptz()
+  stickerNumber         String?         @unique @map("sticker_number") @db.VarChar(40)
+  labelPrintedAt        DateTime?       @map("label_printed_at") @db.Timestamptz()
+  labelPrintedBy        String?         @map("label_printed_by") @db.Uuid
   courierCharge         Decimal?        @map("courier_charge") @db.Decimal(14, 2)
   codAmount             Decimal         @default(0) @map("cod_amount") @db.Decimal(14, 2)
   parcelDescription     String?         @map("parcel_description") @db.Text
@@ -1835,6 +1862,7 @@ model Shipment {
   order           Order                    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   courier         Courier                  @relation(fields: [courierId], references: [id])
   dispatchedByUser User?                   @relation("ShipmentDispatchedBy", fields: [dispatchedBy], references: [id])
+  labelPrintedByUser User?                 @relation("ShipmentLabelPrintedBy", fields: [labelPrintedBy], references: [id])
   bookingRequests ShipmentBookingRequest[]
   trackingEntries TrackingEntry[]
   codRecords      CodRecord[]
