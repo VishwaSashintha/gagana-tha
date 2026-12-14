@@ -9,12 +9,7 @@ export const SKIP_CSRF_KEY = 'skipCsrf';
 export const SkipCsrf = () => SetMetadata(SKIP_CSRF_KEY, true);
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
-const EXEMPT_PATH_PREFIXES = [
-  '/api/v1/webhooks/',
-  '/api/v1/auth/login',
-  '/api/v1/auth/forgot-password',
-  '/api/v1/auth/reset-password',
-];
+const EXEMPT_PATH_PREFIXES = ['/api/v1/webhooks/', '/api/v1/auth/login'];
 
 @Injectable()
 export class CsrfGuard implements CanActivate {

@@ -99,6 +99,49 @@ describe('UsersService (USR-01..09)', () => {
     expect(rows).toEqual([{ id: 'u1', fullName: 'Amal Perera', roleName: 'Data Entry' }]);
   });
 
+  it('soft-deletes a staff user and revokes active sessions', async () => {
+    const updateUser = jest.fn().mockResolvedValue({});
+    const updateSessions = jest.fn().mockResolvedValue({});
+    const updateHistory = jest.fn().mockResolvedValue({});
+    const audit = {
+      log: jest.fn().mockResolvedValue(undefined),
+    } as unknown as AuditService;
+    const prisma = {
+      user: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'user-2',
+          email: 'manager@gt.lk',
+          isActive: true,
+          version: 1,
+          roleId: 'role-manager',
+          role: { id: 'role-manager', name: 'Manager', isSystem: true },
+        }),
+        update: updateUser,
+      },
+      $transactionWithRetry: async (fn: (tx: unknown) => Promise<unknown>) =>
+        fn({
+          user: { update: updateUser },
+          session: { updateMany: updateSessions },
+          loginHistory: { updateMany: updateHistory },
+        }),
+    } as unknown as PrismaService;
+    const service = new UsersService(prisma, audit, configService);
+
+    await service.delete('user-2', adminActor);
+
+    expect(updateUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          isActive: false,
+          deletedAt: expect.any(Date),
+          deletedBy: adminActor.id,
+        }),
+      }),
+    );
+    expect(updateSessions).toHaveBeenCalled();
+    expect(updateHistory).toHaveBeenCalled();
+  });
+
   it('blocks staff actions that could change or disable the configured administrator', async () => {
     const protectedUser = {
       id: 'system-admin',
@@ -138,6 +181,9 @@ describe('UsersService (USR-01..09)', () => {
     await expect(
       service.revokeSessions(protectedUser.id, nonAdminActor),
     ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
+    await expect(service.delete(protectedUser.id, nonAdminActor)).rejects.toMatchObject({
+      code: ErrorCodes.FORBIDDEN,
+    });
     expect(updateUser).not.toHaveBeenCalled();
   });
 });

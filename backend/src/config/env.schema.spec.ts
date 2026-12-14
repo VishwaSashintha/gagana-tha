@@ -14,6 +14,8 @@ describe('env.schema and redis configuration', () => {
     CSRF_SECRET: 'c'.repeat(32),
     SUPER_ADMIN_PASSCODE: 'test-passcode-value',
     ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
+    SEED_SUPER_ADMIN_EMAIL: 'super@example.test',
+    SEED_SUPER_ADMIN_PASSWORD: 'test-super-password',
     SEED_ADMIN_EMAIL: 'admin@example.test',
     SEED_ADMIN_PASSWORD: 'test-seed-password-123',
   };
@@ -43,6 +45,13 @@ describe('env.schema and redis configuration', () => {
   });
 
   it('requires explicit seed administrator credentials', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        SEED_SUPER_ADMIN_EMAIL: undefined,
+      }),
+    ).toThrow(/SEED_SUPER_ADMIN_EMAIL/);
+
     expect(() =>
       validateEnv({
         ...validEnv,

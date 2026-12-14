@@ -10,7 +10,6 @@ export const QUEUE_NAMES = {
   SHIFT_WATCH: 'shift-watch',
   BACKUP: 'backup',
   PO_OVERDUE: 'po-overdue',
-  EMAIL: 'email',
 } as const;
 
 export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];

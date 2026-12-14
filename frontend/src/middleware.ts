@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const AUTH_COOKIES = ['gt_at', 'gt_rt'];
-const PUBLIC_PATHS = ['/login', '/forgot-password', '/reset-password'];
+const PUBLIC_PATHS = ['/login'];
 
 function isPublicPath(pathname: string): boolean {
   if (

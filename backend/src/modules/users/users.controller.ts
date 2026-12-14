@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -76,6 +77,17 @@ export class UsersController {
     @CurrentUser() actor: AuthUser,
   ) {
     return this.usersService.deactivate(id, dto, actor);
+  }
+
+  @Delete(':id')
+  @RequirePermissions('staff.deactivate')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'USR-05A: Soft-delete staff user and revoke sessions' })
+  async delete(
+    @Param('id', ParseUuidPipe) id: string,
+    @CurrentUser() actor: AuthUser,
+  ): Promise<void> {
+    await this.usersService.delete(id, actor);
   }
 
   @Post(':id/activate')

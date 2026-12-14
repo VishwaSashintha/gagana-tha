@@ -4,7 +4,6 @@ import * as argon2 from 'argon2';
 import { ErrorCodes } from '../../common/errors/error-codes';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { sha256Hex } from '../../common/utils/crypto';
-import { validatePasswordStrength } from '../../common/utils/password.util';
 import { AppConfiguration } from '../../config/configuration';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthService } from './auth.service';
@@ -117,57 +116,6 @@ describe('AuthService (AUTH-01..04)', () => {
         where: { familyId: 'fam-1', revokedAt: null },
       }),
     );
-  });
-
-  it('validates password strength and resets password with single-use token', async () => {
-    expect(() => validatePasswordStrength('weak', 10)).toThrow(/at least 10 characters/);
-    expect(() => validatePasswordStrength('lowercaseonly1', 10)).toThrow(/uppercase/);
-    expect(() => validatePasswordStrength('ValidPass123', 10)).not.toThrow();
-
-    const rawToken = 'a'.repeat(32);
-    const updateReset = jest.fn().mockResolvedValue({});
-    const updateUser = jest.fn().mockResolvedValue({});
-    const updateSessions = jest.fn().mockResolvedValue({});
-    const updateHistory = jest.fn().mockResolvedValue({});
-
-    const prisma = {
-      systemSetting: { findUnique: jest.fn().mockResolvedValue({ value: 10 }) },
-      passwordResetToken: {
-        findUnique: jest.fn().mockResolvedValue({
-          id: 'prt-1',
-          userId: 'u1',
-          tokenHash: sha256Hex(rawToken),
-          usedAt: null,
-          expiresAt: new Date(Date.now() + 3600_000),
-          user: {
-            id: 'u1',
-            email: 'user@gt.lk',
-            isActive: true,
-            deletedAt: null,
-          },
-        }),
-      },
-      $transactionWithRetry: async (fn: (tx: unknown) => Promise<unknown>) =>
-        fn({
-          passwordResetToken: { update: updateReset },
-          user: { update: updateUser },
-          session: { updateMany: updateSessions },
-          loginHistory: { updateMany: updateHistory },
-        }),
-    } as unknown as PrismaService;
-
-    const service = new AuthService(prisma, jwtService, configService);
-    await service.resetPassword({ token: rawToken, newPassword: 'NewStrongPassword1' });
-    expect(updateReset).toHaveBeenCalled();
-    expect(updateUser).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          mustChangePassword: false,
-          tokenVersion: { increment: 1 },
-        }),
-      }),
-    );
-    expect(updateSessions).toHaveBeenCalled();
   });
 
   it('does not allow the protected administrator to change credentials through auth APIs', async () => {

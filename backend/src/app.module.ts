@@ -28,7 +28,6 @@ import { CreditModule } from './modules/credit/credit.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { DeliveriesModule } from './modules/deliveries/deliveries.module';
-import { EmailModule } from './modules/email/email.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { FilesModule } from './modules/files/files.module';
 import { GrnsModule } from './modules/grns/grns.module';
@@ -121,7 +120,6 @@ import { PrismaModule } from './prisma/prisma.module';
     CommonModule,
     AuditModule,
     JobsModule,
-    EmailModule,
     AuthModule,
     UsersModule,
     RolesModule,

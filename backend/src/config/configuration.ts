@@ -54,13 +54,6 @@ export interface AppConfiguration {
     signedUrlTtlSeconds: number;
     uploadMaxBytes: number;
   };
-  smtp: {
-    host: string;
-    port: number;
-    user: string;
-    pass: string;
-    from: string;
-  };
   throttle: {
     limit: number;
     ttl: number;
@@ -113,13 +106,6 @@ export default (): AppConfiguration => {
       signedUrlTtlSeconds: env.SIGNED_URL_TTL_SECONDS,
       uploadMaxBytes: env.UPLOAD_MAX_BYTES,
     },
-    smtp: {
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      user: env.SMTP_USER,
-      pass: env.SMTP_PASS,
-      from: env.SMTP_FROM,
-    },
     throttle: {
       limit: env.THROTTLE_LIMIT,
       ttl: env.THROTTLE_TTL,
@@ -132,7 +118,7 @@ export default (): AppConfiguration => {
       pgDumpPath: env.PG_DUMP_PATH,
     },
     seed: {
-      adminEmail: env.SEED_ADMIN_EMAIL,
+      adminEmail: env.SEED_SUPER_ADMIN_EMAIL,
       adminPassword: env.SEED_ADMIN_PASSWORD,
       adminName: env.SEED_ADMIN_NAME,
     },

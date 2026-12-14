@@ -69,12 +69,6 @@ export const envSchema = z.object({
   SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(30).max(86400).default(300),
   UPLOAD_MAX_BYTES: z.coerce.number().int().min(1024).default(4194304),
 
-  SMTP_HOST: z.string().optional().default(''),
-  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
-  SMTP_USER: z.string().optional().default(''),
-  SMTP_PASS: z.string().optional().default(''),
-  SMTP_FROM: z.string().optional().default('no-reply@gaganatharu.lk'),
-
   THROTTLE_LIMIT: z.coerce.number().int().min(1).default(100),
   THROTTLE_TTL: z.coerce.number().int().min(1).default(60),
 
@@ -84,8 +78,11 @@ export const envSchema = z.object({
   BACKUP_RETENTION_MONTHLY: z.coerce.number().int().min(1).default(12),
   PG_DUMP_PATH: z.string().min(1).default('pg_dump'),
 
+  SEED_SUPER_ADMIN_EMAIL: z.string().email(),
+  SEED_SUPER_ADMIN_PASSWORD: z.string().min(10),
+  SEED_SUPER_ADMIN_NAME: z.string().min(1).default('Super Admin'),
   SEED_ADMIN_EMAIL: z.string().email(),
-  SEED_ADMIN_PASSWORD: z.string().min(16),
+  SEED_ADMIN_PASSWORD: z.string().min(10),
   SEED_ADMIN_NAME: z.string().min(1).default('System Administrator'),
 
   LOG_LEVEL: z

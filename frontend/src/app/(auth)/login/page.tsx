@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -91,11 +90,6 @@ function LoginForm() {
         <Button type="submit" disabled={isSubmitting} className="min-h-11 w-full">
           {isSubmitting ? t('signingIn') : t('signIn')}
         </Button>
-        <div className="text-right">
-          <Link className="text-sm text-blue-200 underline-offset-4 hover:underline" href="/forgot-password">
-            {t('forgotPassword')}
-          </Link>
-        </div>
       </form>
     </AuthCard>
   );

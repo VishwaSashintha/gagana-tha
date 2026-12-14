@@ -1,5 +1,5 @@
 import { PaymentKind, Prisma } from '@prisma/client';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { ErrorCodes } from '../../common/errors/error-codes';
 import { OrderInvoiceService } from './order-invoice.service';
@@ -33,6 +33,9 @@ describe('OrderInvoiceService', () => {
     getValue: jest.fn((key: string) => {
       if (key === 'invoicing.courier_invoice_enabled') return Promise.resolve(true);
       if (key === 'currency') return Promise.resolve('LKR');
+      if (key === 'business.logo_url') {
+        return Promise.resolve('backend/uploads/logo.png');
+      }
       return Promise.resolve('Gagana Tharu');
     }),
   };
@@ -123,5 +126,8 @@ describe('OrderInvoiceService', () => {
     const parsed = await PDFDocument.load(pdf.buffer);
     expect(parsed.getPageCount()).toBe(1);
     expect(pdf.filename).toBe('GT-INV-000001.pdf');
+    const resources = parsed.getPage(0).node.Resources();
+    const xObjects = resources?.lookupMaybe(PDFName.of('XObject'), PDFDict);
+    expect(xObjects?.keys().length).toBeGreaterThan(0);
   });
 });

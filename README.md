@@ -30,7 +30,7 @@ Confirm Docker is running with `docker info`, not only `docker --version`.
    ```
 
    Use the first three values for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `CSRF_SECRET`; use the 32-byte value for `ENCRYPTION_KEY`. Set `SUPER_ADMIN_PASSCODE` to a separate, strong value. Keep all values in ignored environment files or a secret manager, never in source control or chat.
-3. Configure `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (at least 16 characters), and `SEED_ADMIN_NAME`. The email may be the supported local administrator identifier. Seed refuses to run when the email or sufficiently long password is missing. Passwords are hashed with Argon2id; there is no built-in seed password.
+3. Configure `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, and `SEED_SUPER_ADMIN_NAME`, plus `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, and `SEED_ADMIN_NAME`. Seed refuses to run when either account's email or password is missing. Passwords are hashed with Argon2id.
 4. Configure `frontend/.env.local` with `BACKEND_INTERNAL_URL=http://localhost:4000`.
 5. From `backend/`, start PostgreSQL and Redis and install dependencies:
 
@@ -84,8 +84,8 @@ Backend variables are documented in `backend/.env.example`. The important groups
 
 - Database/queue: `DATABASE_URL`, `REDIS_URL`
 - Authentication and encryption: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CSRF_SECRET`, `ENCRYPTION_KEY`, `COOKIE_SECURE`, `SUPER_ADMIN_PASSCODE`
-- Seed administrator: `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`
-- Public app/email: `APP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+- Seed accounts: `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, `SEED_SUPER_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`
+- Public app: `APP_URL`
 - Private file storage: `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`
 - Jobs and operations: `THROTTLE_LIMIT`, `THROTTLE_TTL`, `BACKUP_CRON`, retention values, `PG_DUMP_PATH`, `LOG_LEVEL`, optional `SENTRY_DSN`
 
@@ -93,7 +93,7 @@ Frontend variables are in `frontend/.env.example`. Only `NEXT_PUBLIC_*` values a
 
 The complete variable-name inventory (values intentionally omitted) is:
 
-- Backend: `NODE_ENV`, `PORT`, `TZ`, `APP_URL`, `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `CSRF_SECRET`, `SUPER_ADMIN_PASSCODE`, `ENCRYPTION_KEY`, `COOKIE_SECURE`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`, `SIGNED_URL_TTL_SECONDS`, `UPLOAD_MAX_BYTES`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `THROTTLE_LIMIT`, `THROTTLE_TTL`, `COURIER_TRACKING_POLL_CRON`, `COD_SYNC_CRON`, `RESERVATION_EXPIRY_CRON`, `LEAD_REMINDERS_CRON`, `LEAD_AUTOCLOSE_CRON`, `SHIFT_WATCH_CRON`, `BACKUP_CRON`, `BACKUP_FILES_CRON`, `BACKUP_RETENTION_DAILY`, `BACKUP_RETENTION_MONTHLY`, `PO_OVERDUE_CRON`, `PG_DUMP_PATH`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `LOG_LEVEL`, `SENTRY_DSN`, `WORKER`, `MOCK_COURIER_FAIL_MODE`, `MOCK_COURIER_FAIL_ATTEMPTS`.
+- Backend: `NODE_ENV`, `PORT`, `TZ`, `APP_URL`, `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `CSRF_SECRET`, `SUPER_ADMIN_PASSCODE`, `ENCRYPTION_KEY`, `COOKIE_SECURE`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`, `SIGNED_URL_TTL_SECONDS`, `UPLOAD_MAX_BYTES`, `THROTTLE_LIMIT`, `THROTTLE_TTL`, `COURIER_TRACKING_POLL_CRON`, `COD_SYNC_CRON`, `RESERVATION_EXPIRY_CRON`, `LEAD_REMINDERS_CRON`, `LEAD_AUTOCLOSE_CRON`, `SHIFT_WATCH_CRON`, `BACKUP_CRON`, `BACKUP_FILES_CRON`, `BACKUP_RETENTION_DAILY`, `BACKUP_RETENTION_MONTHLY`, `PO_OVERDUE_CRON`, `PG_DUMP_PATH`, `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, `SEED_SUPER_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`, `LOG_LEVEL`, `SENTRY_DSN`, `WORKER`, `MOCK_COURIER_FAIL_MODE`, `MOCK_COURIER_FAIL_ATTEMPTS`.
 - Frontend: `BACKEND_INTERNAL_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_DEFAULT_LOCALE`, `NEXT_PUBLIC_OFFLINE_MAX_HOURS`, `NEXT_PUBLIC_SYNC_INTERVAL_SECONDS`, `NEXT_PUBLIC_IDLE_TIMEOUT_MINUTES`, `NEXT_PUBLIC_SENTRY_DSN`, `CI`, `PLAYWRIGHT_BASE_URL`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
 
 The standard rate limit is 100 requests per 60 seconds. For a local automated browser run only, it may be raised in ignored `backend/.env` (for example `THROTTLE_LIMIT=1000`) and the API container restarted. Keep a deliberate, production-appropriate limit in production; do not disable throttling or bypass authentication/CSRF.
@@ -106,13 +106,13 @@ The standard rate limit is 100 requests per 60 seconds. For a local automated br
 | Manager | Operational supervision; financial reports and administrator security are not granted by default. |
 | Order Checker | Reviews customer risk and verifies submitted orders. |
 | Data Entry | Creates customers, leads, orders, and store sales, with limited operational access. |
-| POS User / Order Manager | Custom roles created in Staff Management by granting only the required POS, sales, or order permissions. |
+| Product Manager | Manages the product catalog, pricing, inventory, and purchasing. |
+| Order Manager | Manages customer orders, courier bookings, deliveries, and returns. |
+| POS User | Operates store sales and register shifts. |
 
-The seed creates the system roles Administrator, Manager, Order Checker, and Data Entry. Administrators can create additional roles, including POS-focused and order-management roles, from Staff Management. Permissions are enforced by the API, not only hidden in the interface.
+The seed creates all seven system roles listed above. Administrators can create additional roles from Staff Management. Permissions are enforced by the API, not only hidden in the interface.
 
 The seeded administrator identity is protected from ordinary profile/staff changes. `SUPER_ADMIN_PASSCODE` is required for designated protected business-profile changes; it is not a login password and is never returned by settings APIs. Updating seed credentials requires updating the local secret configuration and reseeding deliberately.
-
-Automated browser tests authenticate through `frontend/e2e/auth.setup.ts`. Do not add a test-mode route, fake administrator session, or auth/CSRF bypass to the application.
 
 ## Testing and builds
 
@@ -135,6 +135,8 @@ Authenticated Playwright runs require `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD`
 `PLAYWRIGHT_BASE_URL` optionally selects the frontend URL for browser tests; `E2E_DEMO_RUN_ID` optionally sets a stable identifier for generated test records.
 
 ## Royal Express integration
+
+> **Deferred:** Royal Express API integration is intentionally excluded from the current development phase. Do not configure API credentials or enable API integration now. Preserve the existing courier architecture and use Mock/manual courier flows until a future phase implements and verifies the official API contract.
 
 ### Publicly verified information
 

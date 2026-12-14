@@ -25,12 +25,7 @@ import {
 import { AppConfiguration } from '../../config/configuration';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
-import {
-  ChangePasswordDto,
-  ForgotPasswordDto,
-  ResetPasswordDto,
-  UpdateProfileDto,
-} from './dto/password-profile.dto';
+import { ChangePasswordDto, UpdateProfileDto } from './dto/password-profile.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -119,23 +114,6 @@ export class AuthController {
   })
   async getMe(@CurrentUser() user: AuthUser) {
     return this.authService.getMe(user);
-  }
-
-  @Public()
-  @Throttle({ default: { limit: 5, ttl: 3600_000 } })
-  @Post('forgot-password')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'AUTH-05: Request a password reset email' })
-  async forgotPassword(@Body() dto: ForgotPasswordDto) {
-    return this.authService.forgotPassword(dto);
-  }
-
-  @Public()
-  @Post('reset-password')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'AUTH-06: Reset password using single-use token' })
-  async resetPassword(@Body() dto: ResetPasswordDto): Promise<void> {
-    await this.authService.resetPassword(dto);
   }
 
   @Post('change-password')

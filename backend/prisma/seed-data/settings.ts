@@ -37,12 +37,12 @@ export const DEFAULT_SYSTEM_SETTINGS: Array<{
   value: Prisma.InputJsonValue;
   description: string;
 }> = [
-  { key: 'business.name', value: 'Gagana Tharu', description: 'Business display name' },
-  { key: 'business.address', value: '', description: 'Business street address' },
-  { key: 'business.phone', value: '', description: 'Business contact phone' },
+  { key: 'business.name', value: 'Gandhara Suwada Dum', description: 'Business display name' },
+  { key: 'business.address', value: 'NO:186 , Parakandeniya , Imbulgoda', description: 'Business street address' },
+  { key: 'business.phone', value: '0757434176', description: 'Business contact phone' },
   { key: 'business.email', value: '', description: 'Business contact email' },
-  { key: 'business.logo_url', value: '', description: 'Business logo file key or URL' },
-  { key: 'business.receipt_footer', value: 'Thank you for shopping with Gagana Tharu!', description: 'Footer text on POS receipts' },
+  { key: 'business.logo_url', value: 'backend/uploads/logo.png', description: 'Business logo file key or URL' },
+  { key: 'business.receipt_footer', value: 'Thank you for shopping with Gandhara Suwada Dum!', description: 'Footer text on POS receipts' },
   { key: 'currency', value: 'LKR', description: 'System currency code' },
   { key: 'tax.enabled', value: false, description: 'Enable tax calculation' },
   { key: 'tax.rate', value: 0, description: 'Tax percentage rate' },

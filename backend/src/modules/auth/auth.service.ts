@@ -1,9 +1,7 @@
-import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { Queue } from 'bullmq';
 import { randomUUID } from 'crypto';
 import { ALL_PERMISSION_KEYS } from '../../common/constants/permissions';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
@@ -16,15 +14,8 @@ import { normalizeSlPhone } from '../../common/utils/phone';
 import { AppConfiguration } from '../../config/configuration';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { EmailService } from '../email/email.service';
-import { QUEUE_NAMES } from '../jobs/queues';
 import { LoginDto } from './dto/login.dto';
-import {
-  ChangePasswordDto,
-  ForgotPasswordDto,
-  ResetPasswordDto,
-  UpdateProfileDto,
-} from './dto/password-profile.dto';
+import { ChangePasswordDto, UpdateProfileDto } from './dto/password-profile.dto';
 
 export interface UserDto {
   id: string;
@@ -55,10 +46,6 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService<AppConfiguration, true>,
     @Optional() private readonly auditService?: AuditService,
-    @Optional()
-    @InjectQueue(QUEUE_NAMES.EMAIL)
-    private readonly emailQueue?: Queue,
-    @Optional() private readonly emailService?: EmailService,
   ) {}
 
   async login(
@@ -423,122 +410,6 @@ export class AuthService {
       permissions: actor.permissions,
       settings,
     };
-  }
-
-  async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string }> {
-    const email = dto.email.trim().toLowerCase();
-    const user = await this.prisma.user.findUnique({
-      where: { email },
-      select: { id: true, fullName: true, email: true, isActive: true, deletedAt: true },
-    });
-
-    if (
-      user &&
-      user.isActive &&
-      !user.deletedAt &&
-      !this.isProtectedAdministrator(user.email)
-    ) {
-      const rawToken = randomTokenHex(32);
-      const tokenHash = sha256Hex(rawToken);
-      const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
-
-      await this.prisma.passwordResetToken.create({
-        data: {
-          userId: user.id,
-          tokenHash,
-          expiresAt,
-        },
-      });
-
-      const appUrl = this.configService.get('appUrl', { infer: true }).replace(/\/$/, '');
-      const resetLink = `${appUrl}/reset-password?token=${rawToken}`;
-
-      if (this.emailQueue) {
-        await this.emailQueue.add('password_reset', {
-          type: 'password_reset',
-          to: user.email,
-          fullName: user.fullName,
-          resetLink,
-        });
-      } else if (this.emailService) {
-        await this.emailService.sendPasswordResetEmail(
-          user.email,
-          user.fullName,
-          resetLink,
-        );
-      }
-    }
-
-    return {
-      message: 'If the account exists, a password reset email has been sent',
-    };
-  }
-
-  async resetPassword(dto: ResetPasswordDto): Promise<void> {
-    const minLen = await this.getPasswordMinLength();
-    validatePasswordStrength(dto.newPassword, minLen, 'newPassword');
-
-    const tokenHash = sha256Hex(dto.token);
-    const now = new Date();
-    const record = await this.prisma.passwordResetToken.findUnique({
-      where: { tokenHash },
-      include: { user: true },
-    });
-
-    if (
-      !record ||
-      record.usedAt ||
-      record.expiresAt <= now ||
-      record.user.deletedAt ||
-      !record.user.isActive
-    ) {
-      throw AppError.badRequest('Invalid or expired password reset token');
-    }
-    if (this.isProtectedAdministrator(record.user.email)) {
-      throw AppError.badRequest('Invalid or expired password reset token');
-    }
-
-    const newHash = await argon2.hash(dto.newPassword, { type: argon2.argon2id });
-
-    await this.prisma.$transactionWithRetry(async (tx) => {
-      await tx.passwordResetToken.update({
-        where: { id: record.id },
-        data: { usedAt: now },
-      });
-
-      await tx.user.update({
-        where: { id: record.userId },
-        data: {
-          passwordHash: newHash,
-          mustChangePassword: false,
-          failedLoginCount: 0,
-          lockedUntil: null,
-          tokenVersion: { increment: 1 },
-        },
-      });
-
-      await tx.session.updateMany({
-        where: { userId: record.userId, revokedAt: null },
-        data: { revokedAt: now },
-      });
-
-      await tx.loginHistory.updateMany({
-        where: { userId: record.userId, loggedOutAt: null },
-        data: { loggedOutAt: now, logoutReason: 'REVOKED' },
-      });
-
-      if (this.auditService) {
-        await this.auditService.log(
-          {
-            userId: record.userId,
-            action: 'auth.password_reset',
-            entityType: 'user',
-            entityId: record.userId,
-          },
-          tx,
-        );
-      }
-    });
   }
 
   async changePassword(

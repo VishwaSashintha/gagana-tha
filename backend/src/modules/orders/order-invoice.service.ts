@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { existsSync, readFileSync } from 'node:fs';
+import { isAbsolute, resolve } from 'node:path';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { ErrorCodes } from '../../common/errors/error-codes';
@@ -21,6 +23,17 @@ function moneyNum(v: Prisma.Decimal | number | string): number {
 
 function qtyNum(v: Prisma.Decimal | number | string): number {
   return Number(new Prisma.Decimal(v).toFixed(3));
+}
+
+function resolveLocalLogoPath(value: string): string | null {
+  if (!value || !value.toLowerCase().endsWith('.png')) {
+    return null;
+  }
+
+  const candidates = isAbsolute(value)
+    ? [value]
+    : [resolve(process.cwd(), value), resolve(process.cwd(), '..', value)];
+  return candidates.find((candidate) => existsSync(candidate)) ?? null;
 }
 
 @Injectable()
@@ -131,6 +144,7 @@ export class OrderInvoiceService {
       businessAddress,
       businessPhone,
       businessEmail,
+      businessLogo,
       receiptFooter,
       currency,
     ] = await Promise.all([
@@ -138,6 +152,7 @@ export class OrderInvoiceService {
       this.settingsService.getValue('business.address'),
       this.settingsService.getValue('business.phone'),
       this.settingsService.getValue('business.email'),
+      this.settingsService.getValue('business.logo_url'),
       this.settingsService.getValue('business.receipt_footer'),
       this.settingsService.getValue('currency'),
     ]);
@@ -150,7 +165,16 @@ export class OrderInvoiceService {
     });
     doc.addPage({ size: 'A4', margin: 40 });
 
-    drawTextWithScriptSupport(doc, businessName || 'Gagana Tharu', 40, 40, {
+    const logoPath = resolveLocalLogoPath(businessLogo);
+    if (logoPath) {
+      doc.image(readFileSync(logoPath), 40, 40, {
+        width: 55,
+        height: 55,
+        fit: [55, 55],
+      });
+    }
+
+    drawTextWithScriptSupport(doc, businessName || 'Gagana Tharu', 110, 40, {
       bold: true,
       fontSize: 16,
     });
@@ -158,7 +182,7 @@ export class OrderInvoiceService {
       .filter(Boolean)
       .join(' | ');
     if (contactLine) {
-      drawTextWithScriptSupport(doc, contactLine, 40, 62, {
+      drawTextWithScriptSupport(doc, contactLine, 110, 62, {
         fontSize: 9,
         width: 320,
       });
@@ -172,7 +196,7 @@ export class OrderInvoiceService {
     });
     drawTextWithScriptSupport(
       doc,
-      `Invoice: ${invoiceNumber}\nOrder: ${order.orderNumber}\nDate: ${colomboDateString(order.orderDate)}`,
+      `Invoice: ${invoiceNumber}\nOrder: ${order.orderNumber}\nWaybill: ${order.stickerNumber ?? '-'}\nWeight: ${order.netWeight ? `${qtyNum(order.netWeight)} kg` : '-'}\nDate: ${colomboDateString(order.orderDate)}`,
       370,
       60,
       { fontSize: 9, width: 185, align: 'right' },

@@ -22,13 +22,12 @@ async function seedAdminUser(
   mainBranchId: string,
   email: string,
   password: string,
+  fullName: string,
 ): Promise<void> {
   const adminRoleId = roleMap.get('Administrator');
   if (!adminRoleId) {
     throw new Error('Administrator role was not seeded');
   }
-
-  const fullName = process.env.SEED_ADMIN_NAME || 'System Administrator';
 
   const existing = await prisma.user.findUnique({ where: { email } });
   const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
@@ -64,13 +63,25 @@ async function seedAdminUser(
 }
 
 async function main(): Promise<void> {
+  const superAdminEmail = process.env.SEED_SUPER_ADMIN_EMAIL?.trim();
+  const superAdminPassword = process.env.SEED_SUPER_ADMIN_PASSWORD;
   const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (!superAdminEmail) {
+    throw new Error('SEED_SUPER_ADMIN_EMAIL must be configured before seeding');
+  }
+  if (!superAdminPassword || superAdminPassword.length < 10) {
+    throw new Error(
+      'SEED_SUPER_ADMIN_PASSWORD must be configured with at least 10 characters before seeding',
+    );
+  }
   if (!adminEmail) {
     throw new Error('SEED_ADMIN_EMAIL must be configured before seeding');
   }
-  if (!adminPassword || adminPassword.length < 16) {
-    throw new Error('SEED_ADMIN_PASSWORD must be configured with at least 16 characters before seeding');
+  if (!adminPassword || adminPassword.length < 10) {
+    throw new Error(
+      'SEED_ADMIN_PASSWORD must be configured with at least 10 characters before seeding',
+    );
   }
 
   await seedPermissions(prisma);
@@ -79,7 +90,20 @@ async function main(): Promise<void> {
   await seedCouriers(prisma);
   await seedLabelTemplates(prisma);
   await seedSettingsAndNotifications(prisma, roleMap);
-  await seedAdminUser(roleMap, mainBranchId, adminEmail, adminPassword);
+  await seedAdminUser(
+    roleMap,
+    mainBranchId,
+    superAdminEmail,
+    superAdminPassword,
+    process.env.SEED_SUPER_ADMIN_NAME || 'Super Admin',
+  );
+  await seedAdminUser(
+    roleMap,
+    mainBranchId,
+    adminEmail,
+    adminPassword,
+    process.env.SEED_ADMIN_NAME || 'Administrator',
+  );
   console.log('Database seed completed successfully');
 }
 

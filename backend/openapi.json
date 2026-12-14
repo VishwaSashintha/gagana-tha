@@ -424,56 +424,6 @@
         ]
       }
     },
-    "/api/v1/auth/forgot-password": {
-      "post": {
-        "operationId": "AuthController_forgotPassword",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ForgotPasswordDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "AUTH-05: Request a password reset email",
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
-    "/api/v1/auth/reset-password": {
-      "post": {
-        "operationId": "AuthController_resetPassword",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResetPasswordDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "summary": "AUTH-06: Reset password using single-use token",
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
     "/api/v1/auth/change-password": {
       "post": {
         "operationId": "AuthController_changePassword",
@@ -689,6 +639,28 @@
           }
         },
         "summary": "USR-04: Update staff user details or role",
+        "tags": [
+          "Staff Users"
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "USR-05A: Soft-delete staff user and revoke sessions",
         "tags": [
           "Staff Users"
         ]
@@ -10079,8 +10051,8 @@
               "type": "string",
               "enum": [
                 "PENDING",
-                "NOT_REQUIRED",
                 "APPROVED",
+                "NOT_REQUIRED",
                 "REJECTED"
               ]
             }
@@ -11039,8 +11011,8 @@
               "type": "string",
               "enum": [
                 "CONFLICT",
-                "FAILED",
                 "PENDING",
+                "FAILED",
                 "SUCCESS",
                 "SKIPPED_DUPLICATE"
               ]
@@ -11607,36 +11579,6 @@
         "required": [
           "email",
           "password"
-        ]
-      },
-      "ForgotPasswordDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "minLength": 1,
-            "example": "user@gaganatharu.lk"
-          }
-        },
-        "required": [
-          "email"
-        ]
-      },
-      "ResetPasswordDto": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "minLength": 16
-          },
-          "newPassword": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "token",
-          "newPassword"
         ]
       },
       "ChangePasswordDto": {

@@ -385,6 +385,61 @@ export class UsersService {
     return this.toDto(updated);
   }
 
+  async delete(id: string, actor: AuthUser): Promise<void> {
+    if (id === actor.id) {
+      throw AppError.badRequest('You cannot delete your own account');
+    }
+
+    const existing = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      include: { role: { select: { id: true, name: true, isSystem: true } } },
+    });
+    if (!existing) {
+      throw AppError.notFound('User not found');
+    }
+    this.assertNotProtectedAdministrator(existing.email);
+
+    if (existing.role.isSystem && existing.role.name === 'Administrator') {
+      await this.assertNotLastActiveAdmin(existing.id);
+    }
+
+    const now = new Date();
+    await this.prisma.$transactionWithRetry(async (tx) => {
+      await tx.user.update({
+        where: { id },
+        data: {
+          isActive: false,
+          deletedAt: now,
+          deletedBy: actor.id,
+          tokenVersion: { increment: 1 },
+          version: { increment: 1 },
+          updatedBy: actor.id,
+        },
+      });
+
+      await tx.session.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      await tx.loginHistory.updateMany({
+        where: { userId: id, loggedOutAt: null },
+        data: { loggedOutAt: now, logoutReason: 'REVOKED' },
+      });
+
+      await this.auditService.log(
+        {
+          userId: actor.id,
+          action: 'user.delete',
+          entityType: 'user',
+          entityId: id,
+          before: { isActive: existing.isActive },
+          after: { deleted: true },
+        },
+        tx,
+      );
+    });
+  }
+
   async resetPassword(
     id: string,
     dto: AdminResetPasswordDto,
