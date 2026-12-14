@@ -78,7 +78,13 @@ describe('FilesService (FILE-01..04)', () => {
     };
 
     const prisma = {
-      order: { findUnique: jest.fn().mockResolvedValue({ id: attachmentRow.entityId }) },
+      order: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: attachmentRow.entityId,
+          createdBy: actor.id,
+          assignedTo: null,
+        }),
+      },
       attachment: {
         create: jest.fn().mockResolvedValue(attachmentRow),
         findUnique: jest.fn().mockResolvedValue(attachmentRow),
@@ -93,7 +99,6 @@ describe('FilesService (FILE-01..04)', () => {
       {} as PeriodGuardService,
     );
 
-    // 1x1 PNG header bytes
     const pngBuffer = Buffer.from(
       '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
       'hex',
@@ -119,5 +124,45 @@ describe('FilesService (FILE-01..04)', () => {
 
     const url = await service.getSignedRedirectUrl('att-1', actor);
     expect(url).toBe('https://r2.example.com/signed');
+  });
+
+  it('rejects attachment access outside the linked-order scope', async () => {
+    const attachmentRow = {
+      id: 'att-2',
+      entityType: 'order',
+      entityId: '11111111-1111-4111-8111-111111111111',
+      fileKey: 'uploads/2026-12/private.png',
+      originalName: 'private.png',
+      mime: 'image/png',
+      sizeBytes: 68,
+      kind: 'RECEIPT',
+      uploadedBy: 'other-user',
+      createdAt: new Date(),
+    };
+    const prisma = {
+      order: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: attachmentRow.entityId,
+          createdBy: 'other-user',
+          assignedTo: null,
+        }),
+      },
+      attachment: {
+        findUnique: jest.fn().mockResolvedValue(attachmentRow),
+      },
+    } as unknown as PrismaService;
+    const getSignedDownloadUrl = jest.fn();
+    const service = new FilesService(
+      prisma,
+      { getSignedDownloadUrl } as unknown as StorageService,
+      config,
+      { log: jest.fn() } as unknown as AuditService,
+      {} as PeriodGuardService,
+    );
+
+    await expect(service.getSignedRedirectUrl('att-2', actor)).rejects.toMatchObject({
+      code: ErrorCodes.FORBIDDEN,
+    });
+    expect(getSignedDownloadUrl).not.toHaveBeenCalled();
   });
 });

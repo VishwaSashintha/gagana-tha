@@ -43,7 +43,7 @@ const DEFAULT_CAPABILITIES: CourierCapabilities = {
   cancel: false,
 };
 
-const CITIES_CACHE_TTL_SECONDS = 86_400; // 24 hours
+const CITIES_CACHE_TTL_SECONDS = 86_400;
 
 @Injectable()
 export class CouriersService {

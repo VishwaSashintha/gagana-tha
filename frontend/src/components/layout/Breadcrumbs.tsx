@@ -48,6 +48,11 @@ const SEGMENT_LABELS: Record<string, string> = {
   edit: 'Edit',
 };
 
+const SECTION_HOME: Record<string, string> = {
+  accounts: '/accounts/expenses',
+  purchasing: '/purchasing/suppliers',
+};
+
 export function Breadcrumbs() {
   const pathname = usePathname() || '/';
   const segments = pathname.split('/').filter(Boolean);
@@ -64,7 +69,10 @@ export function Breadcrumbs() {
         Home
       </Link>
       {segments.map((seg, idx) => {
-        const href = `/${segments.slice(0, idx + 1).join('/')}`;
+        const href =
+          idx === 0 && SECTION_HOME[seg]
+            ? SECTION_HOME[seg]
+            : `/${segments.slice(0, idx + 1).join('/')}`;
         const isLast = idx === segments.length - 1;
         const label =
           SEGMENT_LABELS[seg] ??

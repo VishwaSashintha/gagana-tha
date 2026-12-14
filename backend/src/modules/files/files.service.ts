@@ -176,6 +176,7 @@ export class FilesService {
       }
     } else {
       this.assertEntityPermission(actor, attachment.entityType, ENTITY_VIEW_PERMS);
+      await this.assertEntityAccess(attachment.entityType, attachment.entityId, actor);
     }
 
     return this.storage.getSignedDownloadUrl(
@@ -187,6 +188,7 @@ export class FilesService {
 
   async listByEntity(query: ListFilesQueryDto, actor: AuthUser) {
     this.assertEntityPermission(actor, query.entityType, ENTITY_VIEW_PERMS);
+    await this.assertEntityAccess(query.entityType, query.entityId, actor);
 
     const rows = await this.prisma.attachment.findMany({
       where: {
@@ -299,9 +301,63 @@ export class FilesService {
     if (!requiredAny) {
       throw AppError.badRequest(`Unsupported attachment entityType '${entityType}'`);
     }
+
     const userPerms = new Set(actor.permissions);
     if (!requiredAny.some((p) => userPerms.has(p))) {
       throw AppError.forbidden(`Missing permission to access ${entityType} attachments`);
+    }
+  }
+
+  private async assertEntityAccess(
+    entityType: string,
+    entityId: string,
+    actor: AuthUser,
+  ): Promise<void> {
+    if (
+      actor.isSystemAdmin ||
+      actor.permissions.includes('*') ||
+      actor.permissions.includes('orders.view_all')
+    ) {
+      return;
+    }
+
+    let order: { createdBy: string | null; assignedTo: string | null } | null = null;
+
+    if (entityType === 'order') {
+      order = await this.prisma.order.findUnique({
+        where: { id: entityId },
+        select: { createdBy: true, assignedTo: true },
+      });
+    } else if (entityType === 'payment') {
+      const payment = await this.prisma.payment.findUnique({
+        where: { id: entityId },
+        select: { payableType: true, payableId: true },
+      });
+      if (payment?.payableType === 'Order') {
+        order = await this.prisma.order.findUnique({
+          where: { id: payment.payableId },
+          select: { createdBy: true, assignedTo: true },
+        });
+      }
+    } else if (entityType === 'shipment') {
+      const shipment = await this.prisma.shipment.findUnique({
+        where: { id: entityId },
+        select: {
+          order: { select: { createdBy: true, assignedTo: true } },
+        },
+      });
+      order = shipment?.order ?? null;
+    } else {
+      return;
+    }
+
+    if (!order) {
+      throw AppError.notFound(`Target ${entityType} (${entityId}) not found`);
+    }
+    if (order.createdBy !== actor.id && order.assignedTo !== actor.id) {
+      throw AppError.forbidden(
+        'You do not have permission to access orders created by other staff',
+      );
     }
   }
 

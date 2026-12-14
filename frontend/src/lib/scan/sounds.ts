@@ -53,7 +53,6 @@ function playTone(
     osc.start(start);
     osc.stop(stop);
   } catch {
-    // Audio playback can fail silently without blocking workflow
   }
 }
 

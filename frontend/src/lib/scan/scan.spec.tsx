@@ -13,7 +13,7 @@ describe('Barcode keyboard-wedge scanner & hook', () => {
       onScan,
     });
 
-    // Fast wedge burst: "GT-001" + Enter (10ms apart)
+    
     const chars = ['G', 'T', '-', '0', '0', '1'];
     chars.forEach((ch, idx) => {
       detector.handleKeyDown({ key: ch, timestamp: 1000 + idx * 10 });
@@ -22,7 +22,7 @@ describe('Barcode keyboard-wedge scanner & hook', () => {
     expect(ok).toEqual({ handled: true, code: 'GT-001' });
     expect(onScan).toHaveBeenCalledWith('GT-001');
 
-    // Slow human typing (120ms apart) should NOT trigger scan
+    
     onScan.mockClear();
     ['A', 'B', 'C', 'D'].forEach((ch, idx) => {
       detector.handleKeyDown({ key: ch, timestamp: 2000 + idx * 120 });
@@ -60,7 +60,7 @@ describe('Barcode keyboard-wedge scanner & hook', () => {
     const { getByLabelText } = render(<TestScannerHost />);
     const input = getByLabelText('notes');
 
-    // Events inside regular inputs should be ignored
+    
     const insideChars = ['8', '9', '0', '1'];
     insideChars.forEach((ch, idx) => {
       input.dispatchEvent(
@@ -73,7 +73,7 @@ describe('Barcode keyboard-wedge scanner & hook', () => {
     );
     expect(onScan).not.toHaveBeenCalled();
 
-    // Events at document/window level should emit code when within interval
+    
     let t = 5000;
     for (const ch of ['M', 'O', 'C', 'K', '-', '1']) {
       t += 8;

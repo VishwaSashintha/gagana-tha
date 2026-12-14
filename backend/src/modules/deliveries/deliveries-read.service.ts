@@ -16,6 +16,24 @@ import { DeliverySummaryQueryDto, ListDeliveriesQueryDto } from './dto/deliverie
 export class DeliveriesReadService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private assertOrderScope(
+    order: { createdBy: string | null; assignedTo: string | null },
+    actor: AuthUser,
+  ): void {
+    if (
+      actor.isSystemAdmin ||
+      actor.permissions.includes('*') ||
+      actor.permissions.includes('orders.view_all')
+    ) {
+      return;
+    }
+    if (order.createdBy !== actor.id && order.assignedTo !== actor.id) {
+      throw AppError.forbidden(
+        'You do not have permission to access orders created by other staff',
+      );
+    }
+  }
+
   async list(query: ListDeliveriesQueryDto) {
     const { page, limit, skip } = normalizePagination(query);
     const fromDate = query.from
@@ -240,7 +258,7 @@ export class DeliveriesReadService {
     );
   }
 
-  async getById(shipmentId: string) {
+  async getById(shipmentId: string, actor: AuthUser) {
     const s = await this.prisma.shipment.findUnique({
       where: { id: shipmentId },
       include: {
@@ -259,6 +277,8 @@ export class DeliveriesReadService {
             stickerNumber: true,
             total: true,
             codAmount: true,
+            createdBy: true,
+            assignedTo: true,
             codRecord: {
               select: {
                 id: true,
@@ -295,11 +315,14 @@ export class DeliveriesReadService {
       throw AppError.notFound(`Shipment ${shipmentId} not found`);
     }
 
+    const { createdBy, assignedTo, ...order } = s.order;
+    this.assertOrderScope({ createdBy, assignedTo }, actor);
+
     return {
       id: s.id,
       orderId: s.orderId,
       order: {
-        ...s.order,
+        ...order,
         total: formatMoney(s.order.total),
         codAmount: formatMoney(s.order.codAmount),
       },

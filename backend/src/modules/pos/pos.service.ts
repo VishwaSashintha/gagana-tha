@@ -80,10 +80,6 @@ export class PosService {
     );
   }
 
-  /**
-   * Computes live expected cash per API_SPEC §7:
-   * expectedCash = openingBalance + cashSales + cashIn - cashRefunds - cashOut - bankDeposits
-   */
   async computeCashBreakdown(
     shiftId: string,
     openingBalance: Prisma.Decimal.Value,

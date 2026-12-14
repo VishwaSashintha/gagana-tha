@@ -220,7 +220,6 @@ describe('GrnsService', () => {
     const posted = await service.post('grn-1', {}, actor);
     expect(posted.status).toBe(GrnStatus.POSTED);
 
-    // Only acceptedQty=5 of var-1 enters stock; 100% rejected var-2 does not!
     expect(mockStock.recordMovement).toHaveBeenCalledTimes(1);
     expect(mockStock.recordMovement).toHaveBeenCalledWith(
       expect.objectContaining({

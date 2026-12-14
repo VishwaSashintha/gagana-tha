@@ -184,7 +184,7 @@ describe('SettingsService & Registry (SET-01..06)', () => {
     expect(upsert).not.toHaveBeenCalled();
   });
 
-  it('allows receipt-footer-only edits without a passcode', async () => {
+  it('requires the Super Admin passcode for receipt-footer edits', async () => {
     const { service, values } = createBusinessSettingsService();
 
     await expect(
@@ -197,6 +197,23 @@ describe('SettingsService & Registry (SET-01..06)', () => {
           website: '',
           logoFileId: null,
           receiptFooter: 'New footer',
+        },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
+    expect(values['business.receipt_footer']).toBe('Thanks!');
+
+    await expect(
+      service.updateBusinessSettings(
+        {
+          name: 'Gagana Tharu',
+          address: '',
+          phone: '',
+          email: '',
+          website: '',
+          logoFileId: null,
+          receiptFooter: 'New footer',
+          superAdminPasscode: 'configured-test-passcode',
         },
         actor,
       ),

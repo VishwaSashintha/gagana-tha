@@ -1,11 +1,61 @@
 import { BookingStatus, IntegrationType, PaymentKind, Prisma } from '@prisma/client';
 import { PDFDocument } from 'pdf-lib';
+import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { ErrorCodes } from '../../common/errors/error-codes';
 import { MockCourierConnector } from '../couriers/connectors/mock/mock.connector';
 import { ConnectorRegistry } from '../couriers/connectors/registry';
 import { DeliveryLabelsService } from './labels.service';
 
+const adminActor: AuthUser = {
+  id: 'admin-1',
+  email: 'admin@gt.lk',
+  fullName: 'Admin',
+  roleId: 'r-admin',
+  roleName: 'Administrator',
+  isSystemAdmin: true,
+  branchId: null,
+  tokenVersion: 1,
+  permissions: ['*'],
+};
+
+const staffActor: AuthUser = {
+  id: 'staff-1',
+  email: 'staff@gt.lk',
+  fullName: 'Staff',
+  roleId: 'r-staff',
+  roleName: 'Data Entry',
+  isSystemAdmin: false,
+  branchId: null,
+  tokenVersion: 1,
+  permissions: ['deliveries.print_label'],
+};
+
 describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
+  it('rejects label access outside the actor order scope', async () => {
+    const prisma = {
+      shipment: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'shp-1',
+          order: {
+            createdBy: 'other-user',
+            assignedTo: null,
+          },
+        }),
+      },
+    };
+    const service = new DeliveryLabelsService(
+      prisma as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+
+    await expect(
+      service.getSingleLabelPdf('shp-1', {}, staffActor),
+    ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
+  });
+
   it('returns official PDF for CONFIRMED API shipments, rejects QUEUED API shipments with NO_LABEL, renders manual labels, and merges batches with pdf-lib', async () => {
     const mock = new MockCourierConnector();
     const registry = new ConnectorRegistry(mock);
@@ -38,7 +88,6 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
       settingsService as never,
     );
 
-    // 1. QUEUED API shipment throws 409 NO_LABEL
     prisma.shipment.findUnique.mockResolvedValueOnce({
       id: 'shp-queued',
       dispatchType: IntegrationType.API,
@@ -46,11 +95,10 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
       courier: {},
       order: { paymentMethod: { kind: PaymentKind.COD } },
     });
-    await expect(service.getSingleLabelPdf('shp-queued', {})).rejects.toMatchObject({
-      code: ErrorCodes.NO_LABEL,
-    });
+    await expect(
+      service.getSingleLabelPdf('shp-queued', {}, adminActor),
+    ).rejects.toMatchObject({ code: ErrorCodes.NO_LABEL });
 
-    // 2. CONFIRMED API shipment returns official stored PDF without regenerating
     const apiRow = {
       id: 'shp-api',
       dispatchType: IntegrationType.API,
@@ -66,10 +114,9 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
       order: { paymentMethod: { kind: PaymentKind.COD } },
     };
     prisma.shipment.findUnique.mockResolvedValueOnce(apiRow);
-    const singleApi = await service.getSingleLabelPdf('shp-api', {});
+    const singleApi = await service.getSingleLabelPdf('shp-api', {}, adminActor);
     expect(singleApi.buffer).toEqual(officialPdf);
 
-    // 3. MANUAL shipment generates valid PDF containing template dimensions and footer
     const manualRow = {
       id: 'shp-man',
       orderId: 'ord-man',
@@ -108,9 +155,11 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
     };
     prisma.orderItem.findMany.mockResolvedValueOnce(manualRow.order.items);
     prisma.shipment.findUnique.mockResolvedValueOnce(manualRow);
-    const singleManual = await service.getSingleLabelPdf('shp-man', {
-      format: 'THERMAL_100x150',
-    });
+    const singleManual = await service.getSingleLabelPdf(
+      'shp-man',
+      { format: 'THERMAL_100x150' },
+      adminActor,
+    );
     expect(singleManual.buffer.subarray(0, 5).toString('utf8')).toBe('%PDF-');
     const thermalDoc = await PDFDocument.load(singleManual.buffer);
     const thermalSize = thermalDoc.getPage(0).getSize();
@@ -130,13 +179,14 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
     };
     prisma.orderItem.findMany.mockResolvedValueOnce(manualRow.order.items);
     prisma.shipment.findUnique.mockResolvedValueOnce(internalApiLabel);
-    const thermalApi = await service.getSingleLabelPdf('shp-api-thermal', {
-      format: 'THERMAL_100x150',
-    });
+    const thermalApi = await service.getSingleLabelPdf(
+      'shp-api-thermal',
+      { format: 'THERMAL_100x150' },
+      adminActor,
+    );
     const thermalApiDoc = await PDFDocument.load(thermalApi.buffer);
     expect(thermalApiDoc.getPage(0).getSize().width).toBeCloseTo((100 * 72) / 25.4, 2);
 
-    // 4. Batch merge skips unavailable shipment and merges the 2 valid PDFs via pdf-lib
     prisma.shipment.findUnique
       .mockResolvedValueOnce(apiRow)
       .mockResolvedValueOnce({
@@ -148,10 +198,13 @@ describe('DeliveryLabelsService (DEL-10, DEL-11)', () => {
       })
       .mockResolvedValueOnce(manualRow);
 
-    const batch = await service.getBatchLabelsPdf({
-      shipmentIds: ['shp-api', 'shp-queued', 'shp-man'],
-      format: 'A6',
-    });
+    const batch = await service.getBatchLabelsPdf(
+      {
+        shipmentIds: ['shp-api', 'shp-queued', 'shp-man'],
+        format: 'A6',
+      },
+      adminActor,
+    );
     expect(batch.skipped).toHaveLength(1);
     expect(batch.skipped[0].shipmentId).toBe('shp-queued');
     const mergedDoc = await PDFDocument.load(batch.buffer);

@@ -263,7 +263,6 @@ describe('Deliveries Booking & BookingWorkerService', () => {
       bookingQueue as never,
     );
 
-    // Attempt 1: ambiguous timeout -> schedules retry with 1 min delay
     const attempt1 = await worker.processBooking('shp-1', 'u-1');
     expect(attempt1.outcome).toBe('RETRY_SCHEDULED');
     expect(bookingQueue.add).toHaveBeenCalledWith(
@@ -276,7 +275,6 @@ describe('Deliveries Booking & BookingWorkerService', () => {
     );
     expect(createSpy).toHaveBeenCalledTimes(1);
 
-    // Attempt 2: checks findShipmentByReference FIRST and recovers without calling createShipment again!
     credsState = {};
     const attempt2 = await worker.processBooking('shp-1', 'u-1');
     expect(attempt2.outcome).toBe('CONFIRMED');

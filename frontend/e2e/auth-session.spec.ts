@@ -19,6 +19,15 @@ test('unauthenticated requests are denied and authenticated sessions can log out
     expect(unauthenticated.url()).toBe(`${apiBaseUrl}/api/v1/auth/me`);
     expect(unauthenticated.status()).toBe(401);
 
+    const publicRegistration = await context.post('/api/v1/auth/register', {
+      headers: {
+        Cookie: 'gt_csrf=registration-probe',
+        'X-CSRF-Token': 'registration-probe',
+      },
+      data: { fullName: 'Unauthenticated Registration', email: 'public-signup@example.test' },
+    });
+    expect(publicRegistration.status()).toBe(404);
+
     const invalidLogin = await context.post('/api/v1/auth/login', {
       data: { email: adminEmail, password: `${adminPassword}-invalid` },
     });

@@ -96,7 +96,6 @@ function writeOfflineSnapshot(snapshot: OfflineAuthSnapshot | null): void {
       );
     }
   } catch {
-    // Ignore storage quota errors
   }
 }
 
@@ -222,7 +221,6 @@ export function SessionProvider({
         skipGlobalEvents: true,
       });
     } catch {
-      // Clear client state even if offline or cookie already expired
     } finally {
       clearAuthenticatedState();
     }
@@ -240,7 +238,7 @@ export function SessionProvider({
     });
   }, []);
 
-  // Global unauthenticated redirect handling
+  
   useEffect(() => {
     return subscribeApiEvents(({ type }) => {
       if (type !== 'unauthenticated') return;

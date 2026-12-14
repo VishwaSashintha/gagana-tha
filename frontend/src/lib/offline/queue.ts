@@ -83,7 +83,7 @@ export async function queuedMutation<TResult = unknown>(
       if (!(err instanceof ApiError && err.isNetworkError)) {
         throw err;
       }
-      // Fall through to offline queueing on network drop
+      
     }
   }
 

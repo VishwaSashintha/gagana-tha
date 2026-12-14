@@ -22,24 +22,22 @@ describe('SyncService (SYNC-01, SYNC-02, SYNC-04, SYNC-05)', () => {
       paymentMethod: { findMany: jest.fn().mockResolvedValue([]) },
       deliveryChargeOption: { findMany: jest.fn().mockResolvedValue([]) },
       courier: {
-        findMany: jest
-          .fn()
-          .mockResolvedValue([
-            {
-              id: 'c-1',
-              name: 'Mock',
-              code: 'MOCK',
-              connectorKey: 'mock',
-              defaultCharge: null,
-            },
-            {
-              id: 'c-2',
-              name: 'No cities',
-              code: 'NO-CITIES',
-              connectorKey: 'no-cities',
-              defaultCharge: null,
-            },
-          ]),
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 'c-1',
+            name: 'Mock',
+            code: 'MOCK',
+            connectorKey: 'mock',
+            defaultCharge: null,
+          },
+          {
+            id: 'c-2',
+            name: 'No cities',
+            code: 'NO-CITIES',
+            connectorKey: 'no-cities',
+            defaultCharge: null,
+          },
+        ]),
       },
       leadSource: { findMany: jest.fn().mockResolvedValue([]) },
       followupStatus: { findMany: jest.fn().mockResolvedValue([]) },

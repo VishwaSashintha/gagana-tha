@@ -503,7 +503,6 @@ export class ExtendedReportsService implements OnModuleInit {
             date: colomboDateString(h.changedAt),
           }));
         } else {
-          // grn_history & purchases_by_period
           const grns = await this.prisma.grn.findMany({
             where: {
               status: GrnStatus.POSTED,

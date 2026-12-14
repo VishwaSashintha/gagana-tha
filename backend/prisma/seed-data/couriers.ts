@@ -15,17 +15,6 @@ export async function seedCouriers(prisma: PrismaClient): Promise<void> {
       sortOrder: 1,
     },
     {
-      name: 'Mock Courier',
-      code: 'MOCK',
-      integrationType: IntegrationType.API,
-      connectorKey: 'mock',
-      isActive: false,
-      isDefault: false,
-      supportsCod: true,
-      defaultCharge: new Prisma.Decimal('350.00'),
-      sortOrder: 2,
-    },
-    {
       name: 'Domex',
       code: 'DOMEX',
       integrationType: IntegrationType.MANUAL,

@@ -50,7 +50,8 @@ export class JobSchedulersService implements OnModuleInit {
   async onModuleInit(): Promise<void> {
     if (
       process.env.OPENAPI_EXPORT === 'true' ||
-      this.configService.get('nodeEnv', { infer: true }) === 'test'
+      this.configService.get('nodeEnv', { infer: true }) === 'test' ||
+      this.configService.get('worker', { infer: true }) !== true
     ) {
       return;
     }

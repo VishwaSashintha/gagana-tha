@@ -19,9 +19,11 @@ out/
 **/test-results/
 **/e2e/screenshots/
 **/playwright/.auth/
+**/screenshots/
 
 # Logs & OS
 *.log
+*.tsbuildinfo
 npm-debug.log*
 pnpm-debug.log*
 .DS_Store
@@ -36,8 +38,12 @@ frontend/public/workbox-*.js.map
 # IDE
 .vscode/
 .idea/
+.playwright-mcp/
 
 # Local tooling state
 .playwright-mcp/
 **/.tsupgrader/
 **/tsconfig.tsbuildinfo
+**/.cache/
+**/temp/
+**/tmp/

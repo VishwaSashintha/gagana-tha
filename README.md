@@ -23,10 +23,10 @@ Confirm Docker is running with `docker info`, not only `docker --version`.
 2. Set every required backend secret and administrator value before starting. Generate secrets with a trusted local tool or password manager; do not use example placeholders:
 
    ```powershell
-   openssl rand -base64 48
-   openssl rand -base64 48
-   openssl rand -base64 48
-   openssl rand -base64 32
+   node -e "console.log(require('node:crypto').randomBytes(48).toString('base64'))"
+   node -e "console.log(require('node:crypto').randomBytes(48).toString('base64'))"
+   node -e "console.log(require('node:crypto').randomBytes(48).toString('base64'))"
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
    ```
 
    Use the first three values for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `CSRF_SECRET`; use the 32-byte value for `ENCRYPTION_KEY`. Set `SUPER_ADMIN_PASSCODE` to a separate, strong value. Keep all values in ignored environment files or a secret manager, never in source control or chat.
@@ -93,8 +93,8 @@ Frontend variables are in `frontend/.env.example`. Only `NEXT_PUBLIC_*` values a
 
 The complete variable-name inventory (values intentionally omitted) is:
 
-- Backend: `NODE_ENV`, `PORT`, `TZ`, `APP_URL`, `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `CSRF_SECRET`, `SUPER_ADMIN_PASSCODE`, `ENCRYPTION_KEY`, `COOKIE_SECURE`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`, `SIGNED_URL_TTL_SECONDS`, `UPLOAD_MAX_BYTES`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `THROTTLE_LIMIT`, `THROTTLE_TTL`, `COURIER_TRACKING_POLL_CRON`, `BACKUP_CRON`, `BACKUP_RETENTION_DAILY`, `BACKUP_RETENTION_MONTHLY`, `PG_DUMP_PATH`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`, `LOG_LEVEL`, `SENTRY_DSN`, `WORKER`.
-- Frontend: `BACKEND_INTERNAL_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_DEFAULT_LOCALE`, `NEXT_PUBLIC_OFFLINE_MAX_HOURS`, `NEXT_PUBLIC_SYNC_INTERVAL_SECONDS`, `NEXT_PUBLIC_IDLE_TIMEOUT_MINUTES`, `NEXT_PUBLIC_SENTRY_DSN`.
+- Backend: `NODE_ENV`, `PORT`, `TZ`, `APP_URL`, `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `CSRF_SECRET`, `SUPER_ADMIN_PASSCODE`, `ENCRYPTION_KEY`, `COOKIE_SECURE`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`, `SIGNED_URL_TTL_SECONDS`, `UPLOAD_MAX_BYTES`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `THROTTLE_LIMIT`, `THROTTLE_TTL`, `COURIER_TRACKING_POLL_CRON`, `COD_SYNC_CRON`, `RESERVATION_EXPIRY_CRON`, `LEAD_REMINDERS_CRON`, `LEAD_AUTOCLOSE_CRON`, `SHIFT_WATCH_CRON`, `BACKUP_CRON`, `BACKUP_FILES_CRON`, `BACKUP_RETENTION_DAILY`, `BACKUP_RETENTION_MONTHLY`, `PO_OVERDUE_CRON`, `PG_DUMP_PATH`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `LOG_LEVEL`, `SENTRY_DSN`, `WORKER`, `MOCK_COURIER_FAIL_MODE`, `MOCK_COURIER_FAIL_ATTEMPTS`.
+- Frontend: `BACKEND_INTERNAL_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_DEFAULT_LOCALE`, `NEXT_PUBLIC_OFFLINE_MAX_HOURS`, `NEXT_PUBLIC_SYNC_INTERVAL_SECONDS`, `NEXT_PUBLIC_IDLE_TIMEOUT_MINUTES`, `NEXT_PUBLIC_SENTRY_DSN`, `CI`, `PLAYWRIGHT_BASE_URL`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
 
 The standard rate limit is 100 requests per 60 seconds. For a local automated browser run only, it may be raised in ignored `backend/.env` (for example `THROTTLE_LIMIT=1000`) and the API container restarted. Keep a deliberate, production-appropriate limit in production; do not disable throttling or bypass authentication/CSRF.
 
@@ -132,6 +132,7 @@ pnpm test:e2e
 ```
 
 Authenticated Playwright runs require `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD`, or the corresponding `SEED_ADMIN_*` values in the local backend environment. Screenshots, Playwright reports, and local auth state are ignored by `.gitignore`.
+`PLAYWRIGHT_BASE_URL` optionally selects the frontend URL for browser tests; `E2E_DEMO_RUN_ID` optionally sets a stable identifier for generated test records.
 
 ## Royal Express integration
 
@@ -154,15 +155,26 @@ The public pages reviewed do not publish a developer API specification, API base
 4. The application stores courier credentials encrypted (AES-256-GCM using `ENCRYPTION_KEY`) and exposes them as write-only through Settings > Couriers. Add credentials there only after the verified connector is available; run Test Connection and contract tests before activation.
 5. Until that work is complete, use Mock for local flows or configure a courier as Manual and record tracking references/statuses using the manual workflow.
 
+### Exact manual configuration after the official contract exists
+
+1. In the password manager, keep the official Royal Express API credential values and webhook secret separate. Do not paste them into source, logs, chat, or this README.
+2. In Settings > Couriers, edit the existing Royal Express courier or create it only after the verified connector is registered. Set Integration type to `API` and Connector to the internal key `royal_express`; save the general settings.
+3. Open Credentials. For each credential required by the official contract, enter the exact credential name and secret value, then Add. The UI stores the credential object encrypted with `ENCRYPTION_KEY`; existing values cannot be viewed.
+4. Enter the official webhook secret in the Webhook secret field and save credentials. Saving replaces the complete credential set, so re-enter every required credential.
+5. Run Test Connection. Do not activate the courier until the official contract test succeeds and the connection result is recorded.
+6. Activate the courier only after the test succeeds. Configure the official callback URL and signature verification only from Royal Express's supplied contract; do not infer endpoint paths or field names.
+7. Verify booking, label retrieval, tracking, webhook, and COD settlement in the sandbox before production. Until then keep the courier inactive and use Manual courier flows.
+
 The internal connector contract currently expects a shipment request containing merchant reference, recipient name and phone(s), address, city/district, parcel description/count, COD amount, instructions, and sender details. It returns courier shipment ID, waybill, optional label URL, charge, and raw response. Other internal methods cover reference lookup, label PDF retrieval, tracking events, webhook parsing, COD settlements, cities, and cancellation. These are **our adapter requirements, not Royal Express API field names or endpoints**. Implement/enable only after mapping the official specification.
 
 ## Client handoff checklist
 
-- Replace all local values with unique production secrets. Use a password manager or secret manager; back up `ENCRYPTION_KEY` securely because losing it makes stored courier/bank data unreadable.
-- Provision production PostgreSQL, Redis, private S3-compatible storage, SMTP, TLS, domain, and separate API and worker processes. Configure least-privilege credentials and production `COOKIE_SECURE=true`.
+- Replace all local values with unique production secrets. Use a password manager or secret manager. Generate `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CSRF_SECRET`, and `ENCRYPTION_KEY` once with the Node crypto commands above. Back up `ENCRYPTION_KEY` securely and never change it after data exists because changing it makes encrypted courier/bank data unreadable.
+- Provision managed or private PostgreSQL and Redis with strong passwords and no public database/Redis ports. Use `rediss://` for Redis TLS. Provision private S3-compatible/R2 storage, SMTP, a production domain, and separate API and worker processes. Set `APP_URL` to the public frontend origin and `COOKIE_SECURE=true`.
+- Keep the production `THROTTLE_LIMIT` at the deliberate default of 100 requests per 60 seconds unless the business has documented a higher limit. Keep `SUPER_ADMIN_PASSCODE` separate from login passwords and store it in a secret manager.
 - Create and verify production administrator credentials, then create staff accounts and review Manager, Order Checker, Data Entry, and POS permissions. Test API authorization for each role.
 - Obtain official courier API documents and sandbox access; complete the Royal Express connector and sandbox verification before enabling it. Until then use Mock/manual courier processes.
-- Configure and verify backup retention, download a backup, and perform a restore test before entering business data.
+- Configure and verify backup retention, download a backup, and perform a restore test before entering business data. Store backup encryption/access credentials separately from the application.
 - Configure business profile, delivery charges, payment methods, numbering, registers, printer templates, inventory opening balances, and any required import data.
 - Verify printer/scanner hardware, COD reconciliation, payment verification, return inspection, report exports, offline queue conflict handling, and staff training with the business owner.
 - Review logs/monitoring, privacy/retention, accessibility, load/performance, and disaster-recovery readiness before go-live.

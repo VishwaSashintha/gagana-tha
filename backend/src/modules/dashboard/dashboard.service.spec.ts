@@ -116,7 +116,6 @@ describe('DashboardService (DSH-01)', () => {
       adminActor,
     );
 
-    // sales=2000, cogs=1000 -> gross=1000; deliveryMargin=150; expenses=200 -> netProfit=950
     expect(res.financial).toMatchObject({
       totalSales: '2000.00',
       productCosts: '1000.00',

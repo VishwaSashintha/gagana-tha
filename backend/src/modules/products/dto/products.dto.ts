@@ -136,7 +136,6 @@ export class CreateProductDto {
   @Type(() => CreateVariantInputDto)
   variants?: CreateVariantInputDto[];
 
-  // Shorthand top-level fields supported for SIMPLE product creation
   @ApiPropertyOptional({ maxLength: 80 })
   @IsOptional()
   @IsString()

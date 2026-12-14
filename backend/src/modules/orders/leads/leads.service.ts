@@ -175,7 +175,6 @@ export class LeadsService {
       };
     });
 
-    // Queue ordering: overdue first, earliest due asc, highest priority, newest
     mapped.sort((a, b) => {
       if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
       if (a._dueMs !== b._dueMs) return a._dueMs - b._dueMs;

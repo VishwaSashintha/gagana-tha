@@ -172,7 +172,25 @@ export class PaymentsService {
     return paginatedResult(items, total, page, limit);
   }
 
-  async getById(id: string) {
+  private assertOrderScope(
+    order: { createdBy: string | null; assignedTo: string | null },
+    actor: AuthUser,
+  ): void {
+    if (
+      actor.isSystemAdmin ||
+      actor.permissions.includes('*') ||
+      actor.permissions.includes('orders.view_all')
+    ) {
+      return;
+    }
+    if (order.createdBy !== actor.id && order.assignedTo !== actor.id) {
+      throw AppError.forbidden(
+        'You do not have permission to access orders created by other staff',
+      );
+    }
+  }
+
+  async getById(id: string, actor: AuthUser) {
     const payment = await this.prisma.payment.findUnique({
       where: { id },
       include: {
@@ -189,7 +207,11 @@ export class PaymentsService {
       payment.payableType === 'Order'
         ? this.prisma.order.findUnique({
             where: { id: payment.payableId },
-            select: { orderNumber: true },
+            select: {
+              orderNumber: true,
+              createdBy: true,
+              assignedTo: true,
+            },
           })
         : null,
       this.prisma.attachment.findMany({
@@ -197,6 +219,10 @@ export class PaymentsService {
         orderBy: { createdAt: 'desc' },
       }),
     ]);
+
+    if (order) {
+      this.assertOrderScope(order, actor);
+    }
 
     return this.serializePayment(payment, {
       orderNumber: order?.orderNumber ?? null,
@@ -210,7 +236,7 @@ export class PaymentsService {
         where: { clientUuid: dto.clientUuid },
       });
       if (existing) {
-        return this.getById(existing.id);
+        return this.getById(existing.id, actor);
       }
     }
 
@@ -395,7 +421,7 @@ export class PaymentsService {
       await this.filesService.linkOrphanFiles([dto.receiptFileId], 'payment', createdId);
     }
 
-    return this.getById(createdId);
+    return this.getById(createdId, actor);
   }
 
   async verify(paymentId: string, dto: VerifyPaymentDto, actor: AuthUser) {
@@ -483,7 +509,7 @@ export class PaymentsService {
       );
     });
 
-    return this.getById(paymentId);
+    return this.getById(paymentId, actor);
   }
 
   async refundOrder(orderId: string, dto: RefundOrderDto, actor: AuthUser) {
@@ -596,6 +622,6 @@ export class PaymentsService {
       return refund.id;
     });
 
-    return this.getById(createdId);
+    return this.getById(createdId, actor);
   }
 }

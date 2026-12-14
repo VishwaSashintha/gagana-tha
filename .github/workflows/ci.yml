@@ -18,8 +18,8 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
           POSTGRES_DB: gagana_tharu
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
@@ -41,18 +41,24 @@ jobs:
       PORT: 4000
       TZ: Asia/Colombo
       APP_URL: http://localhost:3000
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gagana_tharu
+      DATABASE_URL: postgresql://postgres@localhost:5432/gagana_tharu
       REDIS_URL: redis://localhost:6379
-      JWT_ACCESS_SECRET: ci-access-secret-must-be-at-least-48-characters-long-123456
-      JWT_REFRESH_SECRET: ci-refresh-secret-must-be-at-least-48-characters-long-123456
-      CSRF_SECRET: ci-csrf-secret-must-be-at-least-32-chars
-      ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
       COOKIE_SECURE: "false"
-      SEED_ADMIN_EMAIL: admin@gaganatharu.lk
-      SEED_ADMIN_PASSWORD: ChangeMeNow!123
       SEED_ADMIN_NAME: System Administrator
     steps:
       - uses: actions/checkout@v4
+
+      - name: Generate CI-only credentials
+        shell: bash
+        run: |
+          {
+            printf 'JWT_ACCESS_SECRET=%s\n' "$(openssl rand -hex 32)"
+            printf 'JWT_REFRESH_SECRET=%s\n' "$(openssl rand -hex 32)"
+            printf 'CSRF_SECRET=%s\n' "$(openssl rand -hex 32)"
+            printf 'ENCRYPTION_KEY=%s\n' "$(openssl rand -base64 32)"
+            printf 'SEED_ADMIN_EMAIL=%s\n' "ci-admin-$(openssl rand -hex 8)@example.invalid"
+            printf 'SEED_ADMIN_PASSWORD=%s\n' "$(openssl rand -base64 32)"
+          } >> "$GITHUB_ENV"
 
       - uses: pnpm/action-setup@v4
         with:

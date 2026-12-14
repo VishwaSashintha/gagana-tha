@@ -61,8 +61,24 @@ describe('PaymentStatusService & PaymentsService', () => {
     );
   });
 
+  it('rejects payment detail outside the linked-order scope', async () => {
+    mockPrisma.payment.findUnique.mockResolvedValueOnce({
+      id: 'pay-1',
+      payableType: 'Order',
+      payableId: 'ord-1',
+    });
+    mockPrisma.order.findUnique.mockResolvedValueOnce({
+      orderNumber: 'GT-ORD-000001',
+      createdBy: 'other-user',
+      assignedTo: null,
+    });
+
+    await expect(paymentsService.getById('pay-1', actor)).rejects.toMatchObject({
+      code: ErrorCodes.FORBIDDEN,
+    });
+  });
+
   it('recomputes COD & non-COD order paymentStatus per API_SPEC §5 rules', async () => {
-    // Non-COD awaiting confirmation
     mockTx.order.findUniqueOrThrow.mockResolvedValueOnce({
       id: 'ord-1',
       status: 'VERIFIED',
@@ -83,7 +99,6 @@ describe('PaymentStatusService & PaymentsService', () => {
       PaymentStatus.AWAITING_CONFIRMATION,
     );
 
-    // COD delivered -> COD_PENDING_SETTLEMENT
     mockTx.order.findUniqueOrThrow.mockResolvedValueOnce({
       id: 'ord-2',
       status: 'DELIVERED',
@@ -103,7 +118,6 @@ describe('PaymentStatusService & PaymentsService', () => {
       PaymentStatus.COD_PENDING_SETTLEMENT,
     );
 
-    // Partial refund -> PARTIALLY_REFUNDED
     mockTx.order.findUniqueOrThrow.mockResolvedValueOnce({
       id: 'ord-3',
       status: 'CONFIRMED',

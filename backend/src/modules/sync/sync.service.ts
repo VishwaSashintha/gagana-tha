@@ -279,8 +279,7 @@ export class SyncService {
         ...c,
         capabilities: {
           cities:
-            this.connectorRegistry.find(c.connectorKey)?.capabilities.cities ??
-            false,
+            this.connectorRegistry.find(c.connectorKey)?.capabilities.cities ?? false,
         },
         defaultCharge: c.defaultCharge !== null ? formatMoney(c.defaultCharge) : null,
       })),

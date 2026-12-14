@@ -23,7 +23,6 @@ describe('SequenceService', () => {
       });
       await prev;
       try {
-        // Simulate async DB roundtrip while holding the row lock
         await new Promise((r) => setTimeout(r, 1));
         const issued = nextValue;
         nextValue += 1n;

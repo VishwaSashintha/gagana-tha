@@ -27,7 +27,7 @@ export function OfflineManager() {
     void refreshOfflineCounts(user.id);
   }, [user?.id]);
 
-  // Trigger sync on transition offline -> online
+  
   useEffect(() => {
     const wasOffline = !prevOnlineRef.current;
     prevOnlineRef.current = isOnline;
@@ -36,7 +36,7 @@ export function OfflineManager() {
     }
   }, [isOnline, user?.id, refreshSession]);
 
-  // Periodic background sync every 30 s while online
+  
   useEffect(() => {
     if (!user?.id || !isOnline) return;
     const timer = setInterval(() => {

@@ -87,7 +87,6 @@ export class OrderPricingService {
       );
     }
 
-    // Aggregate quantities per variant for accurate stock warnings across duplicate lines
     const requestedPerVariant = new Map<string, Prisma.Decimal>();
     for (const item of params.items) {
       const q = toDecimal(item.quantity).toDecimalPlaces(3);

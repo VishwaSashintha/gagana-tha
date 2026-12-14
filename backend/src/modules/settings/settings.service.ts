@@ -30,6 +30,7 @@ const PROTECTED_BUSINESS_SETTING_KEYS = new Set([
   'business.address',
   'business.website',
   'business.logo_url',
+  'business.receipt_footer',
 ]);
 
 @Injectable()

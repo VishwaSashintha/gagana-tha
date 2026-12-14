@@ -78,7 +78,6 @@ describe('StockService & CostingService', () => {
       },
     ]);
 
-    // Try deducting 5 when available is 5 -> nextAvailable = 0 <= minStock(3), valid!
     mockTx.stockMovement.create.mockResolvedValue({
       id: 'mov-1',
       quantity: new Prisma.Decimal('-3.000'),
@@ -111,7 +110,6 @@ describe('StockService & CostingService', () => {
       mockTx,
     );
 
-    // Try deducting 6 when available is 5 -> throws INSUFFICIENT_STOCK
     await expect(
       stockService.recordMovement(
         {
@@ -170,20 +168,15 @@ describe('StockService & CostingService', () => {
   });
 
   it('computes WAC on GRN post and reverses WAC on GRN reversal (API_SPEC §11)', async () => {
-    // (10 * 100 + 5 * 130) / 15 = 1650 / 15 = 110.00
     expect(computeWeightedAverageCost(10, 100, 5, 130).toFixed(2)).toBe('110.00');
 
-    // currentStock <= 0 -> newCost = effectiveUnitCost
     expect(computeWeightedAverageCost(0, 100, 5, 130).toFixed(2)).toBe('130.00');
     expect(computeWeightedAverageCost(-2, 100, 5, 130).toFixed(2)).toBe('130.00');
 
-    // Reversal: (15 * 110 - 5 * 130) / 10 = 1000 / 10 = 100.00
     expect(computeReversedWeightedAverageCost(15, 110, 5, 130).toFixed(2)).toBe('100.00');
 
-    // Impossible reversal keeps current cost
     expect(computeReversedWeightedAverageCost(3, 110, 5, 130).toFixed(2)).toBe('110.00');
 
-    // COGS
     expect(
       computeCogs([
         { quantity: 2, unitCost: 110 },

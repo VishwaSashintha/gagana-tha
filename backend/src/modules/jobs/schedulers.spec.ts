@@ -2,6 +2,31 @@ import { QUEUE_NAMES } from './queues';
 import { JobSchedulersService } from './schedulers';
 
 describe('JobSchedulersService (ARCHITECTURE §11)', () => {
+  it('does not register schedulers outside the worker process', async () => {
+    const queue = { upsertJobScheduler: jest.fn() };
+    const config = {
+      get: jest.fn((key: string) => {
+        if (key === 'nodeEnv') return 'production';
+        if (key === 'worker') return false;
+        return undefined;
+      }),
+    };
+    const service = new JobSchedulersService(
+      config as never,
+      queue as never,
+      queue as never,
+      queue as never,
+      queue as never,
+      queue as never,
+      queue as never,
+      queue as never,
+      queue as never,
+    );
+
+    await service.onModuleInit();
+    expect(queue.upsertJobScheduler).not.toHaveBeenCalled();
+  });
+
   it('registers all 9 repeatable schedulers with configured cron expressions and Asia/Colombo tz', async () => {
     const mockQueue = () => ({
       upsertJobScheduler: jest.fn().mockResolvedValue(undefined),

@@ -114,7 +114,6 @@ describe('LabelsService', () => {
       },
     ]);
 
-    // 24 cells per page; startPosition = 23 with quantity = 4 -> slots 22, 23 (page 1) and 24, 25 (page 2)
     const result = await labelsService.generateLabelsPdf(
       {
         templateId: 'tpl-a4',

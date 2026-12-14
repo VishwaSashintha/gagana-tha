@@ -66,8 +66,11 @@ export class DeliveriesController {
   @Get('deliveries/:shipmentId')
   @RequirePermissions('deliveries.view')
   @ApiOperation({ summary: 'DEL-02: Get shipment detail with tracking timeline' })
-  getById(@Param('shipmentId', ParseUuidPipe) shipmentId: string) {
-    return this.deliveriesReadService.getById(shipmentId);
+  getById(
+    @Param('shipmentId', ParseUuidPipe) shipmentId: string,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.deliveriesReadService.getById(shipmentId, actor);
   }
 
   @Get('shipments/:id/booking-requests')
@@ -178,10 +181,12 @@ export class DeliveriesController {
     @Param('id', ParseUuidPipe) shipmentId: string,
     @Query() query: GetShipmentLabelQueryDto,
     @Res() res: Response,
+    @CurrentUser() actor: AuthUser,
   ): Promise<void> {
     const { buffer, filename } = await this.deliveryLabelsService.getSingleLabelPdf(
       shipmentId,
       query,
+      actor,
     );
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
@@ -214,9 +219,10 @@ export class DeliveriesController {
   async getBatchLabels(
     @Body() dto: BatchPrintLabelsDto,
     @Res() res: Response,
+    @CurrentUser() actor: AuthUser,
   ): Promise<void> {
     const { buffer, filename, skipped } =
-      await this.deliveryLabelsService.getBatchLabelsPdf(dto);
+      await this.deliveryLabelsService.getBatchLabelsPdf(dto, actor);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
     if (skipped.length > 0) {

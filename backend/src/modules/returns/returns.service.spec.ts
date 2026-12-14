@@ -109,7 +109,7 @@ describe('ReturnsService (RTN-01..08 & auto-create)', () => {
       ],
       shipments: [],
     });
-    // Already returned 1 out of 2
+
     prisma.returnItem.findMany.mockResolvedValue([
       { orderItemId: 'oi-1', storeSaleItemId: null, quantity: new Prisma.Decimal(1) },
     ]);
@@ -210,7 +210,6 @@ describe('ReturnsService (RTN-01..08 & auto-create)', () => {
       actor,
     );
 
-    // Only ri-1 restocked at snapshot unitCost (500.00), NOT ri-2
     expect(stockService.recordMovement).toHaveBeenCalledTimes(1);
     expect(stockService.recordMovement).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -97,7 +97,6 @@ describe('ConnectorRegistry & MockCourierConnector', () => {
       ),
     ).rejects.toBeInstanceOf(CourierConnectorError);
 
-    // Ambiguous timeout stored the shipment before failing, so findShipmentByReference locates it
     const foundAfterTimeout = await mock.findShipmentByReference(
       {},
       sampleRequest.merchantRef,

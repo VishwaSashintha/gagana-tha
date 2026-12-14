@@ -13,7 +13,7 @@ describe('Formatters and constants (TASK-099)', () => {
   });
 
   it('formats dates and 12h times in Asia/Colombo', () => {
-    const utc = '2026-12-11T18:00:00.000Z'; // 23:30 Colombo
+    const utc = '2026-12-11T18:00:00.000Z'; 
     expect(formatDate(utc)).toBe('11 Dec 2026');
     expect(formatTime(utc)).toMatch(/11:30\sPM/i);
     expect(toColomboDateInput('2026-12-11T20:00:00.000Z')).toBe('2026-12-12');

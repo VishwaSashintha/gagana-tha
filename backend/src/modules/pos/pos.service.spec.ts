@@ -82,18 +82,17 @@ describe('PosService & Expected-Cash Formula (SH-01..12)', () => {
   it('computes expectedCash = opening + cashSales + cashIn - cashRefunds - cashOut - bankDeposits exactly', async () => {
     const { prisma, service } = makePosMocks();
 
-    // Exact order of calls in computeCashBreakdown: inAgg, outAgg, cashInAgg, cashOutAgg, depositAgg
     prisma.payment.aggregate
-      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('12500.50') } }) // cashSales
-      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('400.25') } }); // cashRefunds
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('12500.50') } })
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('400.25') } });
 
     prisma.cashMovement.aggregate
-      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('1000.00') } }) // cashIn + adjIn
-      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('750.00') } }) // cashOut + adjOut
-      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('5000.00') } }); // bankDeposits
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('1000.00') } })
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('750.00') } })
+      .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('5000.00') } });
 
     const res = await service.computeCashBreakdown('sh-1', '5000.00');
-    // 5000 + 12500.50 + 1000 - 400.25 - 750 - 5000 = 12350.25
+
     expect(res.expectedCash.toFixed(2)).toBe('12350.25');
   });
 

@@ -28,7 +28,6 @@ export function PwaInstallPrompt() {
         setDismissed(true);
       }
     } catch {
-      // Ignore storage failures
     }
 
     const onBeforeInstall = (e: Event) => {
@@ -68,7 +67,6 @@ export function PwaInstallPrompt() {
     try {
       window.localStorage.setItem(DISMISS_STORAGE_KEY, '1');
     } catch {
-      // Ignore storage failures
     }
   };
 

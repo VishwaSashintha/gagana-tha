@@ -64,10 +64,7 @@ export class CouriersController {
   @Post('sticker-batches')
   @RequirePermissions('couriers.manage')
   @ApiOperation({ summary: 'Create or replace the active sticker range for a courier' })
-  createStickerBatch(
-    @Body() dto: CreateStickerBatchDto,
-    @CurrentUser() actor: AuthUser,
-  ) {
+  createStickerBatch(@Body() dto: CreateStickerBatchDto, @CurrentUser() actor: AuthUser) {
     return this.stickerBatchesService.create(dto, actor);
   }
 

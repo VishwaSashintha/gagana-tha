@@ -1,9 +1,9 @@
 export interface KeyboardWedgeOptions {
-  /** Maximum ms allowed between consecutive barcode keystrokes (default 50ms). */
+  
   maxIntervalMs?: number;
-  /** Minimum scanned code length before Enter emits a scan (default 3). */
+  
   minLength?: number;
-  /** Key that terminates a scan sequence (default 'Enter'). */
+  
   endKey?: string;
   onScan: (code: string) => void;
 }

@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { BookingStatus, IntegrationType, PaymentKind, Prisma } from '@prisma/client';
 import bwipjs from 'bwip-js';
 import { PDFDocument } from 'pdf-lib';
+import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { ErrorCodes } from '../../common/errors/error-codes';
 import { formatMoney } from '../../common/utils/money';
@@ -48,9 +49,28 @@ export class DeliveryLabelsService {
     private readonly settingsService: SettingsService,
   ) {}
 
+  private assertOrderScope(
+    order: { createdBy: string | null; assignedTo: string | null },
+    actor: AuthUser,
+  ): void {
+    if (
+      actor.isSystemAdmin ||
+      actor.permissions.includes('*') ||
+      actor.permissions.includes('orders.view_all')
+    ) {
+      return;
+    }
+    if (order.createdBy !== actor.id && order.assignedTo !== actor.id) {
+      throw AppError.forbidden(
+        'You do not have permission to access orders created by other staff',
+      );
+    }
+  }
+
   async getSingleLabelPdf(
     shipmentId: string,
     query: GetShipmentLabelQueryDto,
+    actor: AuthUser,
   ): Promise<{ buffer: Buffer; filename: string }> {
     const shipment = await this.prisma.shipment.findUnique({
       where: { id: shipmentId },
@@ -71,6 +91,8 @@ export class DeliveryLabelsService {
     if (!shipment) {
       throw AppError.notFound(`Shipment ${shipmentId} not found`);
     }
+
+    this.assertOrderScope(shipment.order, actor);
 
     if (
       shipment.dispatchType === IntegrationType.API &&
@@ -142,7 +164,10 @@ export class DeliveryLabelsService {
     };
   }
 
-  async getBatchLabelsPdf(dto: BatchPrintLabelsDto): Promise<{
+  async getBatchLabelsPdf(
+    dto: BatchPrintLabelsDto,
+    actor: AuthUser,
+  ): Promise<{
     buffer: Buffer;
     filename: string;
     skipped: SkippedLabelReport[];
@@ -152,10 +177,14 @@ export class DeliveryLabelsService {
 
     for (const shipmentId of dto.shipmentIds) {
       try {
-        const { buffer } = await this.getSingleLabelPdf(shipmentId, {
-          format: dto.format,
-          templateId: dto.templateId,
-        });
+        const { buffer } = await this.getSingleLabelPdf(
+          shipmentId,
+          {
+            format: dto.format,
+            templateId: dto.templateId,
+          },
+          actor,
+        );
         const srcDoc = await PDFDocument.load(buffer);
         const pages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
         for (const page of pages) {

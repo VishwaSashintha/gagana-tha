@@ -32,7 +32,7 @@ test('dashboard and core pages fit desktop, tablet, and mobile viewports without
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     for (const route of routes) {
       await page.goto(route);
-      await expect(page.locator('main')).toBeVisible();
+      await expect(page.locator('main').first()).toBeVisible();
       const dimensions = await page.evaluate(() => ({
         clientWidth: document.documentElement.clientWidth,
         scrollWidth: document.documentElement.scrollWidth,

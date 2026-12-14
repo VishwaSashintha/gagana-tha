@@ -60,7 +60,6 @@ describe('FinancialReportsService & Profit/Loss Formula', () => {
         findMany: jest.fn().mockResolvedValue([
           {
             items: [
-              // 1 unit @ 1000 returned as DAMAGED (cost 500, restocked 0 -> non-resellable write-off 500)
               {
                 quantity: new Prisma.Decimal(1),
                 restockedQty: new Prisma.Decimal(0),
@@ -109,13 +108,6 @@ describe('FinancialReportsService & Profit/Loss Formula', () => {
       }),
     );
 
-    // Gross = (2*1500 + 1*1000 - 1*1000 return) = 3000; Discounts = 100; NetSales = 2900
-    // COGS = 2*800 + 1*500 = 2100 -> GrossProfit = 800
-    // DeliveryMargin = 450 - 300 = 150
-    // OperatingExpenses = 350
-    // InventoryWriteOffs = 200 (adj) + 500 (damaged return) = 700
-    // BadDebt = 100; CashVariance = -50
-    // NetProfit = 800 + 150 - 350 - 700 - 100 - 50 = -250.00
     expect(pl.grossSales.toFixed(2)).toBe('3000.00');
     expect(pl.discounts.toFixed(2)).toBe('100.00');
     expect(pl.netSales.toFixed(2)).toBe('2900.00');

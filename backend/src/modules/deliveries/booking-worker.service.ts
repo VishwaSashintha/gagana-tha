@@ -27,11 +27,11 @@ import { OrderStockService } from '../orders/order-stock.service';
 import { SettingsService } from '../settings/settings.service';
 
 export const BOOKING_RETRY_DELAYS_MS = [
-  60_000, // 1 min
-  5 * 60_000, // 5 min
-  15 * 60_000, // 15 min
-  60 * 60_000, // 1 hour
-  6 * 60 * 60_000, // 6 hours
+  60_000,
+  5 * 60_000,
+  15 * 60_000,
+  60 * 60_000,
+  6 * 60 * 60_000,
 ] as const;
 
 export interface BookingWorkerResult {
@@ -116,7 +116,6 @@ export class BookingWorkerService {
         fromLookup?: boolean;
       } | null = null;
 
-      // Always verify reference before creating again on retry attempts (attemptNo > 1)
       if (attemptNo > 1) {
         const existingRef = await connector.findShipmentByReference(
           creds,

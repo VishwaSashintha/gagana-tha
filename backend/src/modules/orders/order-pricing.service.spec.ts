@@ -147,7 +147,6 @@ describe('OrderPricingService', () => {
       privilegedActor,
     );
 
-    // subtotal = 2*950 = 1900; discountTotal = 100 + 150 = 250; delivery = 450 => total = 2100
     expect(preview.subtotal).toBe(1900);
     expect(preview.discountTotal).toBe(250);
     expect(preview.total).toBe(2100);

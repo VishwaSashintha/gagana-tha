@@ -50,8 +50,8 @@ export class PaymentsController {
   @Get('payments/:id')
   @RequirePermissions('payments.view')
   @ApiOperation({ summary: 'PAY-04: Get payment details' })
-  getById(@Param('id', ParseUuidPipe) id: string) {
-    return this.paymentsService.getById(id);
+  getById(@Param('id', ParseUuidPipe) id: string, @CurrentUser() actor: AuthUser) {
+    return this.paymentsService.getById(id, actor);
   }
 
   @Post('orders/:id/refunds')

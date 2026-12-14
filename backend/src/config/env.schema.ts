@@ -84,7 +84,7 @@ export const envSchema = z.object({
   BACKUP_RETENTION_MONTHLY: z.coerce.number().int().min(1).default(12),
   PG_DUMP_PATH: z.string().min(1).default('pg_dump'),
 
-  SEED_ADMIN_EMAIL: z.union([z.string().email(), z.literal('adminudayanga@gagana098@')]),
+  SEED_ADMIN_EMAIL: z.string().email(),
   SEED_ADMIN_PASSWORD: z.string().min(16),
   SEED_ADMIN_NAME: z.string().min(1).default('System Administrator'),
 

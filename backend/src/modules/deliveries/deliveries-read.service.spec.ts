@@ -1,5 +1,6 @@
 import { IntegrationType, Prisma } from '@prisma/client';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
+import { ErrorCodes } from '../../common/errors/error-codes';
 import { DeliveriesReadService } from './deliveries-read.service';
 
 const adminActor: AuthUser = {
@@ -27,6 +28,25 @@ const staffActor: AuthUser = {
 };
 
 describe('DeliveriesReadService (DEL-01, DEL-02, DEL-12, DEL-14)', () => {
+  it('rejects shipment detail outside the actor order scope', async () => {
+    const prisma = {
+      shipment: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'shp-1',
+          order: {
+            createdBy: 'other-user',
+            assignedTo: null,
+          },
+        }),
+      },
+    };
+    const service = new DeliveriesReadService(prisma as never);
+
+    await expect(service.getById('shp-1', staffActor)).rejects.toMatchObject({
+      code: ErrorCodes.FORBIDDEN,
+    });
+  });
+
   it('DEL-01 AWAITING_DISPATCH lists READY_TO_DISPATCH orders without active shipment', async () => {
     const prisma = {
       order: {

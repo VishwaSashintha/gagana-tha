@@ -79,7 +79,6 @@ export function allocateLandedCosts(
   let totalWeight = weights.reduce((acc, w) => acc.plus(w), new Prisma.Decimal(0));
   let effectiveWeights = weights;
 
-  // Fallback to BY_QTY if BY_VALUE weight sum is 0 (e.g. zero-cost goods)
   if (totalWeight.isZero() && method === 'BY_VALUE') {
     effectiveWeights = items.map((i) =>
       i.acceptedQty.greaterThan(0) ? i.acceptedQty : new Prisma.Decimal(0),

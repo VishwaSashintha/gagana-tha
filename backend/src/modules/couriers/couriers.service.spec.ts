@@ -122,7 +122,6 @@ describe('CouriersService & StatusMappingService', () => {
     expect(created).not.toHaveProperty('credentialsEnc');
     expect(created.isActive).toBe(false);
 
-    // Activate rejected before connection test passes
     prisma.courier.findUnique.mockResolvedValue(
       makeCourierRow({ credentialsEnc: 'v1:enc-creds', lastConnectionOk: null }),
     );

@@ -18,7 +18,7 @@ describe('Asia/Colombo time utilities', () => {
 
   it('adds days and resolves presets', () => {
     expect(addDaysColombo('2026-12-31', 1)).toBe('2027-01-01');
-    const fixedNow = new Date('2026-12-11T09:00:00.000Z'); // 14:30 Colombo
+    const fixedNow = new Date('2026-12-11T09:00:00.000Z');
     const today = resolveDatePreset('today', undefined, undefined, fixedNow);
     expect(today.fromDate).toBe('2026-12-11');
     expect(today.toDate).toBe('2026-12-11');

@@ -330,7 +330,6 @@ export class FinancialReportsService implements OnModuleInit {
       deliveryIncome = deliveryIncome.plus(o.deliveryChargeAmount);
     }
 
-    // Store sales (already excludes VOID)
     for (const ss of completedStoreSales) {
       for (const it of ss.items) {
         const qty = toDecimal(it.quantity);
@@ -342,7 +341,6 @@ export class FinancialReportsService implements OnModuleInit {
       discounts = discounts.plus(ss.discountTotal);
     }
 
-    // Completed/inspected returns reverse product sales & restocked COGS, while non-resellable cost counts as write-off
     let nonResellableReturnsCost = new Prisma.Decimal(0);
     for (const r of returnsCompleted) {
       for (const it of r.items) {

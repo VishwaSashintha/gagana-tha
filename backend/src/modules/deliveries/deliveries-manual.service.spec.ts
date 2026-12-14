@@ -139,7 +139,7 @@ describe('DeliveriesService Manual Flow (DEL-04..08, DEL-15)', () => {
       isActive: true,
     });
     prisma.shipment.findFirst.mockResolvedValue(null);
-    // Duplicate ref check finds an existing shipment
+
     prisma.shipment.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
     prisma.shipment.create.mockResolvedValue({
       id: 'shp-man-1',
@@ -227,7 +227,6 @@ describe('DeliveriesService Manual Flow (DEL-04..08, DEL-15)', () => {
       service.addManualTracking('shp-api-1', { statusCode: 'DELIVERED' }, actor),
     ).rejects.toMatchObject({ code: ErrorCodes.API_STATUS_PRECEDENCE });
 
-    // When stale (>24h) and target advances forward, manual fallback works and marks COD collected
     prisma.shipment.findUnique.mockResolvedValueOnce({
       id: 'shp-api-1',
       orderId: 'ord-1',

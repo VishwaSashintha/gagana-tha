@@ -92,7 +92,6 @@ describe('ReportRegistryService & ReportExporterService (RPT-01, RPT-02)', () =>
       registry.execute('profit_loss', { format: 'json' }, opsUser),
     ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
 
-    // Missing reports.export on non-json format
     await expect(
       registry.execute('orders', { format: 'csv' }, opsUser),
     ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });

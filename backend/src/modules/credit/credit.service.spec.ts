@@ -174,7 +174,6 @@ describe('CreditService (CRD-01..06)', () => {
     const now = Date.now();
     const dayMs = 24 * 60 * 60 * 1000;
     prisma.creditLedger.findMany.mockResolvedValue([
-      // Paid completely by credit payment of 1000 below
       {
         customerId: 'c-1',
         entryType: 'CHARGE',
@@ -182,7 +181,7 @@ describe('CreditService (CRD-01..06)', () => {
         dueDate: new Date(now - 95 * dayMs),
         createdAt: new Date(now - 125 * dayMs),
       },
-      // 45 days overdue -> d31_60
+
       {
         customerId: 'c-1',
         entryType: 'CHARGE',
@@ -190,7 +189,7 @@ describe('CreditService (CRD-01..06)', () => {
         dueDate: new Date(now - 45 * dayMs),
         createdAt: new Date(now - 75 * dayMs),
       },
-      // Not due yet -> current
+
       {
         customerId: 'c-1',
         entryType: 'CHARGE',

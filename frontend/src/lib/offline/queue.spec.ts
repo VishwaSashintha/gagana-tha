@@ -64,7 +64,7 @@ describe('Offline queue & useOnline (TASK-107)', () => {
     expect(custOffline.displayRef).toMatch(/^OFF-/);
     expect(custRows).toHaveLength(1);
 
-    // Dependent order referencing customer's tmp ID auto-populates dependsOn
+    
     const orderOffline = await queuedMutation({
       opType: 'ORDER_CREATE',
       userId: 'u-1',

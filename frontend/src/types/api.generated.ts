@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** AUD-01: List audit logs with filters */
+        
         get: operations["AuditController_listLogs"];
         put?: never;
         post?: never;
@@ -28,7 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** AUD-02: Get full before/after diff for an audit log entry */
+        
         get: operations["AuditController_getLogDiff"];
         put?: never;
         post?: never;
@@ -45,7 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** AUD-03: Get daily staff activity summary and important changes */
+        
         get: operations["AuditController_getDailySummary"];
         put?: never;
         post?: never;
@@ -79,7 +79,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** AUD-05: Get activity history for a specific staff member */
+        
         get: operations["AuditController_getStaffActivity"];
         put?: never;
         post?: never;
@@ -98,7 +98,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** AUTH-01: Login with email and password */
+        
         post: operations["AuthController_login"];
         delete?: never;
         options?: never;
@@ -115,7 +115,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** AUTH-02: Rotate refresh token and issue new access JWT */
+        
         post: operations["AuthController_refresh"];
         delete?: never;
         options?: never;
@@ -132,7 +132,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** AUTH-03: Logout and revoke active session */
+        
         post: operations["AuthController_logout"];
         delete?: never;
         options?: never;
@@ -154,7 +154,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** AUTH-08: Update current user profile */
+        
         patch: operations["AuthController_updateProfile"];
         trace?: never;
     };
@@ -167,7 +167,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** AUTH-05: Request a password reset email */
+        
         post: operations["AuthController_forgotPassword"];
         delete?: never;
         options?: never;
@@ -201,7 +201,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** AUTH-07: Change current user password */
+        
         post: operations["AuthController_changePassword"];
         delete?: never;
         options?: never;
@@ -216,7 +216,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** USR-09: Lightweight active staff lookup for pickers */
+        
         get: operations["UsersController_lookup"];
         put?: never;
         post?: never;
@@ -233,10 +233,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** USR-01: List staff users */
+        
         get: operations["UsersController_list"];
         put?: never;
-        /** USR-02: Create a staff user */
+        
         post: operations["UsersController_create"];
         delete?: never;
         options?: never;
@@ -251,14 +251,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** USR-03: Get staff user details */
+        
         get: operations["UsersController_getById"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** USR-04: Update staff user details or role */
+        
         patch: operations["UsersController_update"];
         trace?: never;
     };
@@ -271,7 +271,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** USR-05: Deactivate staff user and revoke sessions */
+        
         post: operations["UsersController_deactivate"];
         delete?: never;
         options?: never;
@@ -288,7 +288,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** USR-06: Activate staff user */
+        
         post: operations["UsersController_activate"];
         delete?: never;
         options?: never;
@@ -305,7 +305,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** USR-07: Admin reset user password */
+        
         post: operations["UsersController_resetPassword"];
         delete?: never;
         options?: never;
@@ -322,7 +322,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** USR-08: Revoke all active user sessions */
+        
         post: operations["UsersController_revokeSessions"];
         delete?: never;
         options?: never;
@@ -337,10 +337,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ROL-01: List roles with user counts */
+        
         get: operations["RolesController_list"];
         put?: never;
-        /** ROL-02: Create a role */
+        
         post: operations["RolesController_create"];
         delete?: never;
         options?: never;
@@ -359,11 +359,11 @@ export interface paths {
         get: operations["RolesController_getById"];
         put?: never;
         post?: never;
-        /** ROL-06: Delete custom role with no users */
+        
         delete: operations["RolesController_delete"];
         options?: never;
         head?: never;
-        /** ROL-04: Update role metadata */
+        
         patch: operations["RolesController_update"];
         trace?: never;
     };
@@ -408,9 +408,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SET-01: Get all system settings */
+        
         get: operations["SettingsController_getSystemSettings"];
-        /** SET-02: Update validated system settings */
+        
         put: operations["SettingsController_updateSystemSettings"];
         post?: never;
         delete?: never;
@@ -426,7 +426,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SET-03: Get settings change history */
+        
         get: operations["SettingsController_getHistory"];
         put?: never;
         post?: never;
@@ -443,7 +443,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SET-04: Get number sequences */
+        
         get: operations["SettingsController_getNumbering"];
         put?: never;
         post?: never;
@@ -466,7 +466,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** SET-05: Update number sequence (increase only) */
+        
         patch: operations["SettingsController_updateNumbering"];
         trace?: never;
     };
@@ -477,14 +477,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SET-06: Get business profile settings */
+        
         get: operations["SettingsController_getBusinessSettings"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** SET-06: Update business profile settings */
+        
         patch: operations["SettingsController_updateBusinessSettings"];
         trace?: never;
     };
@@ -495,10 +495,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SET-attributes: List values for an attribute */
+        
         get: operations["ConfigCrudController_listAttributeValues"];
         put?: never;
-        /** SET-attributes: Add a value to an attribute */
+        
         post: operations["ConfigCrudController_createAttributeValue"];
         delete?: never;
         options?: never;
@@ -519,7 +519,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** SET-attributes: Update an attribute value */
+        
         patch: operations["ConfigCrudController_updateAttributeValue"];
         trace?: never;
     };
@@ -531,7 +531,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** SET-<slug>: Reorder configuration items */
+        
         put: operations["ConfigCrudController_reorder"];
         post?: never;
         delete?: never;
@@ -547,10 +547,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SET-<slug>: List configuration items */
+        
         get: operations["ConfigCrudController_list"];
         put?: never;
-        /** SET-<slug>: Create configuration item */
+        
         post: operations["ConfigCrudController_create"];
         delete?: never;
         options?: never;
@@ -565,14 +565,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SET-<slug>: Get single configuration item */
+        
         get: operations["ConfigCrudController_getOne"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** SET-<slug>: Update configuration item */
+        
         patch: operations["ConfigCrudController_update"];
         trace?: never;
     };
@@ -585,7 +585,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SET-<slug>: Activate configuration item */
+        
         post: operations["ConfigCrudController_activate"];
         delete?: never;
         options?: never;
@@ -602,7 +602,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SET-<slug>: Deactivate configuration item */
+        
         post: operations["ConfigCrudController_deactivate"];
         delete?: never;
         options?: never;
@@ -619,7 +619,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SET-<slug>: Set configuration item as default */
+        
         post: operations["ConfigCrudController_setDefault"];
         delete?: never;
         options?: never;
@@ -634,10 +634,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** FILE-04: List attachments for an entity */
+        
         get: operations["FilesController_listByEntity"];
         put?: never;
-        /** FILE-01: Upload file attachment (max 4 MB) */
+        
         post: operations["FilesController_upload"];
         delete?: never;
         options?: never;
@@ -652,11 +652,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** FILE-02: Redirect to signed download URL */
+        
         get: operations["FilesController_downloadRedirect"];
         put?: never;
         post?: never;
-        /** FILE-03: Delete file attachment */
+        
         delete: operations["FilesController_delete"];
         options?: never;
         head?: never;
@@ -670,7 +670,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** NTF-01: List current user notifications */
+        
         get: operations["NotificationsController_list"];
         put?: never;
         post?: never;
@@ -687,7 +687,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** NTF-02: Get unread notification count */
+        
         get: operations["NotificationsController_unreadCount"];
         put?: never;
         post?: never;
@@ -704,9 +704,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** NTF-05: Get notification routing rules */
+        
         get: operations["NotificationsController_listRules"];
-        /** NTF-05: Update notification routing rules */
+        
         put: operations["NotificationsController_updateRules"];
         post?: never;
         delete?: never;
@@ -724,7 +724,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** NTF-04: Mark all notifications as read */
+        
         post: operations["NotificationsController_markAllRead"];
         delete?: never;
         options?: never;
@@ -741,7 +741,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** NTF-03: Mark a notification as read */
+        
         post: operations["NotificationsController_markRead"];
         delete?: never;
         options?: never;
@@ -756,10 +756,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CUS-01: Search and list customers */
+        
         get: operations["CustomersController_list"];
         put?: never;
-        /** CUS-02: Create customer with duplicate phone check */
+        
         post: operations["CustomersController_create"];
         delete?: never;
         options?: never;
@@ -774,7 +774,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CUS-05: Fast lookup of matching customers by phone/name */
+        
         get: operations["CustomersController_lookup"];
         put?: never;
         post?: never;
@@ -791,7 +791,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CUS-16: Export filtered customers as CSV or XLSX */
+        
         get: operations["CustomersController_export"];
         put?: never;
         post?: never;
@@ -808,14 +808,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CUS-03: Get customer profile with stats, flags, addresses */
+        
         get: operations["CustomersController_getById"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** CUS-04: Update customer profile (version locked) */
+        
         patch: operations["CustomersController_update"];
         trace?: never;
     };
@@ -826,7 +826,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CUS-06: Get customer order, return, and call history */
+        
         get: operations["CustomersController_getHistory"];
         put?: never;
         post?: never;
@@ -843,10 +843,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CUS-07: List customer addresses */
+        
         get: operations["CustomersController_listAddresses"];
         put?: never;
-        /** CUS-08: Add customer address */
+        
         post: operations["CustomersController_addAddress"];
         delete?: never;
         options?: never;
@@ -864,11 +864,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** CUS-10: Soft-delete customer address */
+        
         delete: operations["CustomersController_removeAddress"];
         options?: never;
         head?: never;
-        /** CUS-09: Update customer address */
+        
         patch: operations["CustomersController_updateAddress"];
         trace?: never;
     };
@@ -881,7 +881,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** CUS-11: Add flag on customer */
+        
         post: operations["CustomersController_addFlag"];
         delete?: never;
         options?: never;
@@ -898,7 +898,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** CUS-12: Resolve an active customer flag */
+        
         post: operations["CustomersController_resolveFlag"];
         delete?: never;
         options?: never;
@@ -914,7 +914,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** CUS-13: Manually change customer risk label */
+        
         put: operations["CustomersController_changeRiskLabel"];
         post?: never;
         delete?: never;
@@ -932,7 +932,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** CUS-14: Archive customer */
+        
         post: operations["CustomersController_archive"];
         delete?: never;
         options?: never;
@@ -949,7 +949,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** CUS-15: Restore archived customer */
+        
         post: operations["CustomersController_restore"];
         delete?: never;
         options?: never;
@@ -964,7 +964,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** RSK-01: Evaluate live risk indicators and matches */
+        
         get: operations["RiskController_check"];
         put?: never;
         post?: never;
@@ -981,10 +981,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** RSK-03: List customer risk review records */
+        
         get: operations["RiskController_listReviews"];
         put?: never;
-        /** RSK-02: Submit customer risk review decision */
+        
         post: operations["RiskController_createReview"];
         delete?: never;
         options?: never;
@@ -999,10 +999,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PRD-01: List products with search, category, type, status, lowStock filters */
+        
         get: operations["ProductsController_list"];
         put?: never;
-        /** PRD-02: Create SIMPLE or VARIABLE product with optional opening stock */
+        
         post: operations["ProductsController_create"];
         delete?: never;
         options?: never;
@@ -1017,7 +1017,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PRD-15: Export products and variants (cost columns gated by products.view_cost) */
+        
         get: operations["ProductsController_export"];
         put?: never;
         post?: never;
@@ -1036,7 +1036,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PRD-07: Preview cartesian variant combinations and SKUs without persisting */
+        
         post: operations["ProductsController_generateCombinations"];
         delete?: never;
         options?: never;
@@ -1051,14 +1051,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PRD-03: Get full product details and variants */
+        
         get: operations["ProductsController_getById"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** PRD-04: Update product metadata (version locked) */
+        
         patch: operations["ProductsController_update"];
         trace?: never;
     };
@@ -1071,7 +1071,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PRD-05: Archive product and all variants */
+        
         post: operations["ProductsController_archive"];
         delete?: never;
         options?: never;
@@ -1088,7 +1088,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PRD-06: Restore archived product and variants */
+        
         post: operations["ProductsController_restore"];
         delete?: never;
         options?: never;
@@ -1103,7 +1103,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PRD-14: Get product price, cost (gated), stock movement, and edit history */
+        
         get: operations["ProductsController_getHistory"];
         put?: never;
         post?: never;
@@ -1122,7 +1122,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PRD-08: Add new variants to a VARIABLE product */
+        
         post: operations["ProductsController_addVariants"];
         delete?: never;
         options?: never;
@@ -1139,7 +1139,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PRD-12: Bulk update variant prices, costs, or minStock */
+        
         post: operations["ProductsController_bulkUpdateVariants"];
         delete?: never;
         options?: never;
@@ -1156,7 +1156,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PRD-13: Convert product between SIMPLE and VARIABLE */
+        
         post: operations["ProductsController_convert"];
         delete?: never;
         options?: never;
@@ -1171,7 +1171,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** VAR-01: Search variants for product pickers with stock fields */
+        
         get: operations["VariantsController_search"];
         put?: never;
         post?: never;
@@ -1188,7 +1188,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** VAR-02: Lookup variant by exact barcode or SKU */
+        
         get: operations["VariantsController_lookup"];
         put?: never;
         post?: never;
@@ -1211,7 +1211,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** PRD-09: Update variant price, cost, minStock, SKU, status */
+        
         patch: operations["VariantsController_update"];
         trace?: never;
     };
@@ -1224,7 +1224,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PRD-10: Archive a product variant */
+        
         post: operations["VariantsController_archive"];
         delete?: never;
         options?: never;
@@ -1241,7 +1241,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PRD-11: Restore an archived product variant */
+        
         post: operations["VariantsController_restore"];
         delete?: never;
         options?: never;
@@ -1258,7 +1258,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** BC-01: Generate internal GT+8-digit Code128 barcode for a variant */
+        
         post: operations["BarcodesController_generateForVariant"];
         delete?: never;
         options?: never;
@@ -1274,7 +1274,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** BC-02: Set or update barcode with EAN-13/Code128 validation */
+        
         put: operations["BarcodesController_setForVariant"];
         post?: never;
         delete?: never;
@@ -1290,7 +1290,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** BC-03: Render barcode image as PNG or SVG */
+        
         get: operations["BarcodesController_render"];
         put?: never;
         post?: never;
@@ -1309,7 +1309,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** BC-04: Render printable barcode label sheet PDF */
+        
         post: operations["BarcodesController_printLabels"];
         delete?: never;
         options?: never;
@@ -1326,7 +1326,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** BC-05: Print barcode labels directly from a GRN */
+        
         post: operations["BarcodesController_printLabelsFromGrn"];
         delete?: never;
         options?: never;
@@ -1341,7 +1341,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** INV-01: List variant stock balances */
+        
         get: operations["InventoryController_listStock"];
         put?: never;
         post?: never;
@@ -1375,7 +1375,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** INV-04: List stock adjustments */
+        
         get: operations["InventoryController_listAdjustments"];
         put?: never;
         /** INV-03: Create stock adjustment (PENDING if approval required & actor lacks approve permission) */
@@ -1395,7 +1395,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** INV-05: Approve pending stock adjustment and post movement */
+        
         post: operations["InventoryController_approveAdjustment"];
         delete?: never;
         options?: never;
@@ -1412,7 +1412,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** INV-06: Reject pending stock adjustment */
+        
         post: operations["InventoryController_rejectAdjustment"];
         delete?: never;
         options?: never;
@@ -1427,7 +1427,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** INV-07: List variants at or below minimum stock level */
+        
         get: operations["InventoryController_getLowStock"];
         put?: never;
         post?: never;
@@ -1444,7 +1444,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** INV-08: Get current inventory valuation report */
+        
         get: operations["InventoryController_getValuation"];
         put?: never;
         post?: never;
@@ -1461,10 +1461,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** EXP-01: List expenses with filters */
+        
         get: operations["ExpensesController_list"];
         put?: never;
-        /** EXP-02: Create expense with approval threshold & drawer CASH_OUT hook */
+        
         post: operations["ExpensesController_create"];
         delete?: never;
         options?: never;
@@ -1479,7 +1479,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** EXP-08: Export filtered expenses as CSV or XLSX */
+        
         get: operations["ExpensesController_export"];
         put?: never;
         post?: never;
@@ -1496,14 +1496,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** EXP-03: Get expense details */
+        
         get: operations["ExpensesController_getById"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** EXP-04: Update expense (blocked when period closed unless override) */
+        
         patch: operations["ExpensesController_update"];
         trace?: never;
     };
@@ -1516,7 +1516,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** EXP-05: Approve pending expense */
+        
         post: operations["ExpensesController_approve"];
         delete?: never;
         options?: never;
@@ -1533,7 +1533,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** EXP-06: Reject pending expense */
+        
         post: operations["ExpensesController_reject"];
         delete?: never;
         options?: never;
@@ -1550,7 +1550,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** EXP-07: Soft-archive expense and reverse closed shift cash movement */
+        
         post: operations["ExpensesController_archive"];
         delete?: never;
         options?: never;
@@ -1584,7 +1584,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PER-02: Close a DAY or MONTH period (blocked if open POS shifts exist) */
+        
         post: operations["PeriodsController_close"];
         delete?: never;
         options?: never;
@@ -1616,10 +1616,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SUP-01: List suppliers with outstanding balance (gated) */
+        
         get: operations["SuppliersController_list"];
         put?: never;
-        /** SUP-02: Create supplier with encrypted bank & optional opening balance */
+        
         post: operations["SuppliersController_create"];
         delete?: never;
         options?: never;
@@ -1634,7 +1634,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SPAY-05: Get supplier payables aging buckets and balances */
+        
         get: operations["SuppliersController_getPayablesAging"];
         put?: never;
         post?: never;
@@ -1651,14 +1651,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SUP-03: Get supplier details, mapped products, and summary */
+        
         get: operations["SuppliersController_getById"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** SUP-04: Update supplier profile and bank details */
+        
         patch: operations["SuppliersController_update"];
         trace?: never;
     };
@@ -1671,7 +1671,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SUP-05: Deactivate supplier (history preserved) */
+        
         post: operations["SuppliersController_deactivate"];
         delete?: never;
         options?: never;
@@ -1688,7 +1688,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SUP-06: Reactivate supplier */
+        
         post: operations["SuppliersController_activate"];
         delete?: never;
         options?: never;
@@ -1721,7 +1721,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** SUP-08: Replace supplier-product SKU mappings */
+        
         put: operations["SuppliersController_replaceProducts"];
         post?: never;
         delete?: never;
@@ -1737,10 +1737,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PO-01: List purchase orders */
+        
         get: operations["PurchaseOrdersController_list"];
         put?: never;
-        /** PO-02: Create draft purchase order */
+        
         post: operations["PurchaseOrdersController_create"];
         delete?: never;
         options?: never;
@@ -1755,14 +1755,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PO-03: Get purchase order with outstanding quantities & GRNs */
+        
         get: operations["PurchaseOrdersController_getById"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** PO-04: Update PO (free in DRAFT; restricted with reason after approval) */
+        
         patch: operations["PurchaseOrdersController_update"];
         trace?: never;
     };
@@ -1775,7 +1775,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PO-05: Submit draft PO for approval or auto-approve under threshold */
+        
         post: operations["PurchaseOrdersController_submit"];
         delete?: never;
         options?: never;
@@ -1792,7 +1792,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PO-06: Approve pending purchase order */
+        
         post: operations["PurchaseOrdersController_approve"];
         delete?: never;
         options?: never;
@@ -1809,7 +1809,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PO-07: Mark approved purchase order as sent */
+        
         post: operations["PurchaseOrdersController_markSent"];
         delete?: never;
         options?: never;
@@ -1826,7 +1826,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PO-08: Cancel purchase order (blocked if posted GRNs exist) */
+        
         post: operations["PurchaseOrdersController_cancel"];
         delete?: never;
         options?: never;
@@ -1843,7 +1843,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PO-09: Close partially received or sent purchase order */
+        
         post: operations["PurchaseOrdersController_close"];
         delete?: never;
         options?: never;
@@ -1858,7 +1858,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PO-10: Download supplier-friendly PO PDF (omits internal notes) */
+        
         get: operations["PurchaseOrdersController_pdf"];
         put?: never;
         post?: never;
@@ -1875,7 +1875,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PO-11: Get receivable PO lines for GRN creation */
+        
         get: operations["PurchaseOrdersController_getReceivable"];
         put?: never;
         post?: never;
@@ -1892,10 +1892,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GRN-01: List goods received notes */
+        
         get: operations["GrnsController_list"];
         put?: never;
-        /** GRN-02: Create draft GRN (from PO or direct) */
+        
         post: operations["GrnsController_create"];
         delete?: never;
         options?: never;
@@ -1910,15 +1910,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GRN-03: Get GRN details with variances */
+        
         get: operations["GrnsController_getById"];
         put?: never;
         post?: never;
-        /** GRN-07: Delete draft GRN */
+        
         delete: operations["GrnsController_deleteDraft"];
         options?: never;
         head?: never;
-        /** GRN-04: Update draft GRN (409 if already posted) */
+        
         patch: operations["GrnsController_update"];
         trace?: never;
     };
@@ -1963,7 +1963,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GRN-08: Download GRN PDF */
+        
         get: operations["GrnsController_pdf"];
         put?: never;
         post?: never;
@@ -1980,7 +1980,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SRT-01: List supplier returns */
+        
         get: operations["SupplierReturnsController_list"];
         put?: never;
         /** SRT-02: Create supplier return (stock deduction & debit note ledger entry) */
@@ -1998,7 +1998,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SRT-03: Get supplier return details */
+        
         get: operations["SupplierReturnsController_getById"];
         put?: never;
         post?: never;
@@ -2015,10 +2015,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SPAY-01: List supplier payments */
+        
         get: operations["SupplierPaymentsController_list"];
         put?: never;
-        /** SPAY-02: Record supplier payment (GRN allocations, advances, CASH_OUT without expense) */
+        
         post: operations["SupplierPaymentsController_create"];
         delete?: never;
         options?: never;
@@ -2033,7 +2033,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SPAY-03: Get supplier payment details */
+        
         get: operations["SupplierPaymentsController_getById"];
         put?: never;
         post?: never;
@@ -2067,10 +2067,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ORD-01: List orders with filters and visibility scope R10 */
+        
         get: operations["OrdersController_list"];
         put?: never;
-        /** ORD-02: Create order or lead with inline customer dup check & risk check */
+        
         post: operations["OrdersController_create"];
         delete?: never;
         options?: never;
@@ -2085,7 +2085,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ORD-21: Get order counts per status */
+        
         get: operations["OrdersController_getCounts"];
         put?: never;
         post?: never;
@@ -2102,7 +2102,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ORD-19: Export filtered orders as CSV or XLSX */
+        
         get: operations["OrdersController_export"];
         put?: never;
         post?: never;
@@ -2121,7 +2121,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ORD-20: Preview authoritative order totals, COD amount, and stock warnings */
+        
         post: operations["OrdersController_previewTotals"];
         delete?: never;
         options?: never;
@@ -2136,14 +2136,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ORD-03: Get full order details */
+        
         get: operations["OrdersController_getById"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** ORD-04: Edit order with per-field edit history & stock re-adjustment */
+        
         patch: operations["OrdersController_update"];
         trace?: never;
     };
@@ -2156,7 +2156,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ORD-10: Duplicate existing order at current variant prices */
+        
         post: operations["OrdersController_duplicate"];
         delete?: never;
         options?: never;
@@ -2171,7 +2171,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ORD-12: Get status, edit, verification, and followup history */
+        
         get: operations["OrdersController_getHistory"];
         put?: never;
         post?: never;
@@ -2188,10 +2188,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ORD-13: List internal order notes */
+        
         get: operations["OrdersController_listNotes"];
         put?: never;
-        /** ORD-14: Add internal order note */
+        
         post: operations["OrdersController_addNote"];
         delete?: never;
         options?: never;
@@ -2225,7 +2225,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ORD-18: Assign order to staff member and notify assignee */
+        
         post: operations["OrdersController_assign"];
         delete?: never;
         options?: never;
@@ -2242,7 +2242,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ORD-05: Submit order for verification (or auto-verify per R3) */
+        
         post: operations["OrdersController_submit"];
         delete?: never;
         options?: never;
@@ -2259,7 +2259,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ORD-06: Verify order (APPROVE / REJECT / RETURNED_FOR_CORRECTION) */
+        
         post: operations["OrdersController_verify"];
         delete?: never;
         options?: never;
@@ -2276,7 +2276,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ORD-07: Confirm verified order and deduct stock if CONFIRMED point */
+        
         post: operations["OrdersController_confirm"];
         delete?: never;
         options?: never;
@@ -2293,7 +2293,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ORD-08: Transition order status along state machine */
+        
         post: operations["OrdersController_transition"];
         delete?: never;
         options?: never;
@@ -2310,7 +2310,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ORD-09: Cancel pre-dispatch order and restock if deducted */
+        
         post: operations["OrdersController_cancel"];
         delete?: never;
         options?: never;
@@ -2327,7 +2327,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** ORD-11: Submit, verify, and confirm order in one atomic transaction */
+        
         post: operations["OrdersController_quickConfirm"];
         delete?: never;
         options?: never;
@@ -2359,7 +2359,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ORD-17: Download customer invoice PDF without internal notes */
+        
         get: operations["OrdersController_invoicePdf"];
         put?: never;
         post?: never;
@@ -2376,7 +2376,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** LD-01: List lead follow-up queue (overdue first) */
+        
         get: operations["LeadsController_list"];
         put?: never;
         post?: never;
@@ -2393,7 +2393,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** LD-09: Get lead queue summary counts */
+        
         get: operations["LeadsController_getSummary"];
         put?: never;
         post?: never;
@@ -2412,7 +2412,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** LD-02: Update lead follow-up status and callback schedule */
+        
         post: operations["LeadsController_updateFollowup"];
         delete?: never;
         options?: never;
@@ -2427,10 +2427,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** LD-04: List chronological call attempts for an order/lead */
+        
         get: operations["LeadsController_listCalls"];
         put?: never;
-        /** LD-03: Log immutable call attempt on a lead */
+        
         post: operations["LeadsController_logCall"];
         delete?: never;
         options?: never;
@@ -2447,7 +2447,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** LD-05: Confirm lead and release lead stock reservation */
+        
         post: operations["LeadsController_confirmLead"];
         delete?: never;
         options?: never;
@@ -2464,7 +2464,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** LD-06: Cancel lead and release lead stock reservation */
+        
         post: operations["LeadsController_cancelLead"];
         delete?: never;
         options?: never;
@@ -2481,7 +2481,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** LD-07: Reassign lead to another staff member */
+        
         post: operations["LeadsController_reassignLead"];
         delete?: never;
         options?: never;
@@ -2498,7 +2498,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** LD-08: Override lead confirmation gate with mandatory reason */
+        
         post: operations["LeadsController_overrideGate"];
         delete?: never;
         options?: never;
@@ -2513,7 +2513,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PAY-01: List payments across orders & store sales */
+        
         get: operations["PaymentsController_list"];
         put?: never;
         post?: never;
@@ -2532,7 +2532,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PAY-02: Record payment against an order */
+        
         post: operations["PaymentsController_recordForOrder"];
         delete?: never;
         options?: never;
@@ -2549,7 +2549,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PAY-03: Confirm or reject awaiting bank transfer payment */
+        
         post: operations["PaymentsController_verify"];
         delete?: never;
         options?: never;
@@ -2564,7 +2564,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PAY-04: Get payment details */
+        
         get: operations["PaymentsController_getById"];
         put?: never;
         post?: never;
@@ -2583,7 +2583,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PAY-05: Record refund payment against an order */
+        
         post: operations["PaymentsController_refundOrder"];
         delete?: never;
         options?: never;
@@ -2598,7 +2598,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** COD-01: List COD records */
+        
         get: operations["CodController_list"];
         put?: never;
         post?: never;
@@ -2633,7 +2633,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** COD-08: COD reconciliation summary */
+        
         get: operations["CodController_getSummary"];
         put?: never;
         post?: never;
@@ -2684,14 +2684,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** COD-02: Get COD record with settlement history */
+        
         get: operations["CodController_getById"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** COD-03: Update manual COD collection amount/status */
+        
         patch: operations["CodController_updateCollection"];
         trace?: never;
     };
@@ -2944,7 +2944,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** DEL-01: List deliveries and awaiting-dispatch orders */
+        
         get: operations["DeliveriesController_list"];
         put?: never;
         post?: never;
@@ -2961,7 +2961,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** DEL-14: Delivery counts summary */
+        
         get: operations["DeliveriesController_getSummary"];
         put?: never;
         post?: never;
@@ -2978,7 +2978,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** DEL-15: Check if tracking reference already exists */
+        
         get: operations["DeliveriesController_checkTrackingRef"];
         put?: never;
         post?: never;
@@ -2995,7 +2995,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** DEL-02: Get shipment detail with tracking timeline */
+        
         get: operations["DeliveriesController_getById"];
         put?: never;
         post?: never;
@@ -3082,7 +3082,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** DEL-06: Record manual tracking status update */
+        
         post: operations["DeliveriesController_addManualTracking"];
         delete?: never;
         options?: never;
@@ -3116,7 +3116,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** DEL-08: Cancel shipment booking */
+        
         post: operations["DeliveriesController_cancelShipment"];
         delete?: never;
         options?: never;
@@ -3165,7 +3165,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** DEL-10: Get official API label or generated manual label PDF */
+        
         get: operations["DeliveriesController_getLabel"];
         put?: never;
         post?: never;
@@ -3184,7 +3184,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Record that a shipment label was opened for printing */
+        
         post: operations["DeliveriesController_markLabelPrinted"];
         delete?: never;
         options?: never;
@@ -3218,7 +3218,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** DEL-11: Batch merge shipment labels PDF */
+        
         post: operations["DeliveriesController_getBatchLabels"];
         delete?: never;
         options?: never;
@@ -3250,10 +3250,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** RTN-01: List returns */
+        
         get: operations["ReturnsController_list"];
         put?: never;
-        /** RTN-02: Create return record */
+        
         post: operations["ReturnsController_create"];
         delete?: never;
         options?: never;
@@ -3268,7 +3268,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** RTN-08: Export returns as CSV or XLSX */
+        
         get: operations["ReturnsController_exportReturns"];
         put?: never;
         post?: never;
@@ -3285,14 +3285,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** RTN-03: Get return details */
+        
         get: operations["ReturnsController_getById"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** RTN-04: Update return metadata */
+        
         patch: operations["ReturnsController_update"];
         trace?: never;
     };
@@ -3305,7 +3305,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** RTN-05: Inspect returned items and optionally restock */
+        
         post: operations["ReturnsController_inspect"];
         delete?: never;
         options?: never;
@@ -3322,7 +3322,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** RTN-06: Record return refund payment */
+        
         post: operations["ReturnsController_refund"];
         delete?: never;
         options?: never;
@@ -3339,7 +3339,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** RTN-07: Cancel return while PENDING_INSPECTION */
+        
         post: operations["ReturnsController_cancel"];
         delete?: never;
         options?: never;
@@ -3354,10 +3354,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SS-01: List store sales */
+        
         get: operations["StoreSalesController_list"];
         put?: never;
-        /** SS-02: Record store sale / POS invoice */
+        
         post: operations["StoreSalesController_create"];
         delete?: never;
         options?: never;
@@ -3372,7 +3372,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SS-06: Check duplicate external invoice reference */
+        
         get: operations["StoreSalesController_checkExternalRef"];
         put?: never;
         post?: never;
@@ -3389,7 +3389,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SS-07: Export store sales as CSV or XLSX */
+        
         get: operations["StoreSalesController_exportSales"];
         put?: never;
         post?: never;
@@ -3406,7 +3406,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SS-03: Get store sale detail */
+        
         get: operations["StoreSalesController_getById"];
         put?: never;
         post?: never;
@@ -3425,7 +3425,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SS-04: Void store sale and reverse stock/cash/credit */
+        
         post: operations["StoreSalesController_voidSale"];
         delete?: never;
         options?: never;
@@ -3457,10 +3457,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SS-09: List walk-in store visits */
+        
         get: operations["StoreSalesController_listVisits"];
         put?: never;
-        /** SS-08: Record walk-in store visit */
+        
         post: operations["StoreSalesController_createVisit"];
         delete?: never;
         options?: never;
@@ -3475,7 +3475,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SH-01: List active POS registers */
+        
         get: operations["PosController_listActiveRegisters"];
         put?: never;
         post?: never;
@@ -3492,7 +3492,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SH-02: List POS shifts */
+        
         get: operations["PosController_listShifts"];
         put?: never;
         post?: never;
@@ -3509,7 +3509,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SH-04: Get currently open shift with live expected cash */
+        
         get: operations["PosController_getCurrentShift"];
         put?: never;
         post?: never;
@@ -3526,7 +3526,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SH-12: Shift cash discrepancies report */
+        
         get: operations["PosController_getDiscrepancies"];
         put?: never;
         post?: never;
@@ -3545,7 +3545,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SH-03: Open a POS shift */
+        
         post: operations["PosController_openShift"];
         delete?: never;
         options?: never;
@@ -3560,7 +3560,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SH-05: Get shift details, sales, and movements */
+        
         get: operations["PosController_getShiftById"];
         put?: never;
         post?: never;
@@ -3577,10 +3577,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SH-07: List shift cash movements */
+        
         get: operations["PosController_listMovements"];
         put?: never;
-        /** SH-06: Record cash movement on open shift */
+        
         post: operations["PosController_addMovement"];
         delete?: never;
         options?: never;
@@ -3597,7 +3597,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SH-08: Close POS shift with count & discrepancy check */
+        
         post: operations["PosController_closeShift"];
         delete?: never;
         options?: never;
@@ -3614,7 +3614,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SH-09: Approve or reject pending shift discrepancy */
+        
         post: operations["PosController_reviewShift"];
         delete?: never;
         options?: never;
@@ -3629,7 +3629,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SH-10: Generate Z-report PDF for shift */
+        
         get: operations["PosController_getZReport"];
         put?: never;
         post?: never;
@@ -3648,7 +3648,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SH-11: Post-close adjustment on closed shift */
+        
         post: operations["PosController_addClosedAdjustment"];
         delete?: never;
         options?: never;
@@ -3663,7 +3663,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CRD-01: List customer credit accounts with balance & overdue summary */
+        
         get: operations["CreditController_listAccounts"];
         put?: never;
         post?: never;
@@ -3682,7 +3682,7 @@ export interface paths {
         };
         /** CRD-02: Get customer credit account and ledger history */
         get: operations["CreditController_getAccountDetail"];
-        /** CRD-03: Configure customer credit limit and enabled status */
+        
         put: operations["CreditController_upsertAccount"];
         post?: never;
         delete?: never;
@@ -3700,7 +3700,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** CRD-04: Receive customer credit payment (cash links to shift CASH_IN) */
+        
         post: operations["CreditController_recordPayment"];
         delete?: never;
         options?: never;
@@ -3717,7 +3717,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** CRD-05: Write off bad debt from customer credit balance */
+        
         post: operations["CreditController_writeOff"];
         delete?: never;
         options?: never;
@@ -3732,7 +3732,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CRD-06: Customer credit aging buckets report */
+        
         get: operations["CreditController_getAging"];
         put?: never;
         post?: never;
@@ -3766,7 +3766,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** RPT-01: List available reports permitted for caller */
+        
         get: operations["ReportsController_listReports"];
         put?: never;
         post?: never;
@@ -3783,7 +3783,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** RPT-02: Execute report in json, pdf, xlsx, or csv format */
+        
         get: operations["ReportsController_runReport"];
         put?: never;
         post?: never;
@@ -3800,7 +3800,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ACC-01: Daily cash reconciliation summary incorporating shifts */
+        
         get: operations["AccountsController_getCashSummary"];
         put?: never;
         post?: never;
@@ -3834,10 +3834,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** TSK-01: List tasks */
+        
         get: operations["TasksController_list"];
         put?: never;
-        /** TSK-02: Create and assign task */
+        
         post: operations["TasksController_create"];
         delete?: never;
         options?: never;
@@ -3852,7 +3852,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** TSK-04: Get open and overdue task counts */
+        
         get: operations["TasksController_getCounts"];
         put?: never;
         post?: never;
@@ -3875,7 +3875,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** TSK-03: Update task status or note */
+        
         patch: operations["TasksController_update"];
         trace?: never;
     };
@@ -3886,10 +3886,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SF-01: List own and shared saved filters */
+        
         get: operations["SavedFiltersController_list"];
         put?: never;
-        /** SF-02: Save filter preset (shared requires settings.manage) */
+        
         post: operations["SavedFiltersController_create"];
         delete?: never;
         options?: never;
@@ -3907,7 +3907,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** SF-03: Delete saved filter owned by caller */
+        
         delete: operations["SavedFiltersController_remove"];
         options?: never;
         head?: never;
@@ -3938,7 +3938,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SYNC-02: Delta pull since cursor timestamp */
+        
         get: operations["SyncController_pull"];
         put?: never;
         post?: never;
@@ -3957,7 +3957,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SYNC-03: Ordered offline sync batch push */
+        
         post: operations["SyncController_push"];
         delete?: never;
         options?: never;
@@ -3972,7 +3972,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SYNC-04: List offline sync operations */
+        
         get: operations["SyncController_listOperations"];
         put?: never;
         post?: never;
@@ -3991,7 +3991,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SYNC-05: Retry FAILED offline sync operation */
+        
         post: operations["SyncController_retryOperation"];
         delete?: never;
         options?: never;
@@ -4006,7 +4006,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SYNC-06: List sync version conflicts with diffs */
+        
         get: operations["SyncController_listConflicts"];
         put?: never;
         post?: never;
@@ -4025,7 +4025,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SYNC-07: Resolve sync conflict (KEEP_SERVER / APPLY_CLIENT / MERGED) */
+        
         post: operations["SyncController_resolveConflict"];
         delete?: never;
         options?: never;
@@ -4040,10 +4040,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** IMP-05: List bulk import jobs */
+        
         get: operations["ImportsController_list"];
         put?: never;
-        /** IMP-01: Upload CSV/XLSX file and run validation report */
+        
         post: operations["ImportsController_upload"];
         delete?: never;
         options?: never;
@@ -4058,7 +4058,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** IMP-04: Download CSV import template by type */
+        
         get: operations["ImportsController_downloadTemplate"];
         put?: never;
         post?: never;
@@ -4075,7 +4075,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** IMP-02: Get import validation report */
+        
         get: operations["ImportsController_getById"];
         put?: never;
         post?: never;
@@ -4094,7 +4094,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** IMP-03: Commit validated import rows atomically */
+        
         post: operations["ImportsController_commit"];
         delete?: never;
         options?: never;
@@ -4109,7 +4109,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** BKP-01: List backup runs */
+        
         get: operations["BackupsController_list"];
         put?: never;
         post?: never;
@@ -4128,7 +4128,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** BKP-02: Trigger manual DB/FILES/FULL backup job */
+        
         post: operations["BackupsController_triggerRun"];
         delete?: never;
         options?: never;
@@ -4143,7 +4143,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** BKP-03: Get signed backup download URL (audited) */
+        
         get: operations["BackupsController_getDownloadUrl"];
         put?: never;
         post?: never;
@@ -4162,7 +4162,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** BKP-04: Mark backup run as restore-tested */
+        
         post: operations["BackupsController_markRestoreTested"];
         delete?: never;
         options?: never;
@@ -4177,7 +4177,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** HLT-01: Liveness probe for online detection */
+        
         get: operations["HealthController_liveness"];
         put?: never;
         post?: never;
@@ -4194,7 +4194,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** HLT-02: Readiness probe checking DB and Redis */
+        
         get: operations["HealthController_readiness"];
         put?: never;
         post?: never;
@@ -4209,13 +4209,13 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         LoginDto: {
-            /** @example admin@gaganatharu.lk */
+            
             email: string;
-            /** @example ChangeMeNow!123 */
+            
             password: string;
         };
         ForgotPasswordDto: {
-            /** @example user@gaganatharu.lk */
+            
             email: string;
         };
         ResetPasswordDto: {
@@ -4229,24 +4229,24 @@ export interface components {
         UpdateProfileDto: {
             fullName?: string;
             phone?: string;
-            /** @enum {string} */
+            
             locale?: "en" | "si" | "ta";
         };
         CreateUserDto: {
             fullName: string;
-            /** Format: email */
+            
             email: string;
             phone?: string;
-            /** Format: uuid */
+            
             roleId: string;
             password: string;
-            /** @default true */
+            
             mustChangePassword: boolean;
         };
         UpdateUserDto: {
             fullName?: string;
             phone?: string;
-            /** Format: uuid */
+            
             roleId?: string;
             version: number;
         };
@@ -4259,7 +4259,7 @@ export interface components {
         CreateRoleDto: {
             name: string;
             description?: string;
-            /** Format: uuid */
+            
             copyFromRoleId?: string;
         };
         UpdateRoleDto: {
@@ -4294,7 +4294,7 @@ export interface components {
         };
         UploadFileBodyDto: {
             entityType?: string;
-            /** Format: uuid */
+            
             entityId?: string;
             kind?: string;
         };
@@ -4310,7 +4310,7 @@ export interface components {
             label?: string;
             addressLine: string;
             city: string;
-            /** @enum {string} */
+            
             district: "Ampara" | "Anuradhapura" | "Badulla" | "Batticaloa" | "Colombo" | "Galle" | "Gampaha" | "Hambantota" | "Jaffna" | "Kalutara" | "Kandy" | "Kegalle" | "Kilinochchi" | "Kurunegala" | "Mannar" | "Matale" | "Matara" | "Monaragala" | "Mullaitivu" | "Nuwara Eliya" | "Polonnaruwa" | "Puttalam" | "Ratnapura" | "Trincomalee" | "Vavuniya";
             postalCode?: string;
             instructions?: string;
@@ -4320,11 +4320,11 @@ export interface components {
             fullName: string;
             phonePrimary: string;
             phoneSecondary?: string;
-            /** Format: email */
+            
             email?: string;
             notes?: string;
             addresses?: components["schemas"]["CustomerAddressInputDto"][];
-            /** Format: uuid */
+            
             clientUuid?: string;
             confirmDuplicate?: boolean;
         };
@@ -4332,7 +4332,7 @@ export interface components {
             fullName?: string;
             phonePrimary?: string;
             phoneSecondary?: string | null;
-            /** Format: email */
+            
             email?: string | null;
             notes?: string | null;
             version: number;
@@ -4341,7 +4341,7 @@ export interface components {
             label?: string;
             addressLine?: string;
             city?: string;
-            /** @enum {string} */
+            
             district?: "Ampara" | "Anuradhapura" | "Badulla" | "Batticaloa" | "Colombo" | "Galle" | "Gampaha" | "Hambantota" | "Jaffna" | "Kalutara" | "Kandy" | "Kegalle" | "Kilinochchi" | "Kurunegala" | "Mannar" | "Matale" | "Matara" | "Monaragala" | "Mullaitivu" | "Nuwara Eliya" | "Polonnaruwa" | "Puttalam" | "Ratnapura" | "Trincomalee" | "Vavuniya";
             postalCode?: string;
             instructions?: string;
@@ -4355,7 +4355,7 @@ export interface components {
             note?: string;
         };
         ChangeRiskLabelDto: {
-            /** Format: uuid */
+            
             riskLabelId: string;
             reason: string;
         };
@@ -4363,44 +4363,44 @@ export interface components {
             reason?: string;
         };
         CreateRiskReviewDto: {
-            /** @enum {string} */
+            
             decision: "PROCEED" | "DO_NOT_PROCEED" | "REQUEST_CONFIRMATION" | "REFER_TO_MANAGEMENT" | "MARK_REVIEWED";
             reason: string;
             notes?: string;
-            /** Format: uuid */
+            
             orderId?: string;
         };
         CreateVariantInputDto: {
             sku?: string;
             barcode?: string;
             attributeValueIds?: string[];
-            /** @default 0 */
+            
             costPrice: number;
             sellingPrice: number;
-            /** @default 0 */
+            
             minStock: number;
-            /** @default 0 */
+            
             openingStock: number;
-            /** Format: uuid */
+            
             imageFileId?: string;
-            /** @default true */
+            
             showInPos: boolean;
         };
         CreateProductDto: {
             name: string;
-            /** @enum {string} */
+            
             productType: "SIMPLE" | "VARIABLE";
             baseSku: string;
-            /** Format: uuid */
+            
             categoryId?: string;
             description?: string;
-            /** Format: uuid */
+            
             imageFileId?: string;
-            /** @default piece */
+            
             unitOfMeasure: string;
-            /** Format: uuid */
+            
             defaultSupplierId?: string;
-            /** @default true */
+            
             showInPos: boolean;
             attributeIds?: string[];
             variants?: components["schemas"]["CreateVariantInputDto"][];
@@ -4412,7 +4412,7 @@ export interface components {
             openingStock?: number;
         };
         GenerateAttributeGroupDto: {
-            /** Format: uuid */
+            
             attributeId: string;
             attributeValueIds: string[];
         };
@@ -4428,15 +4428,15 @@ export interface components {
         };
         UpdateProductDto: {
             name?: string;
-            /** Format: uuid */
+            
             categoryId?: string | null;
             description?: string | null;
-            /** Format: uuid */
+            
             imageFileId?: string | null;
             unitOfMeasure?: string;
-            /** Format: uuid */
+            
             defaultSupplierId?: string | null;
-            /** @enum {string} */
+            
             status?: "ACTIVE" | "INACTIVE" | "ARCHIVED";
             showInPos?: boolean;
             version: number;
@@ -4451,12 +4451,12 @@ export interface components {
             minStock?: number;
         };
         VariantAttributeAssignmentDto: {
-            /** Format: uuid */
+            
             variantId: string;
             attributeValueIds: string[];
         };
         ConvertProductTypeDto: {
-            /** @enum {string} */
+            
             toType: "SIMPLE" | "VARIABLE";
             attributeIds?: string[];
             assignments?: components["schemas"]["VariantAttributeAssignmentDto"][];
@@ -4466,64 +4466,58 @@ export interface components {
             sellingPrice?: number;
             costPrice?: number;
             minStock?: number;
-            /** Format: uuid */
+            
             imageFileId?: string | null;
-            /** @enum {string} */
+            
             status?: "ACTIVE" | "INACTIVE" | "ARCHIVED";
             showInPos?: boolean;
             version: number;
         };
         GenerateBarcodeDto: {
-            /**
-             * @default CODE128
-             * @enum {string}
-             */
+            
             symbology: "CODE128";
-            /** @default false */
+            
             replace: boolean;
         };
         SetBarcodeDto: {
             barcode: string;
-            /**
-             * @default CODE128
-             * @enum {string}
-             */
+            
             symbology: "CODE128" | "EAN13";
             reason?: string;
         };
         BarcodeLabelItemDto: {
-            /** Format: uuid */
+            
             variantId: string;
             quantity: number;
         };
         PrintBarcodeLabelsDto: {
-            /** Format: uuid */
+            
             templateId: string;
             items: components["schemas"]["BarcodeLabelItemDto"][];
-            /** @default 1 */
+            
             startPosition: number;
-            /** @default false */
+            
             isReprint: boolean;
-            /** @default false */
+            
             autoGenerate: boolean;
         };
         PrintGrnBarcodeLabelsDto: {
-            /** Format: uuid */
+            
             templateId: string;
             quantities?: components["schemas"]["BarcodeLabelItemDto"][];
-            /** @default 1 */
+            
             startPosition: number;
-            /** @default false */
+            
             isReprint: boolean;
-            /** @default false */
+            
             autoGenerate: boolean;
         };
         CreateStockAdjustmentDto: {
-            /** Format: uuid */
+            
             variantId: string;
-            /** @enum {string} */
+            
             adjustmentType: "DAMAGED" | "MANUAL_ADJUSTMENT" | "STOCK_CORRECTION" | "COUNT";
-            /** @description Signed non-zero quantity */
+            
             quantity: number;
             reason: string;
             periodOverrideReason?: string;
@@ -4537,31 +4531,31 @@ export interface components {
             periodOverrideReason?: string;
         };
         CreateExpenseDto: {
-            /** @example 2026-12-11 */
+            
             expenseDate: string;
-            /** Format: uuid */
+            
             categoryId: string;
             description: string;
             amount: number;
-            /** Format: uuid */
+            
             paymentMethodId: string;
-            /** Format: uuid */
+            
             receiptFileId?: string;
             notes?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
             periodOverrideReason?: string;
         };
         UpdateExpenseDto: {
-            /** @example 2026-12-11 */
+            
             expenseDate?: string;
-            /** Format: uuid */
+            
             categoryId?: string;
             description?: string;
             amount?: number;
-            /** Format: uuid */
+            
             paymentMethodId?: string;
-            /** Format: uuid */
+            
             receiptFileId?: string;
             notes?: string | null;
             version: number;
@@ -4578,9 +4572,9 @@ export interface components {
             periodOverrideReason?: string;
         };
         CloseFinancialPeriodDto: {
-            /** @enum {string} */
+            
             periodType: "DAY" | "MONTH";
-            /** @example 2026-12-11 */
+            
             date: string;
         };
         ReopenFinancialPeriodDto: {
@@ -4597,10 +4591,10 @@ export interface components {
             contactPerson?: string;
             phonePrimary?: string;
             phoneSecondary?: string;
-            /** Format: email */
+            
             email?: string;
             address?: string;
-            /** Format: uuid */
+            
             paymentTermsId?: string;
             bank?: components["schemas"]["SupplierBankInputDto"];
             notes?: string;
@@ -4611,17 +4605,17 @@ export interface components {
             contactPerson?: string | null;
             phonePrimary?: string | null;
             phoneSecondary?: string | null;
-            /** Format: email */
+            
             email?: string | null;
             address?: string | null;
-            /** Format: uuid */
+            
             paymentTermsId?: string | null;
             bank?: components["schemas"]["SupplierBankInputDto"] | null;
             notes?: string | null;
             version: number;
         };
         SupplierProductMappingItemDto: {
-            /** Format: uuid */
+            
             variantId: string;
             supplierSku?: string;
         };
@@ -4629,34 +4623,34 @@ export interface components {
             items: components["schemas"]["SupplierProductMappingItemDto"][];
         };
         CreatePoItemDto: {
-            /** Format: uuid */
+            
             variantId: string;
             orderedQty: number;
             expectedUnitCost: number;
-            /** @default 0 */
+            
             discount: number;
         };
         CreatePurchaseOrderDto: {
-            /** Format: uuid */
+            
             supplierId: string;
-            /** @example 2026-12-11 */
+            
             orderDate?: string;
-            /** @example 2026-12-18 */
+            
             expectedDate?: string;
             items: components["schemas"]["CreatePoItemDto"][];
-            /** @default 0 */
+            
             discountTotal: number;
-            /** @default 0 */
+            
             deliveryCharges: number;
-            /** @default 0 */
+            
             otherCharges: number;
             notes?: string;
             supplierNotes?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         UpdatePurchaseOrderDto: {
-            /** @example 2026-12-18 */
+            
             expectedDate?: string | null;
             items?: components["schemas"]["CreatePoItemDto"][];
             discountTotal?: number;
@@ -4671,7 +4665,7 @@ export interface components {
             note?: string;
         };
         MarkPoSentDto: {
-            /** @enum {string} */
+            
             sentVia?: "EMAIL" | "WHATSAPP" | "PRINT" | "OTHER";
         };
         CancelPurchaseOrderDto: {
@@ -4681,52 +4675,49 @@ export interface components {
             reason?: string;
         };
         CreateGrnItemDto: {
-            /** Format: uuid */
+            
             poItemId?: string;
-            /** Format: uuid */
+            
             variantId: string;
             receivedQty: number;
-            /** @default 0 */
+            
             rejectedQty: number;
             unitCost: number;
         };
         CreateGrnLandedCostDto: {
             description: string;
             amount: number;
-            /** @default false */
+            
             payableToSupplier: boolean;
-            /** Format: uuid */
+            
             paymentMethodId?: string;
         };
         CreateGrnDto: {
-            /** Format: uuid */
+            
             poId?: string;
-            /** Format: uuid */
+            
             supplierId?: string;
-            /** @example 2026-12-11 */
+            
             receivedDate?: string;
             supplierInvoiceNo?: string;
             deliveryNoteNo?: string;
             items: components["schemas"]["CreateGrnItemDto"][];
             landedCosts?: components["schemas"]["CreateGrnLandedCostDto"][];
-            /**
-             * @default BY_VALUE
-             * @enum {string}
-             */
+            
             allocationMethod: "BY_VALUE" | "BY_QTY";
             notes?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
             periodOverrideReason?: string;
         };
         UpdateGrnDto: {
-            /** @example 2026-12-11 */
+            
             receivedDate?: string;
             supplierInvoiceNo?: string | null;
             deliveryNoteNo?: string | null;
             items?: components["schemas"]["CreateGrnItemDto"][];
             landedCosts?: components["schemas"]["CreateGrnLandedCostDto"][];
-            /** @enum {string} */
+            
             allocationMethod?: "BY_VALUE" | "BY_QTY";
             notes?: string | null;
             version: number;
@@ -4740,17 +4731,17 @@ export interface components {
             periodOverrideReason?: string;
         };
         CreateSupplierReturnItemDto: {
-            /** Format: uuid */
+            
             variantId: string;
             quantity: number;
             unitCost?: number;
         };
         CreateSupplierReturnDto: {
-            /** Format: uuid */
+            
             supplierId: string;
-            /** Format: uuid */
+            
             grnId?: string;
-            /** @example 2026-12-11 */
+            
             returnDate?: string;
             reason: string;
             items: components["schemas"]["CreateSupplierReturnItemDto"][];
@@ -4758,24 +4749,24 @@ export interface components {
             periodOverrideReason?: string;
         };
         SupplierPaymentAllocationDto: {
-            /** Format: uuid */
+            
             grnId: string;
             amount: number;
         };
         CreateSupplierPaymentDto: {
-            /** Format: uuid */
+            
             supplierId: string;
-            /** @example 2026-12-11 */
+            
             paymentDate?: string;
             amount: number;
-            /** Format: uuid */
+            
             paymentMethodId: string;
             reference?: string;
-            /** Format: uuid */
+            
             receiptFileId?: string;
             notes?: string;
             allocations?: components["schemas"]["SupplierPaymentAllocationDto"][];
-            /** Format: uuid */
+            
             clientUuid?: string;
             periodOverrideReason?: string;
         };
@@ -4784,23 +4775,20 @@ export interface components {
             periodOverrideReason?: string;
         };
         OrderItemInputDto: {
-            /** Format: uuid */
+            
             variantId: string;
             quantity: number;
             unitPrice?: number;
-            /** @default 0 */
+            
             discount: number;
         };
         PreviewOrderTotalsDto: {
             items: components["schemas"]["OrderItemInputDto"][];
-            /** @default 0 */
+            
             orderDiscount: number;
-            /**
-             * Format: uuid
-             * @description UUID of delivery charge option, or null for Rs. 0 free delivery
-             */
+            
             deliveryChargeOptionId?: string | null;
-            /** Format: uuid */
+            
             paymentMethodId?: string;
         };
         InlineOrderCustomerDto: {
@@ -4811,64 +4799,61 @@ export interface components {
         InlineOrderAddressDto: {
             addressLine: string;
             city: string;
-            /** @enum {string} */
+            
             district: "Ampara" | "Anuradhapura" | "Badulla" | "Batticaloa" | "Colombo" | "Galle" | "Gampaha" | "Hambantota" | "Jaffna" | "Kalutara" | "Kandy" | "Kegalle" | "Kilinochchi" | "Kurunegala" | "Mannar" | "Matale" | "Matara" | "Monaragala" | "Mullaitivu" | "Nuwara Eliya" | "Polonnaruwa" | "Puttalam" | "Ratnapura" | "Trincomalee" | "Vavuniya";
             postalCode?: string;
             instructions?: string;
-            /** @default false */
+            
             saveToCustomer: boolean;
         };
         CreateOrderDto: {
-            /** @default false */
+            
             isLead: boolean;
-            /** Format: uuid */
+            
             leadSourceId?: string;
             preferredCallTime?: string;
-            /** Format: uuid */
+            
             customerId?: string;
             customer?: components["schemas"]["InlineOrderCustomerDto"];
-            /** @default false */
+            
             confirmDuplicate: boolean;
-            /** Format: uuid */
+            
             addressId?: string;
             address?: components["schemas"]["InlineOrderAddressDto"];
-            /** Format: uuid */
+            
             courierId?: string;
             items?: components["schemas"]["OrderItemInputDto"][];
-            /** @default 0 */
+            
             orderDiscount: number;
-            /** Format: uuid */
+            
             deliveryChargeOptionId?: string | null;
-            /** Format: uuid */
+            
             paymentMethodId?: string;
-            /**
-             * @default NORMAL
-             * @enum {string}
-             */
+            
             priority: "NORMAL" | "IMPORTANT" | "URGENT";
             internalNotes?: string;
-            /** Format: uuid */
+            
             assignedTo?: string;
             callbackAt?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         UpdateOrderDto: {
             customerName?: string;
             phonePrimary?: string;
             phoneSecondary?: string | null;
-            /** Format: uuid */
+            
             addressId?: string;
             address?: components["schemas"]["InlineOrderAddressDto"];
-            /** Format: uuid */
+            
             courierId?: string | null;
             items?: components["schemas"]["OrderItemInputDto"][];
             orderDiscount?: number;
-            /** Format: uuid */
+            
             deliveryChargeOptionId?: string | null;
-            /** Format: uuid */
+            
             paymentMethodId?: string;
-            /** @enum {string} */
+            
             priority?: "NORMAL" | "IMPORTANT" | "URGENT";
             internalNotes?: string | null;
             reason?: string;
@@ -4878,22 +4863,22 @@ export interface components {
             note: string;
         };
         ChangeOrderCourierDto: {
-            /** Format: uuid */
+            
             courierId: string;
             reason?: string;
         };
         AssignOrderDto: {
-            /** Format: uuid */
+            
             assignedTo: string;
             note?: string;
-            /** @default false */
+            
             createTask: boolean;
         };
         SubmitOrderDto: {
             note?: string;
         };
         VerifyOrderDto: {
-            /** @enum {string} */
+            
             decision: "APPROVED" | "REJECTED" | "RETURNED_FOR_CORRECTION";
             notes?: string;
         };
@@ -4911,33 +4896,33 @@ export interface components {
             followupStatusCode: string;
             callbackAt?: string;
             holdReason?: string;
-            /** @example 2026-12-20 */
+            
             holdReviewDate?: string;
             note?: string;
         };
         LogCallAttemptDto: {
-            /** @enum {string} */
+            
             method: "PHONE_CALL" | "WHATSAPP" | "SMS" | "OTHER";
-            /** Format: uuid */
+            
             outcomeId: string;
             note?: string;
             nextFollowupAt?: string;
             attemptedAt?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         ConfirmLeadDto: {
-            /** @enum {string} */
+            
             via: "PHONE_CALL" | "WHATSAPP" | "SMS" | "OTHER";
             note?: string;
-            /** @default false */
+            
             submitForVerification: boolean;
         };
         CancelLeadDto: {
             reason: string;
         };
         ReassignLeadDto: {
-            /** Format: uuid */
+            
             assignedTo: string;
             note?: string;
         };
@@ -4945,27 +4930,27 @@ export interface components {
             reason: string;
         };
         RecordOrderPaymentDto: {
-            /** Format: uuid */
+            
             paymentMethodId: string;
             amount: number;
             transferReference?: string;
-            /** @example 2026-12-11 */
+            
             transferDate?: string;
-            /** Format: uuid */
+            
             receiptFileId?: string;
             notes?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
             periodOverrideReason?: string;
         };
         VerifyPaymentDto: {
-            /** @enum {string} */
+            
             decision: "CONFIRM" | "REJECT";
             note?: string;
             periodOverrideReason?: string;
         };
         RefundOrderDto: {
-            /** Format: uuid */
+            
             paymentMethodId: string;
             amount: number;
             reason: string;
@@ -4973,13 +4958,13 @@ export interface components {
             periodOverrideReason?: string;
         };
         CodSettlementItemInputDto: {
-            /** Format: uuid */
+            
             codRecordId?: string;
             waybill?: string;
             amount: string;
         };
         CreateCodSettlementDto: {
-            /** Format: uuid */
+            
             courierId: string;
             settlementRef: string;
             settlementDate: string;
@@ -4987,24 +4972,24 @@ export interface components {
             notes?: string;
         };
         ImportCodSettlementsDto: {
-            /** Format: uuid */
+            
             courierId: string;
-            /** @enum {string} */
+            
             mode: "preview" | "commit";
         };
         UpdateCodCollectionDto: {
             collectedAmount?: string;
-            /** @enum {string} */
+            
             courierCollectionStatus?: "NOT_COLLECTED" | "COLLECTED" | "REFUSED" | "UNKNOWN";
             notes?: string;
             version?: number;
         };
         CreateStickerBatchDto: {
-            /** Format: uuid */
+            
             courierId: string;
-            /** @example 2000001 */
+            
             startNumber: string;
-            /** @example 2000500 */
+            
             endNumber: string;
         };
         UpdateStickerBatchDto: {
@@ -5013,12 +4998,12 @@ export interface components {
         CreateCourierDto: {
             name: string;
             code: string;
-            /** @enum {string} */
+            
             integrationType: "API" | "MANUAL";
             connectorKey?: string;
             contactName?: string;
             contactPhone?: string;
-            /** Format: email */
+            
             contactEmail?: string;
             merchantRef?: string;
             supportsCod?: boolean;
@@ -5026,7 +5011,7 @@ export interface components {
             defaultCharge?: string;
             rateNotes?: string;
             trackingUrlTemplate?: string;
-            /** Format: uuid */
+            
             labelTemplateId?: string;
             notes?: string;
             sortOrder?: number;
@@ -5035,12 +5020,12 @@ export interface components {
         UpdateCourierDto: {
             name?: string;
             code?: string;
-            /** @enum {string} */
+            
             integrationType?: "API" | "MANUAL";
             connectorKey?: string | null;
             contactName?: string | null;
             contactPhone?: string | null;
-            /** Format: email */
+            
             contactEmail?: string | null;
             merchantRef?: string | null;
             supportsCod?: boolean;
@@ -5048,7 +5033,7 @@ export interface components {
             defaultCharge?: string | null;
             rateNotes?: string | null;
             trackingUrlTemplate?: string | null;
-            /** Format: uuid */
+            
             labelTemplateId?: string | null;
             notes?: string | null;
             sortOrder?: number;
@@ -5068,16 +5053,16 @@ export interface components {
             mappings: components["schemas"]["StatusMappingItemDto"][];
         };
         BookShipmentDto: {
-            /** Format: uuid */
+            
             courierId?: string;
             parcelDescription?: string;
             parcelCount?: number;
             specialInstructions?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         ManualDispatchDto: {
-            /** Format: uuid */
+            
             courierId: string;
             trackingReference?: string;
             courierCharge?: string;
@@ -5085,20 +5070,20 @@ export interface components {
             parcelCount?: number;
             note?: string;
             dispatchedAt?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         UpdateTrackingRefDto: {
             trackingReference: string;
         };
         ManualTrackingUpdateDto: {
-            /** @enum {string} */
+            
             statusCode: "IN_TRANSIT" | "AT_DELIVERY_HUB" | "OUT_FOR_DELIVERY" | "DELIVERED" | "DELIVERY_FAILED" | "RETURN_REQUESTED" | "RETURNED";
             note?: string;
             occurredAt?: string;
             location?: string;
             failureReason?: string;
-            /** Format: uuid */
+            
             evidenceFileId?: string;
         };
         CancelShipmentDto: {
@@ -5106,53 +5091,53 @@ export interface components {
         };
         BulkBookShipmentsDto: {
             orderIds: string[];
-            /** Format: uuid */
+            
             courierId?: string;
         };
         BatchPrintLabelsDto: {
             shipmentIds: string[];
-            /** @enum {string} */
+            
             format?: "A4" | "A6" | "THERMAL_100x150";
-            /** Format: uuid */
+            
             templateId?: string;
         };
         CreateReturnItemDto: {
-            /** Format: uuid */
+            
             orderItemId?: string;
-            /** Format: uuid */
+            
             storeSaleItemId?: string;
             quantity: string;
         };
         CreateReturnDto: {
-            /** @enum {string} */
+            
             source: "COURIER_ORDER" | "STORE_SALE";
-            /** Format: uuid */
+            
             orderId?: string;
-            /** Format: uuid */
+            
             storeSaleId?: string;
             returnDate?: string;
-            /** Format: uuid */
+            
             reasonId: string;
-            /** @enum {string} */
+            
             initiatedBy?: "STAFF" | "CUSTOMER" | "SYSTEM";
             items: components["schemas"]["CreateReturnItemDto"][];
             notes?: string;
             attachmentFileIds?: string[];
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         UpdateReturnDto: {
             notes?: string;
-            /** @enum {string} */
+            
             resolution?: "NONE" | "REFUND" | "EXCHANGE" | "STORE_CREDIT" | "NO_REFUND";
-            /** Format: uuid */
+            
             reasonId?: string;
             version?: number;
         };
         InspectReturnItemDto: {
-            /** Format: uuid */
+            
             returnItemId: string;
-            /** @enum {string} */
+            
             condition: "DAMAGED" | "PENDING_INSPECTION" | "RESELLABLE" | "DEFECTIVE" | "NOT_SUITABLE_FOR_RESALE";
             restockQty?: string;
             note?: string;
@@ -5162,7 +5147,7 @@ export interface components {
         };
         RefundReturnDto: {
             amount: string;
-            /** Format: uuid */
+            
             paymentMethodId: string;
             transferReference?: string;
             note?: string;
@@ -5171,21 +5156,21 @@ export interface components {
             reason: string;
         };
         StoreSaleItemInputDto: {
-            /** Format: uuid */
+            
             variantId: string;
             quantity: string;
             unitPrice?: string;
             discount?: string;
         };
         StoreSalePaymentInputDto: {
-            /** Format: uuid */
+            
             paymentMethodId: string;
             amount: string;
             transferReference?: string;
         };
         CreateStoreSaleDto: {
             saleDate?: string;
-            /** Format: uuid */
+            
             customerId?: string;
             customerName?: string;
             phone?: string;
@@ -5196,9 +5181,9 @@ export interface components {
             creditOverride?: boolean;
             externalInvoiceRef?: string;
             notes?: string;
-            /** Format: uuid */
+            
             registerId?: string;
-            /** Format: uuid */
+            
             clientUuid: string;
             offline?: boolean;
         };
@@ -5207,47 +5192,47 @@ export interface components {
         };
         CreateStoreVisitDto: {
             visitDate?: string;
-            /** Format: uuid */
+            
             customerId?: string;
             customerName?: string;
             phone?: string;
             notes?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         OpenShiftDto: {
-            /** Format: uuid */
+            
             registerId: string;
             openingBalance: string;
             note?: string;
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         SupplierAllocationInputDto: {
-            /** Format: uuid */
+            
             grnId?: string;
             amount: string;
         };
         CreateCashMovementDto: {
-            /** @enum {string} */
+            
             movementType: "CASH_IN" | "CASH_OUT" | "BANK_DEPOSIT";
             amount: string;
-            /** Format: uuid */
+            
             reasonId?: string;
             note?: string;
             bankName?: string;
             bankReference?: string;
             depositDate?: string;
-            /** Format: uuid */
+            
             receiptFileId?: string;
-            /** Format: uuid */
+            
             supplierId?: string;
             supplierPaymentAmountAllocation?: string;
             allocations?: components["schemas"]["SupplierAllocationInputDto"][];
-            /** Format: uuid */
+            
             expenseCategoryId?: string;
             confirmNegative?: boolean;
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         CloseShiftDto: {
@@ -5259,12 +5244,12 @@ export interface components {
             note?: string;
         };
         ReviewShiftDto: {
-            /** @enum {string} */
+            
             decision: "APPROVED" | "REJECTED";
             note: string;
         };
         ClosedShiftAdjustmentDto: {
-            /** @enum {string} */
+            
             movementType: "ADJUSTMENT_IN" | "ADJUSTMENT_OUT";
             amount: string;
             reason: string;
@@ -5274,19 +5259,19 @@ export interface components {
             isEnabled: boolean;
         };
         CreateCreditPaymentDto: {
-            /** Format: uuid */
+            
             customerId: string;
             amount: string;
-            /** Format: uuid */
+            
             paymentMethodId: string;
             reference?: string;
-            /** @enum {string} */
+            
             allocate?: "OLDEST_FIRST";
-            /** Format: uuid */
+            
             clientUuid?: string;
         };
         CreateCreditWriteOffDto: {
-            /** Format: uuid */
+            
             customerId: string;
             amount: string;
             reason: string;
@@ -5295,21 +5280,21 @@ export interface components {
             taskType: string;
             title: string;
             entityType?: string;
-            /** Format: uuid */
+            
             entityId?: string;
-            /** Format: uuid */
+            
             assignedTo: string;
             dueAt?: string;
             note?: string;
         };
         UpdateTaskDto: {
-            /** @enum {string} */
+            
             status?: "OPEN" | "DONE" | "CANCELLED";
             note?: string;
         };
         CreateSavedFilterDto: Record<string, never>;
         SyncPushOperationDto: {
-            /** Format: uuid */
+            
             clientUuid: string;
             opType: string;
             payload: {
@@ -5327,7 +5312,7 @@ export interface components {
             operations: components["schemas"]["SyncPushOperationDto"][];
         };
         ResolveSyncConflictDto: {
-            /** @enum {string} */
+            
             resolution: "KEEP_SERVER" | "APPLY_CLIENT" | "MERGED";
             mergedPayload?: {
                 [key: string]: unknown;
@@ -5335,14 +5320,14 @@ export interface components {
             note: string;
         };
         UploadImportBodyDto: {
-            /** @enum {string} */
+            
             importType: "PRODUCTS" | "VARIANTS" | "CUSTOMERS" | "HISTORICAL_ORDERS";
         };
         CommitImportDto: {
             skipInvalid: boolean;
         };
         TriggerBackupDto: {
-            /** @enum {string} */
+            
             kind: "DB" | "FILES" | "FULL";
         };
         MarkRestoreTestedDto: {
@@ -7651,7 +7636,7 @@ export interface operations {
     InventoryController_getValuation: {
         parameters: {
             query?: {
-                /** @description Current snapshot only */
+                
                 asOf?: string;
             };
             header?: never;

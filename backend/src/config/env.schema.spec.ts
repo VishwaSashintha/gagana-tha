@@ -24,13 +24,22 @@ describe('env.schema and redis configuration', () => {
     expect(parsed.TZ).toBe('Asia/Colombo');
   });
 
-  it('accepts the configured local administrator username as a login identifier', () => {
+  it('accepts a plain validated administrator email', () => {
     const parsed = validateEnv({
       ...validEnv,
-      SEED_ADMIN_EMAIL: 'adminudayanga@gagana098@',
+      SEED_ADMIN_EMAIL: 'local-admin@example.test',
     });
 
-    expect(parsed.SEED_ADMIN_EMAIL).toBe('adminudayanga@gagana098@');
+    expect(parsed.SEED_ADMIN_EMAIL).toBe('local-admin@example.test');
+  });
+
+  it('rejects malformed administrator identifiers', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        SEED_ADMIN_EMAIL: 'local-admin@',
+      }),
+    ).toThrow(/Invalid environment configuration/);
   });
 
   it('requires explicit seed administrator credentials', () => {

@@ -69,11 +69,9 @@ function def(
 }
 
 export const PERMISSION_CATALOG: PermissionDefinition[] = [
-  // Dashboard
   def('dashboard.view', 'View operational dashboard'),
   def('dashboard.financial', 'View financial KPIs and charts on dashboard', true),
 
-  // Customers & Risk
   def('customers.view', 'View customers'),
   def('customers.create', 'Create customers'),
   def('customers.update', 'Update customer details and addresses'),
@@ -83,14 +81,12 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   def('customers.risk_review', 'Record customer risk reviews'),
   def('customers.risk_manage', 'Change customer risk labels manually'),
 
-  // Leads
   def('leads.view', 'View lead follow-up queue'),
   def('leads.create', 'Create leads'),
   def('leads.update', 'Update follow-up status, confirm or cancel leads'),
   def('leads.log_call', 'Log lead call attempts'),
   def('leads.reassign', 'Reassign leads to another staff member'),
 
-  // Orders
   def('orders.view', 'View own/assigned orders'),
   def('orders.view_all', 'View all orders regardless of creator/assignee'),
   def('orders.create', 'Create courier orders'),
@@ -110,7 +106,6 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   def('orders.assign', 'Assign orders to staff'),
   def('orders.invoice', 'Generate courier order invoices'),
 
-  // Store Sales
   def('store_sales.view', 'View store sales and visits'),
   def('store_sales.create', 'Record store sales and store visits'),
   def('store_sales.void', 'Void completed store sales'),
@@ -118,7 +113,6 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   def('store_sales.export', 'Export store sales'),
   def('store_sales.print', 'Print store sale receipts'),
 
-  // POS & Shifts
   def('pos.open_shift', 'Open register shifts'),
   def('pos.close_shift', 'Close register shifts'),
   def('pos.cash_movement', 'Record shift cash in/out and bank deposits'),
@@ -126,14 +120,12 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   def('pos.view_discrepancies', 'View shift discrepancy reports and amounts'),
   def('pos.adjust_closed_shift', 'Post adjustments to closed shifts'),
 
-  // Credit
   def('credit.view', 'View customer credit accounts and aging', true),
   def('credit.sell', 'Create credit store sales', true),
   def('credit.receive_payment', 'Receive customer credit repayments', true),
   def('credit.write_off', 'Write off customer credit balances', true),
   def('credit.set_limit', 'Configure customer credit limits and overrides', true),
 
-  // Deliveries
   def('deliveries.view', 'View shipments and delivery tracking'),
   def('deliveries.book', 'Book shipments with API couriers'),
   def('deliveries.manual_dispatch', 'Dispatch orders with manual couriers'),
@@ -149,14 +141,12 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   def('couriers.credentials', 'Update courier API credentials and test connections'),
   def('couriers.mappings', 'Manage courier status mappings'),
 
-  // Returns
   def('returns.view', 'View returns'),
   def('returns.create', 'Create return records'),
   def('returns.inspect', 'Inspect returned items and restock resellable qty'),
   def('returns.refund', 'Issue return refunds'),
   def('returns.export', 'Export return records'),
 
-  // Products & Barcodes
   def('products.view', 'View products and variants'),
   def('products.create', 'Create products'),
   def('products.update', 'Update products, variants, and barcodes'),
@@ -169,18 +159,15 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   def('products.print_barcode', 'Print product barcode labels'),
   def('products.convert', 'Convert products between simple and variable types'),
 
-  // Inventory
   def('inventory.view', 'View stock levels and stock movements'),
   def('inventory.adjust', 'Request stock adjustments'),
   def('inventory.approve_adjustment', 'Approve or reject stock adjustments'),
   def('inventory.valuation', 'View inventory valuation reports', true),
 
-  // Suppliers
   def('suppliers.view', 'View suppliers'),
   def('suppliers.manage', 'Create, update, and deactivate suppliers'),
   def('suppliers.view_bank', 'View supplier bank account details', true),
 
-  // Purchasing
   def('purchasing.view', 'View purchase orders, GRNs, and supplier returns'),
   def('purchasing.create_po', 'Create and manage draft purchase orders'),
   def('purchasing.approve_po', 'Approve purchase orders and edit approved POs', true),
@@ -189,28 +176,23 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   def('purchasing.reverse_grn', 'Reverse posted GRNs'),
   def('purchasing.supplier_return', 'Create supplier returns'),
 
-  // Supplier Payments
   def('supplier_payments.view', 'View supplier payments and payables', true),
   def('supplier_payments.create', 'Record and void supplier payments', true),
 
-  // Order Payments
   def('payments.view', 'View customer payments and bank transfers', true),
   def('payments.record', 'Record order payments', true),
   def('payments.verify', 'Confirm or reject bank transfer payments', true),
   def('payments.refund', 'Record order payment refunds', true),
 
-  // COD
   def('cod.view', 'View COD records and settlements', true),
   def('cod.reconcile', 'Reconcile and sync COD settlements', true),
 
-  // Expenses
   def('expenses.view', 'View expenses', true),
   def('expenses.create', 'Create expenses', true),
   def('expenses.update', 'Edit expenses', true),
   def('expenses.approve', 'Approve or reject expenses', true),
   def('expenses.archive', 'Archive expenses', true),
 
-  // Accounts
   def('accounts.financial', 'Access financial reports and cash summaries', true),
   def('accounts.close_period', 'Close daily and monthly financial periods', true),
   def(
@@ -219,7 +201,6 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
     true,
   ),
 
-  // Reports
   def('reports.view', 'Access reports module'),
   def('reports.export', 'Export reports to PDF, Excel, or CSV'),
   ...REPORT_KEYS.map((reportKey) =>

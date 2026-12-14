@@ -49,7 +49,9 @@ export class CodSyncWorkerService {
 
     for (const courier of couriers) {
       if (!courier.connectorKey) continue;
-      const connector = this.registry.get(courier.connectorKey);
+      if (!courier.credentialsEnc) continue;
+      const connector = this.registry.find(courier.connectorKey);
+      if (!connector) continue;
       if (!connector.capabilities.codSettlement) continue;
 
       couriersChecked += 1;
@@ -140,6 +142,9 @@ export class CodSyncProcessor extends WorkerHost {
   }
 
   async process(job: Job<CodSyncJobPayload>): Promise<unknown> {
+    if (process.env.WORKER !== 'true') {
+      return { skipped: true };
+    }
     return this.workerService.syncSettlements(job.data ?? {});
   }
 }
