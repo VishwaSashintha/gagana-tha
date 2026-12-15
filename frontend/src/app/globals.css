@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand & Ink Palette (Night-sky ledger) */
+
   --color-ink-950: #0B1230;
   --color-ink-900: #0E1737;
   --color-ink-800: #16224F;
@@ -16,7 +16,7 @@
   --color-star-600: #D18F00;
   --color-star-100: #FFF1CC;
 
-  /* Neutrals */
+
   --color-n-0: #FFFFFF;
   --color-n-50: #F7F8FA;
   --color-n-100: #EEF0F4;
@@ -27,7 +27,7 @@
   --color-n-700: #3F475A;
   --color-n-900: #141824;
 
-  /* Semantic Status Colors */
+
   --color-success-600: #1E9E6A;
   --color-success-50: #E3F6EE;
   --color-success-700: #176B4B;
@@ -48,7 +48,7 @@
   --color-api-600: #0F766E;
   --color-api-50: #DDF5F2;
 
-  /* shadcn/ui semantic color mappings */
+
   --color-background: var(--color-n-50);
   --color-foreground: var(--color-n-900);
   --color-card: var(--color-n-0);
@@ -69,24 +69,24 @@
   --color-input: var(--color-n-200);
   --color-ring: var(--color-brand-500);
 
-  /* Fonts */
+
   --font-display: var(--font-bricolage), var(--font-manrope), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
   --font-sans: var(--font-manrope), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 
-  /* Radii */
+
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-pill: 9999px;
 
-  /* Shadows */
+
   --shadow-sh-1: 0 1px 2px rgba(11, 18, 48, 0.06);
   --shadow-sh-2: 0 4px 12px rgba(11, 18, 48, 0.08);
   --shadow-sh-3: 0 12px 32px rgba(11, 18, 48, 0.14);
 
-  /* Breakpoints */
+
   --breakpoint-sm: 480px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
@@ -169,7 +169,7 @@
   }
 }
 
-/* Hide Next.js development-only UI; ERP branding and controls remain unaffected. */
+
 nextjs-portal {
   display: none !important;
 }

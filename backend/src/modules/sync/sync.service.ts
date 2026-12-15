@@ -316,7 +316,6 @@ export class SyncService {
           isDefault: a.isDefault,
         })),
       })),
-      // Never include costPrice on bootstrap sync payloads
       variants: variants.map((v) => ({
         id: v.id,
         productId: v.productId,

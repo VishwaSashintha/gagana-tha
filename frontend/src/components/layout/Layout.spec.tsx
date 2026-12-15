@@ -14,10 +14,12 @@ vi.mock('next/navigation', () => ({
 }));
 
 describe('Layout & navigation (TASK-104)', () => {
-  it('limits POS User navigation to POS and profile routes', () => {
+  it('limits POS User navigation to the POS route only', () => {
     expect(isPosUserRouteAllowed('/store-sales/new')).toBe(true);
-    expect(isPosUserRouteAllowed('/profile')).toBe(true);
-    expect(isPosUserRouteAllowed('/store-sales')).toBe(false);
+    expect(isPosUserRouteAllowed('/store-sales')).toBe(true);
+    expect(
+      isPosUserRouteAllowed('/store-sales/123e4567-e89b-12d3-a456-426614174000'),
+    ).toBe(true);
     expect(isPosUserRouteAllowed('/store-sales/visits')).toBe(false);
     expect(isPosUserRouteAllowed('/store-sales/credit')).toBe(false);
     expect(isPosUserRouteAllowed('/store-sales/shifts-other')).toBe(false);

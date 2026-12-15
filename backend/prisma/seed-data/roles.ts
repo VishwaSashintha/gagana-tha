@@ -199,6 +199,7 @@ const ORDER_MANAGER_PERMISSIONS: string[] = [
 
 const POS_USER_PERMISSIONS: string[] = [
   'customers.view',
+  'store_sales.view',
   'store_sales.create',
   'store_sales.print',
   'pos.open_shift',
@@ -206,54 +207,75 @@ const POS_USER_PERMISSIONS: string[] = [
   'pos.cash_movement',
 ];
 
+const SUPER_ADMIN_ONLY_PERMISSIONS = new Set([
+  'couriers.credentials',
+  'couriers.mappings',
+  'settings.manage',
+  'audit.view',
+  'backups.manage',
+  'sync.resolve',
+  'accounts.reopen_period',
+]);
+
+const ADMINISTRATOR_PERMISSIONS: string[] = ALL_PERMISSION_KEYS.filter(
+  (permissionKey) => !SUPER_ADMIN_ONLY_PERMISSIONS.has(permissionKey),
+);
+
 export const ROLE_SEEDS: RoleSeed[] = [
   {
-    name: 'Administrator',
-    description: 'Full system access including financials, security, and settings',
+    name: 'Super Admin',
+    description: 'Unrestricted system control',
     isSystem: true,
     sortOrder: 1,
     permissions: ALL_PERMISSION_KEYS,
   },
   {
+    name: 'Administrator',
+    description: 'Broad operational administration without Super Admin system privileges',
+    isSystem: true,
+    sortOrder: 2,
+    permissions: ADMINISTRATOR_PERMISSIONS,
+  },
+  {
     name: 'Manager',
     description: 'Operational supervisor without financial reports or admin security by default',
     isSystem: true,
-    sortOrder: 2,
+    sortOrder: 3,
     permissions: MANAGER_PERMISSIONS,
   },
   {
     name: 'Order Checker',
     description: 'Verifies submitted orders and reviews customer risk',
     isSystem: true,
-    sortOrder: 3,
+    sortOrder: 4,
     permissions: ORDER_CHECKER_PERMISSIONS,
   },
   {
     name: 'Data Entry',
     description: 'Creates leads, orders, store sales, and draft GRNs',
     isSystem: true,
-    sortOrder: 4,
+    sortOrder: 5,
     permissions: DATA_ENTRY_PERMISSIONS,
   },
   {
     name: 'Product Manager',
     description: 'Manages product catalog, pricing, inventory, and purchasing',
     isSystem: true,
-    sortOrder: 5,
+    sortOrder: 6,
     permissions: PRODUCT_MANAGER_PERMISSIONS,
   },
   {
     name: 'Order Manager',
     description: 'Manages customers, orders, couriers, deliveries, and returns',
     isSystem: true,
-    sortOrder: 6,
+    sortOrder: 7,
     permissions: ORDER_MANAGER_PERMISSIONS,
   },
   {
     name: 'POS User',
     description: 'Operates store sales and register shifts',
     isSystem: true,
-    sortOrder: 7,
+    sortOrder: 8,
     permissions: POS_USER_PERMISSIONS,
   },
 ];
@@ -283,8 +305,17 @@ export async function seedRoles(prisma: PrismaClient): Promise<Map<string, strin
 
     roleMap.set(role.name, role.id);
 
-    if (role.name === 'Administrator' || role.name === 'POS User' || !existing) {
-      if (role.name === 'POS User') {
+    if (
+      role.name === 'Super Admin' ||
+      role.name === 'Administrator' ||
+      role.name === 'POS User' ||
+      !existing
+    ) {
+      if (
+        role.name === 'Super Admin' ||
+        role.name === 'Administrator' ||
+        role.name === 'POS User'
+      ) {
         await prisma.rolePermission.deleteMany({ where: { roleId: role.id } });
       }
       await prisma.rolePermission.createMany({

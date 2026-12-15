@@ -1090,7 +1090,6 @@ export class PurchaseOrdersService {
       y += 15;
     }
 
-    // Supplier-facing notes ONLY (never internal po.notes)
     if (po.supplierNotes?.trim()) {
       y += 10;
       drawTextWithScriptSupport(doc, 'Supplier Notes:', 40, y, {

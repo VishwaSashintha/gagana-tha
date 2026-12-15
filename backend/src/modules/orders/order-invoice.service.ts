@@ -326,7 +326,6 @@ export class OrderInvoiceService {
       y += 15;
     }
 
-    // Never print order.internalNotes on customer invoice PDF
     if (receiptFooter) {
       drawTextWithScriptSupport(doc, receiptFooter, 40, Math.max(y + 20, 740), {
         fontSize: 8.5,

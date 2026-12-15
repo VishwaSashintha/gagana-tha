@@ -1058,7 +1058,6 @@ export class OrdersService {
         discount: moneyNum(i.discount),
       }));
 
-    // Preserve permission checks: if caller only changes non-pricing fields (existing discounts kept),
     const existingPriceByVariant = new Map(
       existing.items.map((i) => [i.variantId, moneyRound2(i.unitPrice)]),
     );
@@ -1072,7 +1071,6 @@ export class OrdersService {
     if (pricingNeeded && effectiveItems.length > 0) {
       const itemInputsForCalc = effectiveItems.map((it) => {
         const oldP = existingPriceByVariant.get(it.variantId);
-        // Only supply unitPrice if user passed it or item wasn't in items payload
         return {
           variantId: it.variantId,
           quantity: it.quantity,

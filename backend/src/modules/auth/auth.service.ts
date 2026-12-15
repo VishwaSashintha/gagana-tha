@@ -218,7 +218,7 @@ export class AuthService {
     });
 
     const isSystemAdmin =
-      updatedUser.role.isSystem && updatedUser.role.name === 'Administrator';
+      updatedUser.role.isSystem && updatedUser.role.name === 'Super Admin';
     const permissions = isSystemAdmin
       ? [...ALL_PERMISSION_KEYS]
       : updatedUser.role.rolePermissions.map((rp) => rp.permissionKey);
@@ -415,6 +415,9 @@ export class AuthService {
     actor: AuthUser,
     dto: ChangePasswordDto,
   ): Promise<{ accessToken: string }> {
+    if (actor.roleName === 'POS User') {
+      throw AppError.forbidden('POS users cannot change account security settings');
+    }
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: actor.id },
     });
@@ -471,6 +474,9 @@ export class AuthService {
   }
 
   async updateProfile(actor: AuthUser, dto: UpdateProfileDto): Promise<UserDto> {
+    if (actor.roleName === 'POS User') {
+      throw AppError.forbidden('POS users cannot modify account profile information');
+    }
     const before = await this.prisma.user.findUniqueOrThrow({
       where: { id: actor.id },
       include: { role: true },

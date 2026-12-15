@@ -15,10 +15,14 @@ import { canAccessPath } from '@/lib/auth/permissions';
 import { SidebarNav } from './SidebarNav';
 import { Topbar } from './Topbar';
 
+const STORE_SALE_ID_ROUTE =
+  /^\/store-sales\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function isPosUserRouteAllowed(pathname: string): boolean {
   return (
     pathname === '/store-sales/new' ||
-    pathname === '/profile'
+    pathname === '/store-sales' ||
+    STORE_SALE_ID_ROUTE.test(pathname)
   );
 }
 

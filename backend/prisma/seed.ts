@@ -20,13 +20,14 @@ const prisma = new PrismaClient({
 async function seedAdminUser(
   roleMap: Map<string, string>,
   mainBranchId: string,
+  roleName: 'Super Admin' | 'Administrator',
   email: string,
   password: string,
   fullName: string,
 ): Promise<void> {
-  const adminRoleId = roleMap.get('Administrator');
-  if (!adminRoleId) {
-    throw new Error('Administrator role was not seeded');
+  const roleId = roleMap.get(roleName);
+  if (!roleId) {
+    throw new Error(`${roleName} role was not seeded`);
   }
 
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -38,7 +39,7 @@ async function seedAdminUser(
         fullName,
         email,
         passwordHash,
-        roleId: adminRoleId,
+        roleId,
         isActive: true,
         mustChangePassword: false,
         failedLoginCount: 0,
@@ -53,7 +54,7 @@ async function seedAdminUser(
       fullName,
       email,
       passwordHash,
-      roleId: adminRoleId,
+      roleId,
       branchId: mainBranchId,
       isActive: true,
       mustChangePassword: false,
@@ -93,6 +94,7 @@ async function main(): Promise<void> {
   await seedAdminUser(
     roleMap,
     mainBranchId,
+    'Super Admin',
     superAdminEmail,
     superAdminPassword,
     process.env.SEED_SUPER_ADMIN_NAME || 'Super Admin',
@@ -100,6 +102,7 @@ async function main(): Promise<void> {
   await seedAdminUser(
     roleMap,
     mainBranchId,
+    'Administrator',
     adminEmail,
     adminPassword,
     process.env.SEED_ADMIN_NAME || 'Administrator',

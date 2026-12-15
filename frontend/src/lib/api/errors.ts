@@ -68,7 +68,6 @@ export function emitApiEvent(type: ApiEventType, error: ApiError): void {
     try {
       listener({ type, error });
     } catch {
-      // Never break API control flow on event listener error
     }
   }
 }

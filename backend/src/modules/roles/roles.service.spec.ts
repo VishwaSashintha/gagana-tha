@@ -35,7 +35,7 @@ describe('RolesService (ROL-01..07)', () => {
     const service = new RolesService(prisma, redis, audit);
     await expect(
       service.updatePermissions('r-admin', { permissionKeys: ['orders.view'] }, actor),
-    ).rejects.toMatchObject({ code: ErrorCodes.BAD_REQUEST });
+    ).rejects.toMatchObject({ code: ErrorCodes.FORBIDDEN });
   });
 
   it('diffs permissions, bumps user tokenVersion, audits, and invalidates Redis cache', async () => {
@@ -71,11 +71,15 @@ describe('RolesService (ROL-01..07)', () => {
     const redis = { del: redisDel } as unknown as RedisService;
     const audit = { log: auditLog } as unknown as AuditService;
 
+    const superActor: AuthUser = {
+      ...actor,
+      roleName: 'Super Admin',
+    };
     const service = new RolesService(prisma, redis, audit);
     const res = await service.updatePermissions(
       'r-mgr',
       { permissionKeys: ['orders.view', 'orders.verify'] },
-      actor,
+      superActor,
     );
 
     expect(res.permissionKeys).toEqual(['orders.verify', 'orders.view']);

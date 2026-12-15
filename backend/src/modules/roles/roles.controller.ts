@@ -28,8 +28,8 @@ export class RolesController {
   @Get('roles')
   @RequireAnyPermission('staff.view', 'staff.roles')
   @ApiOperation({ summary: 'ROL-01: List roles with user counts' })
-  list() {
-    return this.rolesService.list();
+  list(@CurrentUser() actor: AuthUser) {
+    return this.rolesService.list(actor);
   }
 
   @Post('roles')
@@ -42,8 +42,8 @@ export class RolesController {
   @Get('roles/:id')
   @RequirePermissions('staff.roles')
   @ApiOperation({ summary: 'ROL-03: Get role details and permission keys' })
-  getById(@Param('id', ParseUuidPipe) id: string) {
-    return this.rolesService.getById(id);
+  getById(@Param('id', ParseUuidPipe) id: string, @CurrentUser() actor: AuthUser) {
+    return this.rolesService.getById(id, actor);
   }
 
   @Patch('roles/:id')
@@ -82,7 +82,7 @@ export class RolesController {
   @Get('permissions')
   @RequirePermissions('staff.roles')
   @ApiOperation({ summary: 'ROL-07: List all permissions grouped by module' })
-  listPermissions() {
-    return this.rolesService.listPermissions();
+  listPermissions(@CurrentUser() actor: AuthUser) {
+    return this.rolesService.listPermissions(actor);
   }
 }

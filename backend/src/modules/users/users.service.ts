@@ -152,6 +152,9 @@ export class UsersService {
     if (role.isSystem && role.name === 'Administrator' && !actor.isSystemAdmin) {
       throw AppError.forbidden('Only an Administrator can assign the Administrator role');
     }
+    if (role.isSystem && role.name === 'Super Admin' && this.roleNameIsNotSuper(actor)) {
+      throw AppError.forbidden('Only Super Admin can assign the Super Admin role');
+    }
 
     const minLen = await this.getPasswordMinLength();
     validatePasswordStrength(dto.password, minLen, 'password');
@@ -207,6 +210,10 @@ export class UsersService {
     }
     this.assertNotProtectedAdministrator(existing.email);
 
+    if (existing.role.name === 'Super Admin' && this.roleNameIsNotSuper(actor)) {
+      throw AppError.forbidden('Super Admin accounts are restricted');
+    }
+
     if (existing.version !== dto.version) {
       throw AppError.conflict(
         ErrorCodes.VERSION_CONFLICT,
@@ -235,6 +242,13 @@ export class UsersService {
         throw AppError.forbidden(
           'Only an Administrator can assign the Administrator role',
         );
+      }
+      if (
+        targetRole.isSystem &&
+        targetRole.name === 'Super Admin' &&
+        this.roleNameIsNotSuper(actor)
+      ) {
+        throw AppError.forbidden('Only Super Admin can assign the Super Admin role');
       }
 
       if (existing.role.isSystem && existing.role.name === 'Administrator') {
@@ -299,6 +313,9 @@ export class UsersService {
       throw AppError.notFound('User not found');
     }
     this.assertNotProtectedAdministrator(existing.email);
+    if (existing.role.name === 'Super Admin' && this.roleNameIsNotSuper(actor)) {
+      throw AppError.forbidden('Super Admin accounts are restricted');
+    }
 
     if (existing.role.isSystem && existing.role.name === 'Administrator') {
       await this.assertNotLastActiveAdmin(existing.id);
@@ -353,6 +370,9 @@ export class UsersService {
       throw AppError.notFound('User not found');
     }
     this.assertNotProtectedAdministrator(existing.email);
+    if (existing.role.name === 'Super Admin' && this.roleNameIsNotSuper(actor)) {
+      throw AppError.forbidden('Super Admin accounts are restricted');
+    }
 
     const updated = await this.prisma.$transactionWithRetry(async (tx) => {
       const user = await tx.user.update({
@@ -398,6 +418,9 @@ export class UsersService {
       throw AppError.notFound('User not found');
     }
     this.assertNotProtectedAdministrator(existing.email);
+    if (existing.role.name === 'Super Admin' && this.roleNameIsNotSuper(actor)) {
+      throw AppError.forbidden('Super Admin accounts are restricted');
+    }
 
     if (existing.role.isSystem && existing.role.name === 'Administrator') {
       await this.assertNotLastActiveAdmin(existing.id);
@@ -447,11 +470,15 @@ export class UsersService {
   ): Promise<void> {
     const existing = await this.prisma.user.findFirst({
       where: { id, deletedAt: null },
+      include: { role: { select: { id: true, name: true, isSystem: true } } },
     });
     if (!existing) {
       throw AppError.notFound('User not found');
     }
     this.assertNotProtectedAdministrator(existing.email);
+    if (existing.role.name === 'Super Admin' && this.roleNameIsNotSuper(actor)) {
+      throw AppError.forbidden('Super Admin accounts are restricted');
+    }
 
     const minLen = await this.getPasswordMinLength();
     validatePasswordStrength(dto.newPassword, minLen, 'newPassword');
@@ -498,11 +525,15 @@ export class UsersService {
   async revokeSessions(id: string, actor: AuthUser): Promise<void> {
     const existing = await this.prisma.user.findFirst({
       where: { id, deletedAt: null },
+      include: { role: { select: { id: true, name: true, isSystem: true } } },
     });
     if (!existing) {
       throw AppError.notFound('User not found');
     }
     this.assertNotProtectedAdministrator(existing.email);
+    if (existing.role.name === 'Super Admin' && this.roleNameIsNotSuper(actor)) {
+      throw AppError.forbidden('Super Admin accounts are restricted');
+    }
 
     const now = new Date();
     await this.prisma.$transactionWithRetry(async (tx) => {
@@ -552,6 +583,10 @@ export class UsersService {
       where: { key: 'password.min_length' },
     });
     return typeof row?.value === 'number' && row.value >= 8 ? row.value : 10;
+  }
+
+  private roleNameIsNotSuper(actor: AuthUser): boolean {
+    return actor.roleName !== 'Super Admin';
   }
 
   private assertNotProtectedAdministrator(email: string): void {

@@ -51,7 +51,6 @@ async function bootstrap(): Promise<void> {
   app.use(helmet());
   app.use(cookieParser());
 
-  // Preserve raw Buffer body for webhook signature verification even if content-type is non-standard
   app.use(
     '/api/v1/webhooks',
     (req: Request & { rawBody?: Buffer }, res: Response, next: NextFunction) => {

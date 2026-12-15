@@ -111,7 +111,7 @@ export class AuthGuard implements CanActivate {
       );
     }
 
-    const isSystemAdmin = user.role.isSystem && user.role.name === 'Administrator';
+    const isSystemAdmin = user.role.isSystem && user.role.name === 'Super Admin';
     const permissions = isSystemAdmin
       ? [...ALL_PERMISSION_KEYS]
       : await this.loadRolePermissions(user.roleId);

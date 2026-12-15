@@ -77,7 +77,6 @@ export function MoneyInput({
     if (parseMoneyInput(draft) !== parseMoneyInput(next) || (next === '' && draft !== '')) {
       setDraft(next);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
   return (

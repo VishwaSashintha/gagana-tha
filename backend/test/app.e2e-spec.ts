@@ -159,7 +159,7 @@ describe('Backend API E2E (Supertest)', () => {
       createdAt: new Date(),
       role: {
         id: IDS.adminRole,
-        name: 'Administrator',
+        name: 'Super Admin',
         isSystem: true,
         rolePermissions: [],
       },

@@ -320,7 +320,6 @@ export class DeliveryLabelsService {
       );
     }
 
-    // Internal Code128 of GT Order Number only (never imitates courier waybill barcode)
     const orderBarcodePng = await bwipjs.toBuffer({
       bcid: 'code128',
       text: shipment.order.orderNumber,

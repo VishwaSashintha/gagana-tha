@@ -506,7 +506,6 @@ export class CouriersService {
           action: 'COURIER_CREDENTIALS_UPDATED',
           entityType: 'Courier',
           entityId: id,
-          // Never store raw secrets in audit logs
           after: {
             hasCredentials: true,
             hasWebhookSecret: Boolean(webhookSecretEnc),

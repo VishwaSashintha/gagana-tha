@@ -16,6 +16,20 @@ export interface RoleDto {
   userCount: number;
 }
 
+const SUPER_ADMIN_ONLY_PERMISSIONS = new Set([
+  'couriers.credentials',
+  'couriers.mappings',
+  'settings.manage',
+  'audit.view',
+  'backups.manage',
+  'sync.resolve',
+  'accounts.reopen_period',
+]);
+
+function isSuperAdmin(actor: AuthUser): boolean {
+  return actor.isSystemAdmin && actor.roleName === 'Super Admin';
+}
+
 @Injectable()
 export class RolesService {
   constructor(
@@ -24,7 +38,7 @@ export class RolesService {
     private readonly auditService: AuditService,
   ) {}
 
-  async list(): Promise<RoleDto[]> {
+  async list(actor: AuthUser): Promise<RoleDto[]> {
     const roles = await this.prisma.role.findMany({
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
       include: {
@@ -36,17 +50,26 @@ export class RolesService {
       },
     });
 
-    return roles.map((r) => ({
-      id: r.id,
-      name: r.name,
-      description: r.description,
-      isSystem: r.isSystem,
-      userCount: r._count.users,
-    }));
+    return roles
+      .filter((r) => isSuperAdmin(actor) || r.name !== 'Super Admin')
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        description: r.description,
+        isSystem: r.isSystem,
+        userCount: r._count.users,
+      }));
   }
 
   async create(dto: CreateRoleDto, actor: AuthUser): Promise<RoleDto> {
     const name = dto.name.trim();
+    if (
+      name === 'Super Admin' ||
+      name === 'Administrator' ||
+      (!isSuperAdmin(actor) && name.startsWith('Super'))
+    ) {
+      throw AppError.forbidden('Protected system roles cannot be created');
+    }
     const existing = await this.prisma.role.findUnique({ where: { name } });
     if (existing) {
       throw AppError.conflict(
@@ -65,7 +88,15 @@ export class RolesService {
       if (!sourceRole) {
         throw AppError.notFound('Source role to copy from was not found');
       }
-      seedKeys = sourceRole.rolePermissions.map((rp) => rp.permissionKey);
+      if (sourceRole.name === 'Super Admin' && !isSuperAdmin(actor)) {
+        throw AppError.forbidden('You cannot copy the Super Admin role');
+      }
+      seedKeys = sourceRole.rolePermissions
+        .map((rp) => rp.permissionKey)
+        .filter(
+          (permissionKey) =>
+            isSuperAdmin(actor) || actor.permissions.includes(permissionKey),
+        );
     }
 
     const created = await this.prisma.$transactionWithRetry(async (tx) => {
@@ -112,7 +143,7 @@ export class RolesService {
     };
   }
 
-  async getById(id: string) {
+  async getById(id: string, actor: AuthUser) {
     const role = await this.prisma.role.findUnique({
       where: { id },
       include: {
@@ -122,6 +153,9 @@ export class RolesService {
     });
     if (!role) {
       throw AppError.notFound('Role not found');
+    }
+    if (role.name === 'Super Admin' && !isSuperAdmin(actor)) {
+      throw AppError.forbidden('Super Admin role is restricted');
     }
 
     return {
@@ -141,6 +175,12 @@ export class RolesService {
     });
     if (!existing) {
       throw AppError.notFound('Role not found');
+    }
+    if (
+      (existing.name === 'Super Admin' && !isSuperAdmin(actor)) ||
+      (existing.name === 'Administrator' && !isSuperAdmin(actor))
+    ) {
+      throw AppError.forbidden('Protected system roles cannot be modified');
     }
 
     const nextName = dto.name?.trim();
@@ -209,8 +249,15 @@ export class RolesService {
       throw AppError.notFound('Role not found');
     }
 
-    if (role.isSystem && role.name === 'Administrator') {
-      throw AppError.badRequest('Administrator role permissions cannot be modified');
+    if (role.name === 'Super Admin' && !isSuperAdmin(actor)) {
+      throw AppError.forbidden('Super Admin permissions are restricted');
+    }
+    if (role.name === 'Administrator' && !isSuperAdmin(actor)) {
+      throw AppError.forbidden('Administrator permissions are read-only');
+    }
+
+    if (role.isSystem && role.name === 'Super Admin' && isSuperAdmin(actor)) {
+      throw AppError.badRequest('Super Admin role permissions cannot be modified');
     }
 
     const requested = Array.from(new Set(dto.permissionKeys)).sort();
@@ -225,6 +272,18 @@ export class RolesService {
         throw AppError.validation(`Unknown permission key(s): ${invalid.join(', ')}`, [
           { field: 'permissionKeys', message: `Invalid keys: ${invalid.join(', ')}` },
         ]);
+      }
+      if (!isSuperAdmin(actor)) {
+        const unauthorized = requested.filter(
+          (permissionKey) =>
+            SUPER_ADMIN_ONLY_PERMISSIONS.has(permissionKey) ||
+            !actor.permissions.includes(permissionKey),
+        );
+        if (unauthorized.length > 0) {
+          throw AppError.forbidden(
+            `You cannot grant permissions outside your authorized scope: ${unauthorized.join(', ')}`,
+          );
+        }
       }
     }
 
@@ -308,10 +367,17 @@ export class RolesService {
     await this.redis.del(rolePermCacheKey(id));
   }
 
-  async listPermissions() {
-    const items = await this.prisma.permission.findMany({
+  async listPermissions(actor: AuthUser) {
+    const allItems = await this.prisma.permission.findMany({
       orderBy: [{ module: 'asc' }, { action: 'asc' }],
     });
+    const items = isSuperAdmin(actor)
+      ? allItems
+      : allItems.filter(
+          (item) =>
+            !SUPER_ADMIN_ONLY_PERMISSIONS.has(item.key) &&
+            actor.permissions.includes(item.key),
+        );
 
     const groupedMap = new Map<string, typeof items>();
     for (const item of items) {
