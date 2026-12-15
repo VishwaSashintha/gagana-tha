@@ -156,7 +156,6 @@ export class DeliveryLabelsService {
       };
     }
 
-    // Thermal format uses the internal print layout; other API formats remain official.
     const buffer = await this.renderManualLabelPdf(shipment, query);
     return {
       buffer,
@@ -530,7 +529,6 @@ export class DeliveryLabelsService {
     const right = width - margin;
     const centerX = width / 2;
 
-    // Solid black masthead; the remainder of the label uses black ink on white stock.
     doc.rect(0, 0, width, 31).fill(black);
     doc.fillColor(white);
     drawTextWithScriptSupport(doc, 'SHIPPING POST', 0, 7, {
@@ -762,7 +760,6 @@ export class DeliveryLabelsService {
         align: 'center',
       });
 
-    // Fragile glass.
     const fragileX = x + cellW / 2;
     doc
       .moveTo(fragileX - 7, y + 2)
@@ -777,7 +774,6 @@ export class DeliveryLabelsService {
     line(fragileX - 5, y + 23, fragileX + 5, y + 23);
     text('FRAGILE', x, y);
 
-    // Keep-dry umbrella.
     const umbrellaX = x + cellW + cellW / 2;
     doc
       .moveTo(umbrellaX - 9, y + 12)
@@ -796,7 +792,6 @@ export class DeliveryLabelsService {
       .stroke(black);
     text('KEEP DRY', x + cellW, y);
 
-    // This-side-up arrows.
     const upX1 = x + cellW / 2 - 5;
     const upX2 = x + cellW / 2 + 5;
     line(upX1, y + 43, upX1, y + 26);
@@ -807,7 +802,6 @@ export class DeliveryLabelsService {
     line(upX2 + 4, y + 31, upX2, y + 26);
     text('THIS SIDE UP', x, y + cellH);
 
-    // Handle-with-care hands beneath a small parcel.
     const careX = x + cellW + cellW / 2;
     doc
       .rect(careX - 6, y + 27, 12, 8)

@@ -23,8 +23,16 @@ FROM base AS runner
 ENV NODE_ENV=production
 ENV TZ=Asia/Colombo
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends postgresql-client \
-  && rm -rf /var/lib/apt/lists/*
+  && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
+  && install -d /usr/share/keyrings \
+  && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+    | gpg --dearmor -o /usr/share/keyrings/postgresql-archive-keyring.gpg \
+  && echo "deb [signed-by=/usr/share/keyrings/postgresql-archive-keyring.gpg] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+    > /etc/apt/sources.list.d/pgdg.list \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends postgresql-client-16 \
+  && rm -rf /var/lib/apt/lists/* /usr/share/keyrings/postgresql-archive-keyring.gpg \
+    /etc/apt/sources.list.d/pgdg.list
 
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/node_modules ./node_modules
@@ -33,6 +41,7 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder /app/src/common/constants/permissions.ts ./src/common/constants/permissions.ts
 COPY --from=builder /app/assets ./assets
+COPY --from=builder /app/uploads/logo.png ./uploads/logo.png
 
 EXPOSE 4000
 

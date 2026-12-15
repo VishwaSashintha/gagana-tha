@@ -110,7 +110,6 @@ async function runSingleFlightRefresh(): Promise<boolean> {
             setCsrfToken(json.data.csrfToken);
           }
         } catch {
-          // Non-JSON refresh response still counts if 2xx
         }
       }
       return true;

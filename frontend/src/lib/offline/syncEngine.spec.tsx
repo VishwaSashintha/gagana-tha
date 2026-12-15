@@ -152,7 +152,6 @@ describe('syncEngine & offline UI components', () => {
     expect(summary.failed).toBe(1);
     expect(deltaSpy).toHaveBeenCalledTimes(1);
 
-    // Temp ID replaced in customer Dexie table and remaining pending op-50
     expect(customersStore.get('tmp:cust:1')).toBeUndefined();
     expect(customersStore.get('cust-real-1')).toMatchObject({
       id: 'cust-real-1',
@@ -164,7 +163,6 @@ describe('syncEngine & offline UI components', () => {
       total: 1000,
     });
 
-    // Conflict & Failed exponential backoff checks
     expect(queueStore.get('op-1')?.status).toBe('CONFLICT');
     const failedOp = queueStore.get('op-2');
     expect(failedOp?.status).toBe('FAILED');

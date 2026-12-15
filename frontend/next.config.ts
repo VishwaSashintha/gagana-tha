@@ -25,6 +25,7 @@ const cspDirectives = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   async rewrites() {
     const backendUrl = (
       process.env.BACKEND_INTERNAL_URL || 'http://localhost:4000'

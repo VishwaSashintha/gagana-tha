@@ -3,7 +3,6 @@ import { PaymentKind, Prisma, PrismaClient } from '@prisma/client';
 export async function seedLookups(prisma: PrismaClient): Promise<{
   mainBranchId: string;
 }> {
-  // 1. Branch & Register (§5.1)
   const branch = await prisma.branch.upsert({
     where: { code: 'MAIN' },
     update: { name: 'Main Branch', isDefault: true, isActive: true },
@@ -19,7 +18,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     });
   }
 
-  // 2. Order Status Config (§5.5)
   const statuses = [
     { code: 'LEAD_FOLLOWUP', label: 'Lead / Follow-Up', color: '#7C5CC4', stage: 'LEAD', sortOrder: 1, isSystem: true },
     { code: 'NEW', label: 'New', color: '#2B7BE4', stage: 'PRE_DISPATCH', sortOrder: 2, isSystem: true },
@@ -47,7 +45,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     });
   }
 
-  // 3. Payment Methods (§5.6)
   const paymentMethods = [
     { name: 'Cash', code: 'CASH', kind: PaymentKind.CASH, requiresVerification: false, affectsCashDrawer: true, isDefault: true, sortOrder: 1 },
     { name: 'Cash on Delivery', code: 'COD', kind: PaymentKind.COD, requiresVerification: false, affectsCashDrawer: false, isDefault: false, sortOrder: 2 },
@@ -61,7 +58,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     });
   }
 
-  // 4. Delivery Charge Options (§5.7)
   const deliveryCount = await prisma.deliveryChargeOption.count();
   if (deliveryCount === 0) {
     await prisma.deliveryChargeOption.createMany({
@@ -73,7 +69,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     });
   }
 
-  // 5. Risk Labels (§5.8)
   const riskLabels = [
     { name: 'Normal', code: 'NORMAL', severity: 0, color: '#1E9E6A', blocksBooking: false, isSystem: true, sortOrder: 1 },
     { name: 'Review Required', code: 'REVIEW_REQUIRED', severity: 1, color: '#E08A00', blocksBooking: false, isSystem: true, sortOrder: 2 },
@@ -88,7 +83,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     });
   }
 
-  // 6. Lead Sources, Follow-up Statuses, Call Outcomes (§5.9)
   const leadSources = [
     { name: 'WhatsApp', code: 'WHATSAPP', sortOrder: 1 },
     { name: 'Facebook', code: 'FACEBOOK', sortOrder: 2 },
@@ -128,7 +122,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     await prisma.callOutcome.upsert({ where: { code: co.code }, update: { isSystem: co.isSystem }, create: co });
   }
 
-  // 7. Return Reasons (§5.10)
   if ((await prisma.returnReason.count()) === 0) {
     await prisma.returnReason.createMany({
       data: [
@@ -143,7 +136,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     });
   }
 
-  // 8. Expense Categories (§5.11)
   const expenseCategories = [
     { name: 'Delivery expenses', code: 'DELIVERY_EXPENSES', affectsPl: true, isSystem: false, sortOrder: 1 },
     { name: 'Packaging', code: 'PACKAGING', affectsPl: true, isSystem: false, sortOrder: 2 },
@@ -167,7 +159,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
 
   const otherCat = await prisma.expenseCategory.findUnique({ where: { code: 'OTHER' } });
 
-  // 9. Cash-Out / Cash-In Reasons (§5.12)
   const cashReasons = [
     { name: 'Petty expense', code: 'PETTY_EXPENSE', createsExpense: true, expenseCategoryId: otherCat?.id, isSupplierPayment: false, isOwnerWithdrawal: false, isSystem: false, sortOrder: 1 },
     { name: 'Owner withdrawal', code: 'OWNER_WITHDRAWAL', createsExpense: false, isSupplierPayment: false, isOwnerWithdrawal: true, isSystem: false, sortOrder: 2 },
@@ -182,7 +173,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     await prisma.cashOutReason.upsert({ where: { code: cr.code }, update: { isSystem: cr.isSystem }, create: cr });
   }
 
-  // 10. Product Categories & Attributes (§5.13)
   if ((await prisma.productCategory.count()) === 0) {
     await prisma.productCategory.create({ data: { name: 'General', sortOrder: 1 } });
   }
@@ -209,7 +199,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     }
   }
 
-  // 11. Payment Terms (§5.16)
   if ((await prisma.paymentTerm.count()) === 0) {
     await prisma.paymentTerm.createMany({
       data: [
@@ -220,7 +209,6 @@ export async function seedLookups(prisma: PrismaClient): Promise<{
     });
   }
 
-  // 12. Number Sequences (§2.2, §5.17)
   const sequences = [
     { key: 'ORDER', prefix: 'GT-ORD-', padding: 6 },
     { key: 'INVOICE', prefix: 'GT-INV-', padding: 6 },

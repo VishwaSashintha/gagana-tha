@@ -370,7 +370,6 @@ export class CreditService {
         },
       });
 
-      // Allocate FIFO OLDEST_FIRST across unpaid credit StoreSales
       await this.allocateRepaymentToSales(dto.customerId, amount, actor.id, tx);
 
       await this.auditService.log(

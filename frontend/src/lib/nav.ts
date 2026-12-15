@@ -14,6 +14,7 @@ export interface NavItemConfig {
     | 'dashboard'
     | 'orders'
     | 'customers'
+    | 'pos-terminal'
     | 'store-sales'
     | 'deliveries'
     | 'returns'
@@ -57,20 +58,23 @@ export const APP_NAV_ITEMS: readonly NavItemConfig[] = [
     anyOf: ['customers.view'],
   },
   {
+    id: 'pos-terminal',
+    label: 'POS Terminal',
+    href: '/store-sales/new',
+    icon: 'pos-terminal',
+    anyOf: ['store_sales.create'],
+  },
+  {
     id: 'store-sales',
     label: 'Store Sales',
     href: '/store-sales',
     icon: 'store-sales',
     anyOf: [
       'store_sales.view',
-      'store_sales.create',
-      'pos.open_shift',
-      'pos.view_discrepancies',
       'credit.view',
     ],
     children: [
       { label: 'Sales History', href: '/store-sales', anyOf: ['store_sales.view'] },
-      { label: 'POS Terminal', href: '/store-sales/new', anyOf: ['store_sales.create'] },
       {
         label: 'Register Shifts',
         href: '/store-sales/shifts',

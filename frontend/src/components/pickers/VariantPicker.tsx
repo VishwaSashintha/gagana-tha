@@ -16,12 +16,15 @@ export interface VariantPickerItem {
   id: string;
   productId: string;
   productName: string;
+  productType?: 'SIMPLE' | 'VARIABLE' | string;
   sku: string;
   barcode?: string | null;
   label?: string | null;
   sellingPrice: string;
   availableStock: number;
   minStock?: number;
+  imageUrl?: string | null;
+  category?: { id?: string; name: string } | null;
 }
 
 export interface VariantPickerProps {
@@ -32,6 +35,9 @@ export interface VariantPickerProps {
   disabled?: boolean;
   forPos?: boolean;
   className?: string;
+  categoryId?: string;
+  categories?: Array<{ id: string; name: string }>;
+  onCategoryChange?: (categoryId: string) => void;
 }
 
 export function VariantPicker({
@@ -42,16 +48,21 @@ export function VariantPicker({
   disabled = false,
   forPos = false,
   className,
+  categoryId,
+  categories = [],
+  onCategoryChange,
 }: VariantPickerProps) {
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search.trim(), 250);
 
   const { data: variants = [], isFetching } = useQuery({
-    queryKey: queryKeys.variants.search({ q: debounced, forPos }),
+    queryKey: queryKeys.variants.search({ q: debounced, forPos, categoryId, limit: 50 }),
     queryFn: async () => {
       try {
         return await api.get<VariantPickerItem[]>('/variants', {
           q: debounced,
+          limit: 50,
+          ...(categoryId ? { categoryId } : {}),
           ...(forPos ? { forPos: true } : {}),
         });
       } catch (err) {
@@ -69,7 +80,7 @@ export function VariantPicker({
         throw err;
       }
     },
-    enabled: debounced.length >= 1,
+    enabled: debounced.length >= 1 || forPos,
   });
 
   return (
@@ -88,7 +99,105 @@ export function VariantPicker({
         className="min-h-10.5 bg-n-0"
       />
 
-      {debounced.length >= 1 && (
+      {forPos && categories.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => onCategoryChange?.('')}
+            className={cn(
+              'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium',
+              !categoryId ? 'border-brand-600 bg-brand-600 text-n-0' : 'border-n-200 bg-n-0 text-n-700',
+            )}
+          >
+            All
+          </button>
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => onCategoryChange?.(category.id)}
+              className={cn(
+                'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium',
+                categoryId === category.id
+                  ? 'border-brand-600 bg-brand-600 text-n-0'
+                  : 'border-n-200 bg-n-0 text-n-700',
+              )}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {forPos && (
+        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+          {isFetching ? (
+            <p className="p-6 text-center text-xs text-n-500">Loading products...</p>
+          ) : variants.length === 0 ? (
+            <p className="p-6 text-center text-xs text-n-500">No POS products found.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              {variants.map((variant) => {
+                const outOfStock = variant.availableStock <= 0;
+                const lowStock =
+                  variant.minStock !== undefined &&
+                  variant.availableStock > 0 &&
+                  variant.availableStock <= variant.minStock;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    disabled={outOfStock || disabled}
+                    onClick={() => {
+                      onSelect(variant);
+                      setSearch('');
+                    }}
+                    className="min-w-0 overflow-hidden rounded-lg border border-n-200 bg-n-0 text-left shadow-[0_1px_2px_rgba(11,18,48,0.04)] transition-colors hover:border-brand-300 hover:bg-brand-50/30 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {variant.imageUrl ? (
+                      <img
+                        src={variant.imageUrl}
+                        alt=""
+                        className="h-24 w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-24 w-full items-center justify-center bg-n-100">
+                        <Package className="h-7 w-7 text-n-400" />
+                      </div>
+                    )}
+                    <div className="space-y-1 p-2.5">
+                      <p className="line-clamp-2 min-h-8 text-sm font-semibold text-ink-950">
+                        {variant.productName}
+                        {variant.label ? ` · ${variant.label}` : ''}
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-n-500">
+                        {variant.sku}
+                      </p>
+                      <div className="flex items-end justify-between gap-2">
+                        <Money value={variant.sellingPrice} className="text-sm font-bold text-brand-700" />
+                        <span
+                          className={cn(
+                            'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+                            outOfStock
+                              ? 'bg-danger-50 text-danger-600'
+                              : lowStock
+                                ? 'bg-warning-50 text-warning-700'
+                                : 'bg-success-50 text-success-700',
+                          )}
+                        >
+                          {outOfStock ? 'Out' : `Stock ${variant.availableStock}`}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {!forPos && debounced.length >= 1 && (
         <div className="max-h-64 divide-y divide-n-100 overflow-y-auto rounded-md border border-n-200 bg-n-0 shadow-sm">
           {isFetching ? (
             <p className="p-3 text-center text-xs text-n-500">Searching variants...</p>

@@ -135,7 +135,6 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   def('deliveries.cancel_booking', 'Cancel courier bookings'),
   def('deliveries.export', 'Export delivery records'),
 
-  // Couriers
   def('couriers.view', 'View courier configurations'),
   def('couriers.manage', 'Create, update, and toggle couriers'),
   def('couriers.credentials', 'Update courier API credentials and test connections'),
@@ -211,14 +210,12 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
     ),
   ),
 
-  // Staff & Roles
   def('staff.view', 'View staff accounts'),
   def('staff.create', 'Create staff accounts'),
   def('staff.update', 'Update staff details and reset passwords'),
   def('staff.deactivate', 'Deactivate and activate staff accounts'),
   def('staff.roles', 'Manage roles and role permissions'),
 
-  // System Settings & Operations
   def('settings.view', 'View system settings'),
   def('settings.manage', 'Modify system settings and configurations'),
   def('audit.view', 'View audit logs, activity summaries, and login history'),

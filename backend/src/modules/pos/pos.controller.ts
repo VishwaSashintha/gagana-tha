@@ -80,8 +80,8 @@ export class PosController {
   @Get('shifts/:id/movements')
   @RequirePermissions('pos.open_shift', 'pos.view_discrepancies')
   @ApiOperation({ summary: 'SH-07: List shift cash movements' })
-  listMovements(@Param('id', ParseUuidPipe) id: string) {
-    return this.posService.listMovements(id);
+  listMovements(@Param('id', ParseUuidPipe) id: string, @CurrentUser() actor: AuthUser) {
+    return this.posService.listMovements(id, actor);
   }
 
   @Post('shifts/:id/close')

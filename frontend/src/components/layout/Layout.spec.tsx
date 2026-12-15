@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { SessionProvider } from '@/lib/auth/session';
 import { filterNavForPermissions } from '@/lib/nav';
-import { AppShell } from './AppShell';
+import { AppShell, isPosUserRouteAllowed } from './AppShell';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/orders',
@@ -14,6 +14,16 @@ vi.mock('next/navigation', () => ({
 }));
 
 describe('Layout & navigation (TASK-104)', () => {
+  it('limits POS User navigation to POS and profile routes', () => {
+    expect(isPosUserRouteAllowed('/store-sales/new')).toBe(true);
+    expect(isPosUserRouteAllowed('/profile')).toBe(true);
+    expect(isPosUserRouteAllowed('/store-sales')).toBe(false);
+    expect(isPosUserRouteAllowed('/store-sales/visits')).toBe(false);
+    expect(isPosUserRouteAllowed('/store-sales/credit')).toBe(false);
+    expect(isPosUserRouteAllowed('/store-sales/shifts-other')).toBe(false);
+    expect(isPosUserRouteAllowed('/accounts/expenses')).toBe(false);
+  });
+
   it('filters SidebarNav items strictly by permissions', () => {
     const dataEntryNav = filterNavForPermissions([
       'dashboard.view',
@@ -27,6 +37,20 @@ describe('Layout & navigation (TASK-104)', () => {
     expect(labels).not.toContain('Accounts & Expenses');
     expect(labels).not.toContain('Staff Management');
     expect(labels).not.toContain('System Settings');
+  });
+
+  it('renders POS Terminal as a standalone nav item', () => {
+    const posNav = filterNavForPermissions([
+      'customers.view',
+      'store_sales.create',
+      'store_sales.print',
+      'pos.open_shift',
+      'pos.close_shift',
+      'pos.cash_movement',
+    ]);
+    expect(posNav.map((item) => item.label)).toContain('POS Terminal');
+    expect(posNav.find((item) => item.id === 'pos-terminal')?.href).toBe('/store-sales/new');
+    expect(posNav.find((item) => item.id === 'store-sales')).toBeUndefined();
   });
 
   it('renders AppShell with SidebarNav, Topbar, GlobalSearch shortcut, and BottomTabs', () => {
@@ -57,6 +81,7 @@ describe('Layout & navigation (TASK-104)', () => {
 
     expect(screen.getByText('Main Content')).toBeInTheDocument();
     expect(screen.getAllByText('Gagana Tharu').length).toBeGreaterThan(0);
+    expect(screen.getByAltText('Gagana Tharu logo')).toBeInTheDocument();
     expect(screen.getByLabelText(/Notifications/i)).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });

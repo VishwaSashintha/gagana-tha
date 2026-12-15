@@ -181,7 +181,6 @@ export class MockCourierConnector implements CourierConnector {
 
       if (failAttempts === 0 || seenCount <= failAttempts) {
         if (mode === 'ambiguous_timeout') {
-          // Simulate courier receiving and persisting booking before gateway timeout
           this.saveShipment(r);
         }
         throw new CourierConnectorError(`Mock ${mode} failure (attempt ${seenCount})`, {

@@ -168,7 +168,6 @@ describe('TrackingSyncService & WH-01 & TrackingPollService', () => {
     );
     expect(first).toEqual({ received: 1, added: 1 });
 
-    // Second webhook replay with same externalEventId -> added: 0
     const second = await syncService.handleWebhook(
       'mock',
       { 'x-mock-signature': sig },
@@ -248,7 +247,6 @@ describe('TrackingSyncService & WH-01 & TrackingPollService', () => {
     expect(prisma.codRecord.update).toHaveBeenCalled();
     expect(paymentStatusService.recompute).toHaveBeenCalledWith('ord-2', prisma);
 
-    // TrackingPollService polls eligible shipments
     prisma.shipment.findMany.mockResolvedValue([
       { id: 'shp-2', courier: { connectorKey: 'mock' } },
     ]);

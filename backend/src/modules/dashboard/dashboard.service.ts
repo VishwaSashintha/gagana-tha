@@ -87,29 +87,58 @@ export class DashboardService {
           : {}),
       };
 
-      const [groupedStatuses, awaitingVerification, returnedForCorrection, byCourier] =
-        await Promise.all([
-          this.prisma.order.groupBy({
-            by: ['status'],
-            where: orderScopeWhere,
-            _count: { id: true },
-          }),
-          this.prisma.order.count({
-            where: { deletedAt: null, status: 'PENDING_VERIFICATION' },
-          }),
-          this.prisma.order.count({
-            where: {
-              deletedAt: null,
-              status: 'RETURNED_FOR_CORRECTION',
-              ...(!canViewAllOrders ? { createdBy: actor.id } : {}),
-            },
-          }),
-          this.prisma.order.groupBy({
-            by: ['courierId'],
-            where: { ...orderScopeWhere, courierId: { not: null } },
-            _count: { id: true },
-          }),
-        ]);
+      const [
+        groupedStatuses,
+        awaitingVerification,
+        returnedForCorrection,
+        byCourier,
+        monthlyOrderRows,
+        recentOrders,
+      ] = await Promise.all([
+        this.prisma.order.groupBy({
+          by: ['status'],
+          where: orderScopeWhere,
+          _count: { id: true },
+        }),
+        this.prisma.order.count({
+          where: { deletedAt: null, status: 'PENDING_VERIFICATION' },
+        }),
+        this.prisma.order.count({
+          where: {
+            deletedAt: null,
+            status: 'RETURNED_FOR_CORRECTION',
+            ...(!canViewAllOrders ? { createdBy: actor.id } : {}),
+          },
+        }),
+        this.prisma.order.groupBy({
+          by: ['courierId'],
+          where: { ...orderScopeWhere, courierId: { not: null } },
+          _count: { id: true },
+        }),
+        this.prisma.order.findMany({
+          where: orderScopeWhere,
+          select: { createdAt: true },
+        }),
+        this.prisma.order.findMany({
+          where: {
+            deletedAt: null,
+            ...(!canViewAllOrders && canOrdersView
+              ? { OR: [{ createdBy: actor.id }, { assignedTo: actor.id }] }
+              : {}),
+          },
+          orderBy: { orderDate: 'desc' },
+          take: 5,
+          select: {
+            id: true,
+            orderNumber: true,
+            customerName: true,
+            status: true,
+            total: true,
+            orderDate: true,
+            invoiceNumber: true,
+          },
+        }),
+      ]);
 
       const orderCounts: Record<string, number> = {};
       for (const row of groupedStatuses) {
@@ -134,6 +163,25 @@ export class DashboardService {
         courierId: c.courierId,
         courier: c.courierId ? (courierMap.get(c.courierId) ?? null) : null,
         count: c._count.id,
+      }));
+
+      const monthlyOrderMap = new Map<string, number>();
+      for (const row of monthlyOrderRows) {
+        const month = colomboDateString(row.createdAt).slice(0, 7);
+        monthlyOrderMap.set(month, (monthlyOrderMap.get(month) ?? 0) + 1);
+      }
+      operational.monthlyOrders = Array.from(monthlyOrderMap.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([month, count]) => ({ month, count }));
+
+      operational.recentOrders = recentOrders.map((order) => ({
+        id: order.id,
+        orderNumber: order.orderNumber,
+        customerName: order.customerName,
+        status: order.status,
+        total: formatMoney(order.total),
+        orderDate: order.orderDate.toISOString(),
+        invoiceNumber: order.invoiceNumber,
       }));
     }
 
@@ -351,6 +399,7 @@ export class DashboardService {
       cashInAgg,
       bankInAgg,
       codPendingAgg,
+      pendingPaymentsAgg,
       expensesAgg,
     ] = await Promise.all([
       this.prisma.order.findMany({
@@ -398,6 +447,16 @@ export class DashboardService {
           },
         },
         _sum: { outstandingAmount: true },
+      }),
+      this.prisma.payment.aggregate({
+        where: {
+          direction: 'IN',
+          status: {
+            in: [PaymentRecordStatus.PENDING, PaymentRecordStatus.AWAITING_CONFIRMATION],
+          },
+          createdAt: { gte: fromUtc, lte: toUtc },
+        },
+        _sum: { amount: true },
       }),
       this.prisma.expense.aggregate({
         where: {
@@ -505,6 +564,7 @@ export class DashboardService {
       cashReceived: formatMoney(cashInAgg._sum.amount ?? 0),
       bankTransfersReceived: formatMoney(bankInAgg._sum.amount ?? 0),
       codPendingSettlement: formatMoney(codPendingAgg._sum.outstandingAmount ?? 0),
+      pendingPayments: formatMoney(pendingPaymentsAgg._sum.amount ?? 0),
       totalExpenses: formatMoney(totalExpenses),
       productCosts: formatMoney(productCosts),
       grossProfit: formatMoney(grossProfit),

@@ -43,7 +43,7 @@ export function Topbar({ statusSlot }: TopbarProps) {
   } = useUiStore();
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-n-200 bg-n-0 px-3 md:px-5">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-brand-800 bg-brand-700 px-3 text-n-0 shadow-sm md:px-5">
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
           type="button"
@@ -51,7 +51,7 @@ export function Topbar({ statusSlot }: TopbarProps) {
           size="icon"
           onClick={() => setMobileDrawerOpen(true)}
           aria-label="Open navigation menu"
-          className="min-h-[40px] min-w-[40px] lg:hidden"
+          className="min-h-[40px] min-w-[40px] text-n-0 hover:bg-brand-600 lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </Button>
@@ -62,7 +62,7 @@ export function Topbar({ statusSlot }: TopbarProps) {
           size="icon"
           onClick={toggleSidebar}
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden min-h-[40px] min-w-[40px] lg:inline-flex"
+          className="hidden min-h-[40px] min-w-[40px] text-n-0 hover:bg-brand-600 lg:inline-flex"
         >
           {sidebarCollapsed ? (
             <PanelLeftOpen className="h-4 w-4" />
@@ -71,7 +71,11 @@ export function Topbar({ statusSlot }: TopbarProps) {
           )}
         </Button>
 
-        <Breadcrumbs />
+        <div className="hidden items-center gap-2 lg:flex">
+          <span className="text-sm font-semibold text-n-0">Gagana Tharu ERP</span>
+          <span className="h-4 w-px bg-brand-500" />
+        </div>
+        <Breadcrumbs inverted />
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2">
@@ -80,11 +84,11 @@ export function Topbar({ statusSlot }: TopbarProps) {
           variant="outline"
           size="sm"
           onClick={() => setGlobalSearchOpen(true)}
-          className="min-h-[38px] gap-2 border-n-200 bg-n-50 text-xs text-n-500 hover:bg-n-100"
+          className="min-h-[38px] gap-2 border-brand-500 bg-brand-600 text-xs text-n-0 hover:bg-brand-500"
         >
           <Search className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Search...</span>
-          <kbd className="hidden rounded border border-n-200 bg-n-0 px-1.5 py-0.5 font-mono text-[10px] text-n-500 md:inline">
+          <kbd className="hidden rounded border border-brand-500 bg-brand-700 px-1.5 py-0.5 font-mono text-[10px] text-n-100 md:inline">
             Ctrl K
           </kbd>
         </Button>
@@ -94,7 +98,7 @@ export function Topbar({ statusSlot }: TopbarProps) {
             <Button
               type="button"
               size="sm"
-              className="min-h-[38px] gap-1 bg-brand-700 text-n-0 hover:bg-ink-800"
+              className="min-h-[38px] gap-1 bg-n-0 text-brand-700 hover:bg-brand-50"
               aria-label="Quick actions"
             >
               <Plus className="h-4 w-4" />
@@ -149,12 +153,12 @@ export function Topbar({ statusSlot }: TopbarProps) {
               type="button"
               variant="ghost"
               size="sm"
-              className="min-h-[38px] gap-2 px-2"
+              className="min-h-[38px] gap-2 px-2 text-n-0 hover:bg-brand-600"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-n-0 text-xs font-bold text-brand-700">
                 {user?.fullName?.slice(0, 1).toUpperCase() || 'U'}
               </span>
-              <span className="hidden max-w-[120px] truncate text-xs font-medium text-n-900 md:inline">
+              <span className="hidden max-w-[120px] truncate text-xs font-medium text-n-0 md:inline">
                 {user?.fullName ?? 'Account'}
               </span>
             </Button>

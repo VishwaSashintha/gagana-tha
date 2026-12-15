@@ -349,7 +349,6 @@ export class SupplierPaymentsService {
         },
       });
 
-      // Cash drawer CASH_OUT WITHOUT creating an Expense row (prevents P&L double counting!)
       if (shiftId) {
         await tx.cashMovement.create({
           data: {

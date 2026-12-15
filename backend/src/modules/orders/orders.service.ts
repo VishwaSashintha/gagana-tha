@@ -700,7 +700,6 @@ export class OrdersService {
       };
     }
 
-    // Courier resolution (default courier when omitted on standard order)
     let courierId: string | null = dto.courierId ?? null;
     if (courierId) {
       const courier = await this.prisma.courier.findFirst({
@@ -727,7 +726,6 @@ export class OrdersService {
       courierId = defaultCourier.id;
     }
 
-    // Payment method resolution
     let paymentMethodId = dto.paymentMethodId;
     if (!paymentMethodId) {
       const defaultPm =
@@ -1061,7 +1059,6 @@ export class OrdersService {
       }));
 
     // Preserve permission checks: if caller only changes non-pricing fields (existing discounts kept),
-    // bypass edit_price/apply_discount errors unless prices/discounts actually changed!
     const existingPriceByVariant = new Map(
       existing.items.map((i) => [i.variantId, moneyRound2(i.unitPrice)]),
     );

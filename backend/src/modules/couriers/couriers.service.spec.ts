@@ -129,7 +129,6 @@ describe('CouriersService & StatusMappingService', () => {
       code: ErrorCodes.DEPENDENCY_FAILED,
     });
 
-    // Deactivate default courier rejected
     prisma.courier.findUnique.mockResolvedValue(
       makeCourierRow({ isActive: true, isDefault: true }),
     );

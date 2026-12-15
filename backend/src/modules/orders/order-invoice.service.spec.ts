@@ -129,5 +129,6 @@ describe('OrderInvoiceService', () => {
     const resources = parsed.getPage(0).node.Resources();
     const xObjects = resources?.lookupMaybe(PDFName.of('XObject'), PDFDict);
     expect(xObjects?.keys().length).toBeGreaterThan(0);
+    expect(pdf.buffer.toString('latin1')).toContain('/Subtype /Image');
   });
 });

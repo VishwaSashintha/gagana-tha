@@ -1,4 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { readFileSync } from 'node:fs';
 import {
   CashMovementType,
   MovementType,
@@ -30,6 +31,7 @@ import {
   drawTextWithScriptSupport,
   mmToPt,
   pdfToBuffer,
+  resolveBusinessLogoPath,
 } from '../../common/utils/pdf-base';
 import { PeriodGuardService } from '../../common/utils/period-guard.service';
 import { tryNormalizeSlPhone } from '../../common/utils/phone';
@@ -79,7 +81,7 @@ export class StoreSalesService {
     );
   }
 
-  async list(query: ListStoreSalesQueryDto) {
+  async list(query: ListStoreSalesQueryDto, actor?: AuthUser) {
     const { page, limit, skip } = normalizePagination(query);
     const orderBy = parseSort(
       query.sort,
@@ -93,6 +95,9 @@ export class StoreSalesService {
     );
 
     const where = this.buildWhere(query);
+    if (actor?.roleName === 'POS User') {
+      where.createdBy = actor.id;
+    }
     const [rows, total] = await Promise.all([
       this.prisma.storeSale.findMany({
         where,
@@ -112,7 +117,7 @@ export class StoreSalesService {
     );
   }
 
-  async getById(id: string) {
+  async getById(id: string, actor?: AuthUser) {
     const sale = await this.prisma.storeSale.findUnique({
       where: { id },
       include: {
@@ -122,6 +127,9 @@ export class StoreSalesService {
     });
     if (!sale) {
       throw AppError.notFound(`Store sale ${id} not found`);
+    }
+    if (actor?.roleName === 'POS User' && sale.createdBy !== actor.id) {
+      throw AppError.forbidden('POS users can only view their own store sales');
     }
 
     const payments = await this.prisma.payment.findMany({
@@ -337,7 +345,6 @@ export class StoreSalesService {
       }
     }
 
-    // Resolve payments & shift
     const paymentInputs = dto.payments ?? [];
     const methodIds = Array.from(new Set(paymentInputs.map((p) => p.paymentMethodId)));
     const methods = methodIds.length
@@ -400,7 +407,6 @@ export class StoreSalesService {
       ? moneyRound2(totalTendered.minus(total))
       : new Prisma.Decimal(0);
 
-    // Allocate change back off cash payment(s) so stored payment amounts sum <= total
     let cashCapRemaining = moneyMaxZero(total.minus(totalNonCashSubmitted));
     const normalizedPayments: Array<{
       method: (typeof methods)[number];
@@ -902,11 +908,11 @@ export class StoreSalesService {
     return this.getById(id);
   }
 
-  async generateReceiptPdf(id: string, query: ReceiptQueryDto) {
-    const sale = await this.getById(id);
+  async generateReceiptPdf(id: string, query: ReceiptQueryDto, actor?: AuthUser) {
+    const sale = await this.getById(id, actor);
     const format = query.format ?? 'thermal80';
 
-    const [bizName, bizPhone, bizAddress, footer, currency, taxEnabled] =
+    const [bizName, bizPhone, bizAddress, footer, currency, taxEnabled, businessLogo] =
       await Promise.all([
         this.settingsService.getValue('business.name'),
         this.settingsService.getValue('business.phone'),
@@ -914,13 +920,14 @@ export class StoreSalesService {
         this.settingsService.getValue('business.receipt_footer'),
         this.settingsService.getValue('currency'),
         this.settingsService.getValue('tax.enabled'),
+        this.settingsService.getValue('business.logo_url'),
       ]);
 
     const cur = String(currency || 'LKR');
     const isThermal = format === 'thermal80';
     const widthPt = isThermal ? mmToPt(80) : mmToPt(210);
     const heightPt = isThermal
-      ? mmToPt(Math.max(120, 95 + sale.items.length * 14 + sale.payments.length * 8))
+      ? mmToPt(Math.max(120, 145 + sale.items.length * 14 + sale.payments.length * 8))
       : mmToPt(297);
     const margin = isThermal ? 12 : 36;
     const contentW = widthPt - margin * 2;
@@ -929,6 +936,17 @@ export class StoreSalesService {
     doc.addPage();
 
     let y = margin;
+    const logoPath = resolveBusinessLogoPath(String(businessLogo ?? ''));
+    if (logoPath) {
+      const logoHeight = isThermal ? 34 : 50;
+      doc.image(readFileSync(logoPath), margin, y, {
+        fit: [contentW, logoHeight],
+        align: 'center',
+        valign: 'center',
+      });
+      y += logoHeight + (isThermal ? 5 : 8);
+    }
+
     drawTextWithScriptSupport(doc, String(bizName || 'Gagana Tharu'), margin, y, {
       bold: true,
       fontSize: isThermal ? 12 : 16,
@@ -1175,7 +1193,7 @@ export class StoreSalesService {
     return this.serializeVisit(visit);
   }
 
-  async listVisits(query: ListStoreVisitsQueryDto) {
+  async listVisits(query: ListStoreVisitsQueryDto, actor: AuthUser) {
     const { page, limit, skip } = normalizePagination(query);
     const fromDate = query.from
       ? colomboStartOfDayUtc(query.from.slice(0, 10))
@@ -1183,6 +1201,9 @@ export class StoreSalesService {
     const toDate = query.to ? colomboEndOfDayUtc(query.to.slice(0, 10)) : undefined;
 
     const where: Prisma.StoreVisitWhereInput = {};
+    if (actor.roleName === 'POS User') {
+      where.createdBy = actor.id;
+    }
     if (fromDate || toDate) {
       where.visitDate = {
         ...(fromDate ? { gte: fromDate } : {}),

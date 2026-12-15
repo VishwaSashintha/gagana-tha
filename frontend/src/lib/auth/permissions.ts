@@ -31,6 +31,7 @@ export const SIDEBAR_ROUTE_PERMISSIONS: ReadonlyArray<{
 }> = [
   { prefix: '/orders', anyOf: ['orders.view'] },
   { prefix: '/leads', anyOf: ['leads.view'] },
+  { prefix: '/store-sales/new', anyOf: ['store_sales.create'] },
   { prefix: '/store-sales/shifts', anyOf: ['pos.open_shift', 'pos.view_discrepancies'] },
   { prefix: '/store-sales/credit', anyOf: ['credit.view'] },
   { prefix: '/store-sales', anyOf: ['store_sales.view'] },

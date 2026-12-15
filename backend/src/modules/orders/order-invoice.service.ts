@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { existsSync, readFileSync } from 'node:fs';
-import { isAbsolute, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { ErrorCodes } from '../../common/errors/error-codes';
@@ -10,6 +9,7 @@ import {
   createPdfDocument,
   drawTextWithScriptSupport,
   pdfToBuffer,
+  resolveBusinessLogoPath,
 } from '../../common/utils/pdf-base';
 import { SequenceService } from '../../common/utils/sequence.service';
 import { colomboDateString } from '../../common/utils/time';
@@ -23,17 +23,6 @@ function moneyNum(v: Prisma.Decimal | number | string): number {
 
 function qtyNum(v: Prisma.Decimal | number | string): number {
   return Number(new Prisma.Decimal(v).toFixed(3));
-}
-
-function resolveLocalLogoPath(value: string): string | null {
-  if (!value || !value.toLowerCase().endsWith('.png')) {
-    return null;
-  }
-
-  const candidates = isAbsolute(value)
-    ? [value]
-    : [resolve(process.cwd(), value), resolve(process.cwd(), '..', value)];
-  return candidates.find((candidate) => existsSync(candidate)) ?? null;
 }
 
 @Injectable()
@@ -165,13 +154,9 @@ export class OrderInvoiceService {
     });
     doc.addPage({ size: 'A4', margin: 40 });
 
-    const logoPath = resolveLocalLogoPath(businessLogo);
+    const logoPath = resolveBusinessLogoPath(String(businessLogo ?? ''));
     if (logoPath) {
-      doc.image(readFileSync(logoPath), 40, 40, {
-        width: 55,
-        height: 55,
-        fit: [55, 55],
-      });
+      doc.image(readFileSync(logoPath), 40, 40, { fit: [55, 55] });
     }
 
     drawTextWithScriptSupport(doc, businessName || 'Gagana Tharu', 110, 40, {

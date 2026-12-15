@@ -130,7 +130,6 @@ export class CouriersService {
       ]);
     }
 
-    // API couriers start inactive until credentials are configured and test-connection succeeds (CRR-05)
     const isActive = dto.integrationType === IntegrationType.MANUAL;
     const isDefault = Boolean(dto.isDefault && isActive);
 

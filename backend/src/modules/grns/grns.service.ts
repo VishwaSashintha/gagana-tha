@@ -872,7 +872,6 @@ export class GrnsService {
           const state = variantStateMap.get(item.variantId)!;
           const oldCost = state.costPrice;
 
-          // Update WAC before stock movement so currentCost reflects pre-receipt balance
           const newCost = await this.costingService.applyGrnCosting(
             {
               variantId: item.variantId,
@@ -984,7 +983,6 @@ export class GrnsService {
         tx,
       );
 
-      // Non-supplier landed costs -> Capitalized Expense ("Inbound Freight (Capitalized)")
       const nonSupplierLanded = grn.landedCosts.filter((lc) => !lc.payableToSupplier);
       if (nonSupplierLanded.length > 0) {
         const freightCategory =
@@ -1178,7 +1176,6 @@ export class GrnsService {
         if (!item.acceptedQty.greaterThan(0)) continue;
         const state = variantMap.get(item.variantId)!;
 
-        // Deduct accepted qty; fails with INSUFFICIENT_STOCK if already sold/consumed
         await this.stockService.recordMovement(
           {
             variantId: item.variantId,

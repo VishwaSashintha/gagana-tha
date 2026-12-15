@@ -47,6 +47,10 @@ function makeStoreSalesMocks() {
       updateMany: jest.fn(),
     },
     shiftSession: { findFirst: jest.fn() },
+    storeVisit: {
+      findMany: jest.fn().mockResolvedValue([]),
+      count: jest.fn().mockResolvedValue(0),
+    },
     cashMovement: { create: jest.fn().mockResolvedValue({}) },
     creditLedger: {
       findFirst: jest.fn().mockResolvedValue(null),
@@ -74,6 +78,7 @@ function makeStoreSalesMocks() {
       if (key === 'credit.due_days') return 30;
       if (key === 'tax.enabled') return false;
       if (key === 'tax.rate') return 0;
+      if (key === 'business.logo_url') return 'backend/uploads/logo.png';
       return false;
     }),
   };
@@ -94,10 +99,35 @@ function makeStoreSalesMocks() {
 }
 
 describe('StoreSalesService (SS-01..09)', () => {
+  it('scopes POS User store visits to the authenticated cashier', async () => {
+    const { prisma, service } = makeStoreSalesMocks();
+    const posActor = { ...baseActor, id: 'cashier-1', roleName: 'POS User' };
+
+    await service.listVisits({}, posActor);
+
+    expect(prisma.storeVisit.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ createdBy: 'cashier-1' }),
+      }),
+    );
+    expect(prisma.storeVisit.count).toHaveBeenCalledWith({
+      where: expect.objectContaining({ createdBy: 'cashier-1' }),
+    });
+  });
+
+  it('keeps store visit visibility unchanged for non-POS roles', async () => {
+    const { prisma, service } = makeStoreSalesMocks();
+
+    await service.listVisits({}, baseActor);
+
+    expect(prisma.storeVisit.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: {} }),
+    );
+  });
+
   it('enforces store_sales.back_date permission and calculates change on over-tendered cash', async () => {
     const { prisma, stockService, service } = makeStoreSalesMocks();
 
-    // Back-date rejected without permission
     await expect(
       service.create(
         {
@@ -287,5 +317,6 @@ describe('StoreSalesService (SS-01..09)', () => {
 
     const pdf = await service.generateReceiptPdf('ss-1', { format: 'thermal80' });
     expect(pdf.buffer.subarray(0, 5).toString('utf8')).toBe('%PDF-');
+    expect(pdf.buffer.toString('latin1')).toContain('/Subtype /Image');
   });
 });

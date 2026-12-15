@@ -34,6 +34,10 @@ function LoginForm() {
         router.replace('/profile?force=1');
       } else {
         const next = searchParams.get('next');
+        if (session.user.role.name === 'POS User') {
+          router.replace('/store-sales/new');
+          return;
+        }
         const safeNext =
           next?.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')
             ? next

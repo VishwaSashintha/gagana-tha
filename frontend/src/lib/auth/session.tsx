@@ -253,7 +253,6 @@ export function SessionProvider({
     });
   }, [clearAuthenticatedState]);
 
-  // Idle-timeout auto-logout timer (paused when offline)
   useEffect(() => {
     if (!user) {
       if (idleTimerRef.current) {

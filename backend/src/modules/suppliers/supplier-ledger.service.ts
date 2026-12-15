@@ -211,7 +211,6 @@ export class SupplierLedgerService {
         }
       }
 
-      // Opening balances or unallocated delta go to current
       const unbucketed = Number(
         (balance - Number(allocatedTotalAcrossGrns.toFixed(2))).toFixed(2),
       );

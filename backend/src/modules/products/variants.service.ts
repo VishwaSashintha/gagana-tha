@@ -99,6 +99,7 @@ export class VariantsService {
       deletedAt: null,
       status: query.status ?? RecordStatus.ACTIVE,
       ...(query.forPos ? { showInPos: true } : {}),
+      ...(query.productId ? { productId: query.productId } : {}),
       product: {
         deletedAt: null,
         status: RecordStatus.ACTIVE,
@@ -1021,7 +1022,6 @@ export class VariantsService {
       return this.productsService.getById(productId, actor);
     }
 
-    // VARIABLE -> SIMPLE
     const nonArchived = product.variants.filter(
       (v) => v.status !== RecordStatus.ARCHIVED,
     );

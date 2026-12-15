@@ -220,7 +220,6 @@ describe('ReturnsService (RTN-01..08 & auto-create)', () => {
       prisma,
     );
 
-    // financialImpact = 1 * 300 (damaged) + 400 (courier charge) = 700.00
     expect(prisma.return.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({

@@ -593,8 +593,8 @@ export function OrderFormPage({
         <ErrorState title={t('referenceErrorTitle')} message={referencesQuery.error.message} onRetry={() => void referencesQuery.refetch()} />
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-5">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-5">
           <section className="space-y-4 rounded-xl border border-n-200 bg-white p-5">
             <h2 className="font-semibold">{t('customer')}</h2>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t('customerInputMode')}>
@@ -837,7 +837,7 @@ export function OrderFormPage({
           )}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-4">
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-4">
           <section className="space-y-3 rounded-xl border border-n-200 bg-white p-5">
             <h2 className="font-semibold">{t('orderSummary')}</h2>
             <div className="flex justify-between gap-3 text-sm"><span>{t('subtotal')}</span><span>{formatMoney(preview?.subtotal ?? localSubtotal)}</span></div>

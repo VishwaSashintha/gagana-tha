@@ -25,8 +25,8 @@ export class StoreSalesController {
   @Get('store-sales')
   @RequirePermissions('store_sales.view')
   @ApiOperation({ summary: 'SS-01: List store sales' })
-  list(@Query() query: ListStoreSalesQueryDto) {
-    return this.storeSalesService.list(query);
+  list(@Query() query: ListStoreSalesQueryDto, @CurrentUser() actor: AuthUser) {
+    return this.storeSalesService.list(query, actor);
   }
 
   @Get('store-sales/check-external-ref')
@@ -61,8 +61,8 @@ export class StoreSalesController {
   @Get('store-sales/:id')
   @RequirePermissions('store_sales.view')
   @ApiOperation({ summary: 'SS-03: Get store sale detail' })
-  getById(@Param('id', ParseUuidPipe) id: string) {
-    return this.storeSalesService.getById(id);
+  getById(@Param('id', ParseUuidPipe) id: string, @CurrentUser() actor: AuthUser) {
+    return this.storeSalesService.getById(id, actor);
   }
 
   @Post('store-sales/:id/void')
@@ -83,11 +83,13 @@ export class StoreSalesController {
   async getReceiptPdf(
     @Param('id', ParseUuidPipe) id: string,
     @Query() query: ReceiptQueryDto,
+    @CurrentUser() actor: AuthUser,
     @Res() res: Response,
   ): Promise<void> {
     const { buffer, filename } = await this.storeSalesService.generateReceiptPdf(
       id,
       query,
+      actor,
     );
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
@@ -105,7 +107,7 @@ export class StoreSalesController {
   @Get('store-visits')
   @RequirePermissions('store_sales.view')
   @ApiOperation({ summary: 'SS-09: List walk-in store visits' })
-  listVisits(@Query() query: ListStoreVisitsQueryDto) {
-    return this.storeSalesService.listVisits(query);
+  listVisits(@Query() query: ListStoreVisitsQueryDto, @CurrentUser() actor: AuthUser) {
+    return this.storeSalesService.listVisits(query, actor);
   }
 }

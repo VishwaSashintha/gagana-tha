@@ -8,6 +8,22 @@ export function mmToPt(mm: number): number {
   return mm * MM_TO_PT;
 }
 
+export function resolveBusinessLogoPath(value: string): string | null {
+  const logo = value.trim();
+  if (!logo.toLowerCase().endsWith('.png')) {
+    return null;
+  }
+
+  const candidates = path.isAbsolute(logo)
+    ? [logo]
+    : [
+        path.resolve(process.cwd(), logo),
+        path.resolve(process.cwd(), '..', logo),
+        path.resolve(process.cwd(), logo.replace(/^backend[\\/]/i, '')),
+      ];
+  return candidates.find((candidate) => fs.existsSync(candidate)) ?? null;
+}
+
 export interface FontPaths {
   regular?: string;
   bold?: string;

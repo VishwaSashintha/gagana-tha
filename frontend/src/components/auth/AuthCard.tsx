@@ -1,4 +1,5 @@
 import React from 'react';
+import { BrandLogo } from '@/components/branding/BrandLogo';
 
 export function AuthCard({
   children,
@@ -23,6 +24,7 @@ export function AuthCard({
       />
       <section className="relative w-full max-w-md rounded-2xl border border-white/10 bg-ink-900/90 p-6 shadow-2xl backdrop-blur sm:p-8">
         <div className="mb-7 text-center">
+          <BrandLogo size="lg" className="mx-auto mb-3 shadow-sm" />
           <p className="mb-2 text-sm font-semibold tracking-[0.18em] text-blue-200">
             GAGANA THARU
           </p>

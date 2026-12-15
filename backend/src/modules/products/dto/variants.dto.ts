@@ -219,6 +219,11 @@ export class SearchVariantsQueryDto {
   @IsUUID()
   categoryId?: string;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  productId?: string;
+
   @ApiPropertyOptional({ enum: RecordStatus, default: RecordStatus.ACTIVE })
   @IsOptional()
   @IsEnum(RecordStatus)

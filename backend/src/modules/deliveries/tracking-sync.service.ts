@@ -139,7 +139,7 @@ export class TrackingSyncService {
           waybillOrRef = candidate.trim();
         }
       } catch {
-        // already parsed by connector if valid JSON
+        void 0;
       }
     }
 

@@ -8,6 +8,7 @@ import {
   Noto_Sans_Sinhala,
   Noto_Sans_Tamil,
 } from 'next/font/google';
+import { HideNextDevTools } from '@/components/dev/HideNextDevTools';
 import { AppProviders } from './providers';
 import './globals.css';
 
@@ -84,6 +85,7 @@ export default async function RootLayout({
     >
       <body className="min-h-screen bg-n-50 text-n-900 font-sans antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <HideNextDevTools />
           <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>

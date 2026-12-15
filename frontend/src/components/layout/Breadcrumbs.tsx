@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import React from 'react';
+import { cn } from '@/lib/utils';
 
 const SEGMENT_LABELS: Record<string, string> = {
   orders: 'Orders',
@@ -53,19 +54,21 @@ const SECTION_HOME: Record<string, string> = {
   purchasing: '/purchasing/suppliers',
 };
 
-export function Breadcrumbs() {
+export function Breadcrumbs({ inverted = false }: { inverted?: boolean }) {
   const pathname = usePathname() || '/';
   const segments = pathname.split('/').filter(Boolean);
 
   if (segments.length === 0) {
     return (
-      <span className="text-sm font-semibold text-n-900">Dashboard</span>
+      <span className={cn('text-sm font-semibold', inverted ? 'text-n-0' : 'text-n-900')}>
+        Dashboard
+      </span>
     );
   }
 
   return (
-    <nav aria-label="Breadcrumb" className="hidden items-center gap-1 text-xs text-n-500 sm:flex">
-      <Link href="/" className="rounded px-1 py-0.5 hover:text-brand-600">
+    <nav aria-label="Breadcrumb" className={cn('hidden items-center gap-1 text-xs sm:flex', inverted ? 'text-brand-100' : 'text-n-500')}>
+      <Link href="/" className="rounded px-1 py-0.5 hover:text-n-0">
         Home
       </Link>
       {segments.map((seg, idx) => {
@@ -80,11 +83,11 @@ export function Breadcrumbs() {
 
         return (
           <React.Fragment key={href}>
-            <ChevronRight className="h-3.5 w-3.5 text-n-300" aria-hidden />
+            <ChevronRight className={cn('h-3.5 w-3.5', inverted ? 'text-brand-300' : 'text-n-300')} aria-hidden />
             {isLast ? (
-              <span className="font-semibold text-n-900">{label}</span>
+              <span className={cn('font-semibold', inverted ? 'text-n-0' : 'text-n-900')}>{label}</span>
             ) : (
-              <Link href={href} className="rounded px-1 py-0.5 hover:text-brand-600">
+              <Link href={href} className="rounded px-1 py-0.5 hover:text-n-0">
                 {label}
               </Link>
             )}

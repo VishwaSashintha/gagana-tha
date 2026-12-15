@@ -1003,7 +1003,7 @@ export class SyncPushService {
         },
       );
     } catch {
-      // Non-fatal notification failure during sync logging
+      void 0;
     }
   }
 

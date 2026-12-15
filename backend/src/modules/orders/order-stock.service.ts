@@ -234,7 +234,6 @@ export class OrderStockService {
       const diff = nextQty.minus(prevQty).toDecimalPlaces(3);
       if (diff.isZero()) continue;
 
-      // Positive diff means order needs MORE qty -> deduct (-diff); negative diff -> restock (+abs(diff))
       await this.stockService.recordMovement(
         {
           variantId,

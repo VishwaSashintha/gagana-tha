@@ -238,7 +238,6 @@ export class OrderWorkflowService {
       ]);
     }
 
-    // Rule R2: Self-approval check
     if (
       dto.decision === 'APPROVED' &&
       order.createdBy === actor.id &&
@@ -630,7 +629,6 @@ export class OrderWorkflowService {
     );
 
     await this.prisma.$transactionWithRetry(async (tx) => {
-      // Step 1: NEW|RETURNED_FOR_CORRECTION -> PENDING_VERIFICATION
       await this.stateMachine.applyTransition(
         {
           orderId: id,
@@ -643,7 +641,6 @@ export class OrderWorkflowService {
         tx,
       );
 
-      // Step 2: PENDING_VERIFICATION -> VERIFIED
       await this.stateMachine.applyTransition(
         {
           orderId: id,
@@ -674,7 +671,6 @@ export class OrderWorkflowService {
         },
       });
 
-      // Step 3: VERIFIED -> CONFIRMED (+ stock deduction if deductionPoint=CONFIRMED)
       if (deductionPoint === 'CONFIRMED') {
         await this.orderStockService.deductForOrder(id, order.orderNumber, actor.id, tx);
       }

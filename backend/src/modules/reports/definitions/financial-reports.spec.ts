@@ -96,7 +96,6 @@ describe('FinancialReportsService & Profit/Loss Formula', () => {
     const svc = new FinancialReportsService(prisma as never, registry);
     svc.onModuleInit();
 
-    // Verify Prisma queries strictly enforce affectsPl & !isCapitalized (never counts GRNs/SupplierPayments)
     const pl = await svc.computeProfitLoss('2026-12-01', '2026-12-31');
 
     expect(prisma.expense.findMany).toHaveBeenCalledWith(

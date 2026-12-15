@@ -310,7 +310,6 @@ export class FinancialReportsService implements OnModuleInit {
     let cogs = new Prisma.Decimal(0);
     let deliveryIncome = new Prisma.Decimal(0);
 
-    // Courier order revenue recognition by delivered tracking date (or updatedAt fallback)
     for (const o of deliveredOrders) {
       const deliveredAt = o.shipments[0]?.trackingEntries[0]?.occurredAt ?? o.updatedAt;
       if (deliveredAt < fromUtc || deliveredAt > toUtc) continue;

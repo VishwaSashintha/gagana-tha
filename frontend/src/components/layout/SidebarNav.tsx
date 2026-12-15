@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Settings,
   ShoppingBag,
+  ShoppingCart,
   Store,
   Truck,
   UserCog,
@@ -22,6 +23,7 @@ import {
   WalletCards,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { BrandLogo } from '@/components/branding/BrandLogo';
 import { useSession } from '@/lib/auth/session';
 import { filterNavForPermissions, NavItemConfig } from '@/lib/nav';
 import { cn } from '@/lib/utils';
@@ -35,6 +37,8 @@ function renderNavIcon(icon: NavItemConfig['icon']) {
       return <ShoppingBag className={cls} />;
     case 'customers':
       return <Users className={cls} />;
+    case 'pos-terminal':
+      return <ShoppingCart className={cls} />;
     case 'store-sales':
       return <Store className={cls} />;
     case 'deliveries':
@@ -79,17 +83,15 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
       : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <div className="flex h-full flex-col bg-ink-950 text-n-100 select-none">
-      <div className="flex h-14 items-center gap-2.5 border-b border-ink-800 px-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-star-500 font-display text-sm font-bold text-ink-950">
-          GT
-        </div>
+    <div className="flex h-full flex-col bg-n-0 text-ink-950 select-none">
+      <div className="flex h-16 items-center gap-2.5 border-b border-n-200 px-4">
+        <BrandLogo size="sm" className="shadow-sm" />
         {!collapsed && (
           <div className="min-w-0">
-            <p className="truncate font-display text-sm font-bold text-n-0">
+            <p className="truncate font-display text-sm font-bold text-ink-950">
               Gagana Tharu
             </p>
-            <p className="truncate text-[11px] text-n-300">Business Suite</p>
+            <p className="truncate text-[11px] text-n-500">Business Suite</p>
           </div>
         )}
       </div>
@@ -114,15 +116,15 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
                 className={cn(
                   'group relative flex min-h-[40px] items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                   active
-                    ? 'bg-ink-800 text-n-0'
-                    : 'text-n-200 hover:bg-ink-900 hover:text-n-0',
+                    ? 'bg-brand-50 text-brand-700'
+                    : 'text-n-600 hover:bg-n-50 hover:text-ink-950',
                   collapsed && 'justify-center px-2',
                 )}
               >
                 {active && (
                   <span
                     aria-hidden
-                    className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-star-500"
+                    className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-brand-600"
                   />
                 )}
                 {renderNavIcon(item.icon)}
@@ -145,14 +147,14 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
                 className={cn(
                   'relative flex min-h-[40px] w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                   active
-                    ? 'bg-ink-800/80 text-n-0'
-                    : 'text-n-200 hover:bg-ink-900 hover:text-n-0',
+                    ? 'bg-brand-50 text-brand-700'
+                    : 'text-n-600 hover:bg-n-50 hover:text-ink-950',
                 )}
               >
                 {active && (
                   <span
                     aria-hidden
-                    className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-star-500"
+                    className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-brand-600"
                   />
                 )}
                 <span className="flex min-w-0 items-center gap-3">
@@ -160,14 +162,14 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
                   <span className="truncate">{item.label}</span>
                 </span>
                 {isOpen ? (
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-n-300" />
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-n-500" />
                 ) : (
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-n-300" />
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-n-500" />
                 )}
               </button>
 
               {isOpen && item.children && (
-                <div className="ml-5 space-y-0.5 border-l border-ink-800 pl-3">
+                <div className="ml-5 space-y-0.5 border-l border-n-200 pl-3">
                   {item.children.map((child) => {
                     const cActive = pathname === child.href;
                     return (
@@ -178,8 +180,8 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
                         className={cn(
                           'flex min-h-[34px] items-center rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
                           cActive
-                            ? 'bg-ink-800 text-star-500'
-                            : 'text-n-300 hover:bg-ink-900 hover:text-n-0',
+                            ? 'bg-brand-50 text-brand-700'
+                            : 'text-n-500 hover:bg-n-50 hover:text-ink-950',
                         )}
                       >
                         {child.label}

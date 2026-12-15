@@ -208,6 +208,9 @@ export class PosService {
     const toDate = query.to ? colomboEndOfDayUtc(query.to.slice(0, 10)) : undefined;
 
     const where: Prisma.ShiftSessionWhereInput = {};
+    if (actor.roleName === 'POS User') {
+      where.openedBy = actor.id;
+    }
     if (query.registerId) where.registerId = query.registerId;
     if (query.status) where.status = query.status;
     if (query.openedBy) where.openedBy = query.openedBy;
@@ -368,6 +371,7 @@ export class PosService {
     const shift = await this.prisma.shiftSession.findFirst({
       where: {
         status: ShiftStatus.OPEN,
+        ...(actor.roleName === 'POS User' ? { openedBy: actor.id } : {}),
         ...(query.registerId ? { registerId: query.registerId } : {}),
       },
       orderBy: { openedAt: 'desc' },
@@ -399,6 +403,13 @@ export class PosService {
     if (!shift) {
       throw AppError.notFound(`Shift ${id} not found`);
     }
+    if (
+      actor.roleName === 'POS User' &&
+      shift.openedBy !== actor.id &&
+      shift.closedBy !== actor.id
+    ) {
+      throw AppError.forbidden('POS users can only view their own shifts');
+    }
 
     const canViewDiscrepancy = this.hasPermission(actor, 'pos.view_discrepancies');
     const [breakdown, sales, movements, payments] = await Promise.all([
@@ -417,7 +428,7 @@ export class PosService {
           paymentStatus: true,
         },
       }),
-      this.listMovements(id),
+      this.listMovements(id, actor),
       this.prisma.payment.findMany({
         where: { shiftId: id, direction: 'IN' },
         include: {
@@ -501,6 +512,9 @@ export class PosService {
     });
     if (!shift) {
       throw AppError.notFound(`Shift ${shiftId} not found`);
+    }
+    if (actor.roleName === 'POS User' && shift.openedBy !== actor.id) {
+      throw AppError.forbidden('POS users can only modify their own shifts');
     }
     if (shift.status !== ShiftStatus.OPEN) {
       throw AppError.locked(
@@ -720,13 +734,20 @@ export class PosService {
     return this.serializeMovement(created);
   }
 
-  async listMovements(shiftId: string) {
+  async listMovements(shiftId: string, actor?: AuthUser) {
     const shift = await this.prisma.shiftSession.findUnique({
       where: { id: shiftId },
-      select: { id: true },
+      select: { id: true, openedBy: true, closedBy: true },
     });
     if (!shift) {
       throw AppError.notFound(`Shift ${shiftId} not found`);
+    }
+    if (
+      actor?.roleName === 'POS User' &&
+      shift.openedBy !== actor.id &&
+      shift.closedBy !== actor.id
+    ) {
+      throw AppError.forbidden('POS users can only view their own shifts');
     }
 
     const rows = await this.prisma.cashMovement.findMany({
@@ -744,6 +765,9 @@ export class PosService {
     });
     if (!shift) {
       throw AppError.notFound(`Shift ${shiftId} not found`);
+    }
+    if (actor.roleName === 'POS User' && shift.openedBy !== actor.id) {
+      throw AppError.forbidden('POS users can only close their own shifts');
     }
     if (shift.status !== ShiftStatus.OPEN) {
       throw AppError.locked(ErrorCodes.SHIFT_CLOSED, 'Shift is already closed');

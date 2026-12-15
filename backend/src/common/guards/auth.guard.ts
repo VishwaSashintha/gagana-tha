@@ -150,7 +150,7 @@ export class AuthGuard implements CanActivate {
           return parsed.map(String);
         }
       } catch {
-        // Ignore malformed cache and re-query DB
+        void 0;
       }
     }
 

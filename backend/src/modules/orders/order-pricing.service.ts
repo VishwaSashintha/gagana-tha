@@ -176,7 +176,6 @@ export class OrderPricingService {
       });
     }
 
-    // Delivery charge option lookup & permission check
     let resolvedDeliveryOptionId: string | null = null;
     let deliveryChargeAmount = new Prisma.Decimal(0);
 

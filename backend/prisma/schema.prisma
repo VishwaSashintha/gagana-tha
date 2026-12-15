@@ -9,9 +9,6 @@ datasource db {
   extensions = [citext, pg_trgm, pgcrypto]
 }
 
-// ============================================================================
-// 1. ENUMS (DATABASE §1)
-// ============================================================================
 
 enum OrderType {
   COURIER
@@ -219,9 +216,6 @@ enum SyncStatus {
   @@map("sync_status")
 }
 
-// ============================================================================
-// 2.1 ORGANIZATION, AUTH, RBAC
-// ============================================================================
 
 model Branch {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -412,9 +406,6 @@ model LoginHistory {
   @@map("login_history")
 }
 
-// ============================================================================
-// 2.2 CONFIGURATION
-// ============================================================================
 
 model SystemSetting {
   key         String   @id @db.VarChar(100)
@@ -808,9 +799,6 @@ model Register {
 }
 
 
-// ============================================================================
-// 2.3 CUSTOMERS & RISK
-// ============================================================================
 
 model Customer {
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -934,9 +922,6 @@ model CustomerRiskLabelHistory {
   @@map("customer_risk_label_history")
 }
 
-// ============================================================================
-// 2.4 PRODUCTS, VARIANTS, STOCK
-// ============================================================================
 
 model Product {
   id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -1154,9 +1139,6 @@ model StockAdjustment {
 }
 
 
-// ============================================================================
-// 2.5 ORDERS & LEADS
-// ============================================================================
 
 model Order {
   id                     String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -1420,9 +1402,6 @@ model Attachment {
   @@map("attachments")
 }
 
-// ============================================================================
-// 2.6 PAYMENTS & COD
-// ============================================================================
 
 model Payment {
   id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -1524,9 +1503,6 @@ model CodSettlementItem {
 }
 
 
-// ============================================================================
-// 2.7 STORE SALES, POS, CREDIT
-// ============================================================================
 
 model StoreSale {
   id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -1727,9 +1703,6 @@ model CreditLedger {
   @@map("credit_ledger")
 }
 
-// ============================================================================
-// 2.8 COURIERS & DELIVERY
-// ============================================================================
 
 model Courier {
   id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -1901,9 +1874,6 @@ model TrackingEntry {
   @@map("tracking_entries")
 }
 
-// ============================================================================
-// 2.9 RETURNS
-// ============================================================================
 
 model Return {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -1969,9 +1939,6 @@ model ReturnItem {
 }
 
 
-// ============================================================================
-// 2.10 SUPPLIERS & PROCUREMENT
-// ============================================================================
 
 model Supplier {
   id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -2270,9 +2237,6 @@ model SupplierLedger {
   @@map("supplier_ledger")
 }
 
-// ============================================================================
-// 2.11 ACCOUNTS
-// ============================================================================
 
 model Expense {
   id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -2334,9 +2298,6 @@ model FinancialPeriod {
   @@map("financial_periods")
 }
 
-// ============================================================================
-// 2.12 SYSTEM
-// ============================================================================
 
 model Notification {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid

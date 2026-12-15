@@ -213,7 +213,6 @@ async function executeSyncBatch(options: {
       }
     }
 
-    // Propagate resolved temp IDs into remaining queued items & drafts
     if (Object.keys(mergedIdMap).length > 0) {
       const remaining = await db.syncQueue
         .where('userId')

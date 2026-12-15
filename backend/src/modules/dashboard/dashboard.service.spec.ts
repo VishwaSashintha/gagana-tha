@@ -32,6 +32,7 @@ describe('DashboardService (DSH-01)', () => {
       order: {
         groupBy: jest.fn().mockResolvedValue([]),
         count: jest.fn().mockResolvedValue(4),
+        findMany: jest.fn().mockResolvedValue([]),
       },
       courier: { findMany: jest.fn().mockResolvedValue([]) },
       orderVerification: {
@@ -60,21 +61,35 @@ describe('DashboardService (DSH-01)', () => {
       order: {
         groupBy: jest.fn().mockResolvedValue([]),
         count: jest.fn().mockResolvedValue(0),
-        findMany: jest.fn().mockResolvedValue([
-          {
-            subtotal: new Prisma.Decimal('2000.00'),
-            orderDiscount: new Prisma.Decimal('0.00'),
-            deliveryChargeAmount: new Prisma.Decimal('450.00'),
-            updatedAt: new Date('2026-12-11T08:00:00Z'),
-            items: [
-              {
-                quantity: new Prisma.Decimal(1),
-                unitCost: new Prisma.Decimal('1000.00'),
-              },
-            ],
-            shipments: [{ courierCharge: new Prisma.Decimal('300.00') }],
-          },
-        ]),
+        findMany: jest
+          .fn()
+          .mockResolvedValueOnce([{ createdAt: new Date('2026-12-11T08:00:00Z') }])
+          .mockResolvedValueOnce([
+            {
+              id: 'order-1',
+              orderNumber: 'GT-ORD-000001',
+              customerName: 'Test Customer',
+              status: 'DELIVERED',
+              total: new Prisma.Decimal('1250.00'),
+              orderDate: new Date('2026-12-11T08:00:00Z'),
+              invoiceNumber: 'INV-00001',
+            },
+          ])
+          .mockResolvedValueOnce([
+            {
+              subtotal: new Prisma.Decimal('2000.00'),
+              orderDiscount: new Prisma.Decimal('0.00'),
+              deliveryChargeAmount: new Prisma.Decimal('450.00'),
+              updatedAt: new Date('2026-12-11T08:00:00Z'),
+              items: [
+                {
+                  quantity: new Prisma.Decimal(1),
+                  unitCost: new Prisma.Decimal('1000.00'),
+                },
+              ],
+              shipments: [{ courierCharge: new Prisma.Decimal('300.00') }],
+            },
+          ]),
       },
       storeSale: {
         findMany: jest.fn().mockResolvedValue([]),
@@ -94,7 +109,8 @@ describe('DashboardService (DSH-01)', () => {
         aggregate: jest
           .fn()
           .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('0') } })
-          .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('0') } }),
+          .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('0') } })
+          .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal('125.00') } }),
       },
       productVariant: { findMany: jest.fn().mockResolvedValue([]) },
       shipment: { count: jest.fn().mockResolvedValue(0) },
@@ -123,6 +139,15 @@ describe('DashboardService (DSH-01)', () => {
       totalExpenses: '200.00',
       netProfit: '950.00',
       codPendingSettlement: '2450.00',
+      pendingPayments: '125.00',
     });
+    expect(res.operational.monthlyOrders).toEqual([{ month: '2026-12', count: 1 }]);
+    expect(res.operational.recentOrders).toEqual([
+      expect.objectContaining({
+        orderNumber: 'GT-ORD-000001',
+        customerName: 'Test Customer',
+        invoiceNumber: 'INV-00001',
+      }),
+    ]);
   });
 });

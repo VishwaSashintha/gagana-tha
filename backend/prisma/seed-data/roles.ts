@@ -198,21 +198,12 @@ const ORDER_MANAGER_PERMISSIONS: string[] = [
 ];
 
 const POS_USER_PERMISSIONS: string[] = [
-  'dashboard.view',
   'customers.view',
-  'customers.create',
-  'customers.update',
-  'store_sales.view',
   'store_sales.create',
   'store_sales.print',
-  'store_sales.export',
   'pos.open_shift',
   'pos.close_shift',
   'pos.cash_movement',
-  'products.view',
-  'products.print_barcode',
-  'reports.store_sales',
-  'reports.shifts',
 ];
 
 export const ROLE_SEEDS: RoleSeed[] = [
@@ -292,9 +283,10 @@ export async function seedRoles(prisma: PrismaClient): Promise<Map<string, strin
 
     roleMap.set(role.name, role.id);
 
-    // Administrator always gets every permission key; other system roles only get default grants when newly created
-    // or missing keys added on initial seed (preserving admin edits to Manager/Order Checker/Data Entry on re-seed)
-    if (role.name === 'Administrator' || !existing) {
+    if (role.name === 'Administrator' || role.name === 'POS User' || !existing) {
+      if (role.name === 'POS User') {
+        await prisma.rolePermission.deleteMany({ where: { roleId: role.id } });
+      }
       await prisma.rolePermission.createMany({
         data: roleSeed.permissions.map((permissionKey) => ({
           roleId: role.id,

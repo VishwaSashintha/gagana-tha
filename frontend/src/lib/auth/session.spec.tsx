@@ -37,6 +37,8 @@ describe('Auth session & permissions (TASK-098)', () => {
     expect(hasAnyPermission(['leads.view'], ['orders.view', 'leads.view'])).toBe(true);
     expect(canAccessPath(['orders.view'], '/reports/profit_loss')).toBe(false);
     expect(canAccessPath(['reports.view'], '/reports/profit_loss')).toBe(true);
+    expect(canAccessPath(['store_sales.create'], '/store-sales/new')).toBe(true);
+    expect(canAccessPath(['store_sales.create'], '/store-sales')).toBe(false);
   });
 
   it('gates UI children with PermissionGate and triggers idle-timeout logout', async () => {

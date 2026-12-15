@@ -264,7 +264,6 @@ export class AuthService {
       throw AppError.unauthenticated('Invalid refresh token', ErrorCodes.UNAUTHENTICATED);
     }
 
-    // Reuse detection: if a revoked token is presented again, revoke the entire token family
     if (session.revokedAt) {
       await this.prisma.$transactionWithRetry(async (tx) => {
         await tx.session.updateMany({

@@ -27,6 +27,7 @@ import { AuthService } from '../src/modules/auth/auth.service';
 import { CodService } from '../src/modules/cod/cod.service';
 import { ConnectorRegistry } from '../src/modules/couriers/connectors/registry';
 import { CouriersService } from '../src/modules/couriers/couriers.service';
+import { StickerBatchesService } from '../src/modules/couriers/sticker-batches.service';
 import { DeliveriesController } from '../src/modules/deliveries/deliveries.controller';
 import { DeliveriesReadService } from '../src/modules/deliveries/deliveries-read.service';
 import { DeliveriesService } from '../src/modules/deliveries/deliveries.service';
@@ -848,6 +849,10 @@ describe('Backend API E2E (Supertest)', () => {
         },
         DeliveriesService,
         { provide: CouriersService, useValue: {} },
+        {
+          provide: StickerBatchesService,
+          useValue: { allocateNext: jest.fn().mockResolvedValue(null) },
+        },
         { provide: CodService, useValue: { ensureRecordOnDispatch: jest.fn() } },
         { provide: DeliveriesReadService, useValue: {} },
         { provide: TrackingSyncService, useValue: {} },
@@ -922,7 +927,6 @@ describe('Backend API E2E (Supertest)', () => {
     );
     await app.init();
 
-    // Login Admin & Data Entry for downstream HTTP tests
     const adminLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email: 'admin@gt.lk', password: 'Passw0rd!2026' })
@@ -949,7 +953,6 @@ describe('Backend API E2E (Supertest)', () => {
 
     await request(app.getHttpServer()).get('/api/v1/reports').expect(401);
 
-    // Mutating request without X-CSRF-Token must fail 403
     const csrfFail = await request(app.getHttpServer())
       .post('/api/v1/roles')
       .set('Cookie', adminCookieHeader)
@@ -958,7 +961,6 @@ describe('Backend API E2E (Supertest)', () => {
     expect(csrfFail.body.error.code).toBe('FORBIDDEN');
     expect(csrfFail.body.error.message).toMatch(/CSRF/i);
 
-    // 4 wrong passwords -> 401, 5th -> 423 ACCOUNT_LOCKED
     for (let i = 0; i < 4; i++) {
       await request(app.getHttpServer())
         .post('/api/v1/auth/login')
@@ -1006,7 +1008,6 @@ describe('Backend API E2E (Supertest)', () => {
   });
 
   it('Order lifecycle enforces self-approval rule (403) and lead confirmation gate (409)', async () => {
-    // Creator lacks orders.self_approve -> 403 on verify
     const selfVerify = await request(app.getHttpServer())
       .post(`/api/v1/orders/${IDS.orderSelfCreated}/verify`)
       .set('Cookie', dataEntryCookieHeader)
@@ -1015,7 +1016,6 @@ describe('Backend API E2E (Supertest)', () => {
       .expect(403);
     expect(selfVerify.body.error.code).toBe('SELF_APPROVAL_NOT_ALLOWED');
 
-    // Unconfirmed lead cannot book courier shipment
     const gateRes = await request(app.getHttpServer())
       .post(`/api/v1/orders/${IDS.orderLeadBlocked}/shipments/book`)
       .set('Cookie', dataEntryCookieHeader)
@@ -1044,7 +1044,6 @@ describe('Backend API E2E (Supertest)', () => {
   });
 
   it('GRN posting updates stock, computes WAC costPrice, and sets POSTED status', async () => {
-    // Existing: 10 @ 1000. GRN receives: 10 @ 1500 + 1000 freight = 1600/unit => WAC = (10000+16000)/20 = 1300
     const res = await request(app.getHttpServer())
       .post(`/api/v1/grns/${IDS.grnDraft}/post`)
       .set('Cookie', adminCookieHeader)
@@ -1090,7 +1089,6 @@ describe('Backend API E2E (Supertest)', () => {
     expect(first.body.data.results[1].status).toBe('CONFLICT');
     expect(syncConflicts).toHaveLength(1);
 
-    // Replay same clientUuid -> SKIPPED_DUPLICATE
     const replay = await request(app.getHttpServer())
       .post('/api/v1/sync/push')
       .set('Cookie', dataEntryCookieHeader)

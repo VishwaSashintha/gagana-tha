@@ -221,7 +221,7 @@ export function CustomersPage() {
               <Link
                 key={customer.id}
                 href={`/customers/${encodeURIComponent(customer.id)}`}
-                className="space-y-3 rounded-xl border border-n-200 bg-white p-4 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                className="block w-full min-w-0 space-y-3 rounded-xl border border-n-200 bg-white p-4 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">

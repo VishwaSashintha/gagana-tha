@@ -77,7 +77,6 @@ export class OrderStateMachine {
 
     const base = [...(STANDARD_TRANSITIONS[fromStatus] ?? [])];
 
-    // Rule R3: when workflow.require_verification = false, submit skips to VERIFIED
     if (
       options.requireVerification === false &&
       (fromStatus === 'NEW' || fromStatus === 'RETURNED_FOR_CORRECTION')
@@ -87,7 +86,6 @@ export class OrderStateMachine {
       }
     }
 
-    // Courier forward-only shipping/return edges (incl. skipped intermediate states & DELIVERY_FAILED -> DELIVERED/OUT_FOR_DELIVERY)
     const isCourierSource =
       options.source === StatusSource.COURIER_API ||
       options.source === StatusSource.MANUAL_COURIER;

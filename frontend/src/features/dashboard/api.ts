@@ -38,6 +38,16 @@ export interface DashboardResponse {
       count: number;
     }>;
     ordersByStatus?: Array<{ status: string; count: number }>;
+    monthlyOrders?: Array<{ month: string; count: number }>;
+    recentOrders?: Array<{
+      id: string;
+      orderNumber: string;
+      customerName: string;
+      status: string;
+      total: number | string;
+      orderDate: string;
+      invoiceNumber: string | null;
+    }>;
     ownFollowupQueue?: { overdue?: number; dueToday?: number };
   };
   financial?: {
@@ -45,6 +55,7 @@ export interface DashboardResponse {
     cashReceived?: number | string;
     bankTransfersReceived?: number | string;
     codPendingSettlement?: number | string;
+    pendingPayments?: number | string;
     totalExpenses?: number | string;
     productCosts?: number | string;
     grossProfit?: number | string;

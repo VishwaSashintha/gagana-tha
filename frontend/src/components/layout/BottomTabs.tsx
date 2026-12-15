@@ -12,24 +12,28 @@ import {
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { useUiStore } from '@/stores/ui.store';
+import { useSession } from '@/lib/auth/session';
+import { hasAnyPermission } from '@/lib/auth/permissions';
 
 export function BottomTabs() {
   const pathname = usePathname() || '/';
   const setMobileDrawerOpen = useUiStore((s) => s.setMobileDrawerOpen);
+  const { permissions } = useSession();
 
   const tabs = [
-    { label: 'Dashboard', href: '/', icon: LayoutDashboard },
-    { label: 'Orders', href: '/orders', icon: ShoppingBag },
-    { label: 'POS', href: '/store-sales/new', icon: Store },
-    { label: 'Delivery', href: '/deliveries', icon: Truck },
+    { label: 'Dashboard', href: '/', icon: LayoutDashboard, anyOf: ['dashboard.view'] },
+    { label: 'Orders', href: '/orders', icon: ShoppingBag, anyOf: ['orders.view', 'leads.view'] },
+    { label: 'POS', href: '/store-sales/new', icon: Store, anyOf: ['store_sales.create'] },
+    { label: 'Delivery', href: '/deliveries', icon: Truck, anyOf: ['deliveries.view'] },
   ];
+  const visibleTabs = tabs.filter((tab) => hasAnyPermission(permissions ?? [], tab.anyOf));
 
   return (
     <nav
       aria-label="Mobile Navigation"
       className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t border-n-200 bg-n-0 px-1 md:hidden"
     >
-      {tabs.map((tab) => {
+      {visibleTabs.map((tab) => {
         const Icon = tab.icon;
         const active =
           tab.href === '/'
