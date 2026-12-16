@@ -1,17 +1,29 @@
 # Dependencies
 node_modules/
+.node_modules/
 .pnpm-store/
+**/.pnpm-store/
+**/.npm/
+**/.yarn/
 
 # Environment files
 .env
+*.env
 .env.*
 !.env.example
+!**/.env.example
 
 # Build outputs
 dist/
 build/
 .next/
 out/
+**/dist/
+**/build/
+**/.next/
+**/out/
+*.tsbuildinfo
+**/*.tsbuildinfo
 
 # Testing & coverage
 **/coverage/
@@ -20,25 +32,34 @@ out/
 **/e2e/screenshots/
 **/playwright/.auth/
 **/screenshots/
+**/.vitest/
+**/.vitest-cache/
 
 # Logs & OS
 *.log
 *.tsbuildinfo
+**/*.log
 npm-debug.log*
 pnpm-debug.log*
 .DS_Store
 Thumbs.db
+*.pid
+*.pid.lock
+*.swp
+*.swo
 
 # Generated PWA & API files
 frontend/public/sw.js
 frontend/public/sw.js.map
 frontend/public/workbox-*.js
 frontend/public/workbox-*.js.map
+frontend/public/sw.*
 
 # IDE
 .vscode/
 .idea/
 .playwright-mcp/
+*.code-workspace
 
 # Local tooling state
 .playwright-mcp/
@@ -47,3 +68,46 @@ frontend/public/workbox-*.js.map
 **/.cache/
 **/temp/
 **/tmp/
+**/.turbo/
+**/.parcel-cache/
+
+# Local database and backup artifacts
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.dump
+*.backup
+*.bkp
+*.sql.gz
+*.sql.zip
+/backups/
+/backend/backups/
+/backend/tmp/
+/backend/temp/
+/backend/**/*.pgdump
+/backend/**/*.dump
+/backend/**/*.sql.gz
+
+# Security-sensitive local files
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+credentials*.json
+secrets*.json
+
+# Runtime uploads and generated local files
+/backend/uploads/*
+!/backend/uploads/logo.png
+
+# Platform-local generated state
+.vercel/
+**/.vercel/
+
+# Temporary audit and copy/paste reports
+details.txt

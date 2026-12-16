@@ -4,6 +4,9 @@ import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import { Job, Queue } from 'bullmq';
 import { spawn } from 'child_process';
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { gzipSync } from 'zlib';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { normalizePagination, paginatedResult } from '../../common/dto/pagination.dto';
@@ -22,6 +25,38 @@ import {
   MarkRestoreTestedDto,
   TriggerBackupDto,
 } from './dto/backups.dto';
+
+export function buildPgDumpArguments(
+  hostname: string,
+  port: string,
+  username: string,
+  databaseName: string,
+): string[] {
+  return [
+    '--no-owner',
+    '--no-acl',
+    '--format=plain',
+    '--host',
+    hostname,
+    '--port',
+    port,
+    '--username',
+    username,
+    '--dbname',
+    databaseName,
+  ];
+}
+
+export function buildPgPassContents(
+  hostname: string,
+  port: string,
+  databaseName: string,
+  username: string,
+  password: string,
+): string {
+  const escaped = (value: string) => value.replace(/([:\\])/g, '\\$1');
+  return `${escaped(hostname)}:${port}:${escaped(databaseName)}:${escaped(username)}:${escaped(password)}\n`;
+}
 
 export interface BackupJobPayload {
   backupRunId?: string;
@@ -249,32 +284,95 @@ export class BackupsService {
     const pgDumpPath = this.configService.get('jobs', { infer: true }).pgDumpPath;
     const databaseUrl = this.configService.get('databaseUrl', { infer: true });
 
+    let database: URL;
+    try {
+      database = new URL(databaseUrl);
+    } catch {
+      throw new Error('Database backup configuration has an invalid DATABASE_URL');
+    }
+
+    if (!database.hostname || !database.username) {
+      throw new Error('Database backup configuration is missing host or username');
+    }
+    if (!database.password) {
+      throw new Error('Database backup configuration is missing a database password');
+    }
+
+    const password = decodeURIComponent(database.password);
+    const username = decodeURIComponent(database.username);
+    const databaseName = decodeURIComponent(database.pathname.replace(/^\/+/, ''));
+    if (!databaseName) {
+      throw new Error('Database backup configuration is missing a database name');
+    }
+
+    const pgpassDir = mkdtempSync(join(tmpdir(), 'gagana-tharu-pg-'));
+    const pgpassFile = join(pgpassDir, 'pgpass');
+    writeFileSync(
+      pgpassFile,
+      buildPgPassContents(
+        database.hostname,
+        database.port || '5432',
+        databaseName,
+        username,
+        password,
+      ),
+      { encoding: 'utf8', mode: 0o600 },
+    );
+    chmodSync(pgpassDir, 0o700);
+    chmodSync(pgpassFile, 0o600);
+
     return new Promise((resolve, reject) => {
+      let settled = false;
+      const cleanup = () => {
+        rmSync(pgpassDir, { recursive: true, force: true });
+      };
       const child = spawn(
         pgDumpPath,
-        ['--no-owner', '--no-acl', '--format=plain', databaseUrl],
-        { stdio: ['ignore', 'pipe', 'pipe'] },
+        buildPgDumpArguments(
+          database.hostname,
+          database.port || '5432',
+          username,
+          databaseName,
+        ),
+        {
+          stdio: ['ignore', 'pipe', 'pipe'],
+          env: {
+            ...process.env,
+            PGPASSFILE: pgpassFile,
+            PGSSLMODE:
+              database.searchParams.get('sslmode') === 'disable' ? 'disable' : 'require',
+          },
+        },
       );
 
       const stdoutChunks: Buffer[] = [];
-      const stderrChunks: Buffer[] = [];
 
       child.stdout.on('data', (chunk: Buffer) => stdoutChunks.push(chunk));
-      child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk));
+      child.stderr.on('data', () => undefined);
 
-      child.on('error', (error) => {
-        reject(new Error(`Failed to start ${pgDumpPath}: ${error.message}`));
+      child.on('error', (_error) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error(`Failed to start the configured pg_dump executable`));
       });
 
       child.on('close', (code) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
         if (code === 0) {
-          resolve(Buffer.concat(stdoutChunks));
+          const dump = Buffer.concat(stdoutChunks);
+          if (dump.length === 0) {
+            reject(new Error('pg_dump completed without producing backup output'));
+            return;
+          }
+          resolve(dump);
           return;
         }
-        const stderrText = Buffer.concat(stderrChunks).toString('utf8').trim();
         reject(
           new Error(
-            `pg_dump exited with code ${code}${stderrText ? `: ${stderrText}` : ''}`,
+            `pg_dump exited with code ${code ?? 'unknown'}; no database credentials are included in this error`,
           ),
         );
       });

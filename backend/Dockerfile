@@ -43,6 +43,9 @@ COPY --from=builder /app/src/common/constants/permissions.ts ./src/common/consta
 COPY --from=builder /app/assets ./assets
 COPY --from=builder /app/uploads/logo.png ./uploads/logo.png
 
+RUN mkdir -p /app/uploads && chown -R node:node /app/uploads
+USER node
+
 EXPOSE 4000
 
 # API default: runs Prisma migrations then starts API server.

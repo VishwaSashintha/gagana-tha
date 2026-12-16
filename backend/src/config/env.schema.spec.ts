@@ -1,5 +1,12 @@
 import { buildRedisOptions } from './configuration';
-import { validateEnv } from './env.schema';
+import { isWeakProductionSecret, normalizeHttpsOrigin, validateEnv } from './env.schema';
+
+const strongJwtAccess = 'Q7!kLm9@zX2#vR8$nT4&pW6*sY3%hC5Ab8!Cd4Ef6#Gh9@Jk2$Lm7!Qr5@';
+const strongJwtRefresh = 'M5!rNp8@cK2#yV7$xH4&wL9*sD3%uF6Ef2!Gh7Ij4#Kl8@Mn3$Pq6!Rs9@';
+const strongCsrf = 'T8!qWx3@rL7#kN2$vP6&mC9*sH4%yB5Zx7!';
+const strongEncryptionKey = Buffer.from(
+  Array.from({ length: 32 }, (_, index) => index),
+).toString('base64');
 
 describe('env.schema and redis configuration', () => {
   const validEnv = {
@@ -117,5 +124,135 @@ describe('env.schema and redis configuration', () => {
       servername: 'subtle-aardvark-12345.upstash.io',
       rejectUnauthorized: true,
     });
+  });
+
+  it('requires secure cookies and HTTPS CORS origins in production', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        NODE_ENV: 'production',
+        COOKIE_SECURE: 'false',
+        CORS_ORIGINS: 'https://erp.example.com',
+        JWT_ACCESS_SECRET: strongJwtAccess,
+        JWT_REFRESH_SECRET: strongJwtRefresh,
+        CSRF_SECRET: strongCsrf,
+        ENCRYPTION_KEY: strongEncryptionKey,
+        DATABASE_URL: 'postgresql://gagana_app:StrongDb9!Pass@db.internal/gagana',
+        REDIS_URL: 'redis://:StrongRedis9!Token@redis.internal:6379',
+        SEED_SUPER_ADMIN_PASSWORD: 'StrongSuper9!Pass',
+        SEED_ADMIN_PASSWORD: 'StrongAdmin9!Pass',
+      }),
+    ).toThrow(/COOKIE_SECURE/);
+
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        NODE_ENV: 'production',
+        COOKIE_SECURE: 'true',
+        CORS_ORIGINS: 'http://localhost:3000',
+        JWT_ACCESS_SECRET: strongJwtAccess,
+        JWT_REFRESH_SECRET: strongJwtRefresh,
+        CSRF_SECRET: strongCsrf,
+        ENCRYPTION_KEY: strongEncryptionKey,
+        DATABASE_URL: 'postgresql://gagana_app:StrongDb9!Pass@db.internal/gagana',
+        REDIS_URL: 'redis://:StrongRedis9!Token@redis.internal:6379',
+        SEED_SUPER_ADMIN_PASSWORD: 'StrongSuper9!Pass',
+        SEED_ADMIN_PASSWORD: 'StrongAdmin9!Pass',
+      }),
+    ).toThrow(/HTTPS/);
+  });
+
+  it('accepts valid production security settings', () => {
+    const parsed = validateEnv({
+      ...validEnv,
+      NODE_ENV: 'production',
+      COOKIE_SECURE: 'true',
+      CORS_ORIGINS: 'https://erp.example.com',
+      TRUST_PROXY_HOPS: '1',
+      JWT_ACCESS_SECRET: strongJwtAccess,
+      JWT_REFRESH_SECRET: strongJwtRefresh,
+      CSRF_SECRET: strongCsrf,
+      ENCRYPTION_KEY: strongEncryptionKey,
+      DATABASE_URL: 'postgresql://gagana_app:StrongDb9!Pass@db.internal/gagana',
+      REDIS_URL: 'redis://:StrongRedis9!Token@redis.internal:6379',
+      SEED_SUPER_ADMIN_PASSWORD: 'StrongSuper9!Pass',
+      SEED_ADMIN_PASSWORD: 'StrongAdmin9!Pass',
+    });
+    expect(parsed.COOKIE_SECURE).toBe(true);
+    expect(parsed.CORS_ORIGINS).toBe('https://erp.example.com');
+  });
+
+  it('rejects repeated, placeholder, weak, and predictable production secrets', () => {
+    expect(isWeakProductionSecret('')).toBe(true);
+    expect(isWeakProductionSecret('replace-with-secret')).toBe(true);
+    expect(isWeakProductionSecret('aaaaaaaaaaaaaaaaaaaaaaaa')).toBe(true);
+    expect(isWeakProductionSecret('password-password-password')).toBe(true);
+  });
+
+  it('rejects weak database and unauthenticated Redis production URLs', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        NODE_ENV: 'production',
+        COOKIE_SECURE: 'true',
+        CORS_ORIGINS: 'https://erp.example.com',
+        JWT_ACCESS_SECRET: strongJwtAccess,
+        JWT_REFRESH_SECRET: strongJwtRefresh,
+        CSRF_SECRET: strongCsrf,
+        ENCRYPTION_KEY: strongEncryptionKey,
+        DATABASE_URL: 'postgresql://postgres:postgres@db.internal/gagana',
+        REDIS_URL: 'redis://redis.internal:6379',
+        SEED_SUPER_ADMIN_PASSWORD: 'StrongSuper9!Pass',
+        SEED_ADMIN_PASSWORD: 'StrongAdmin9!Pass',
+      }),
+    ).toThrow(/DATABASE_URL|REDIS_URL/);
+  });
+
+  it('rejects localhost production services unless explicitly permitted', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        NODE_ENV: 'production',
+        COOKIE_SECURE: 'true',
+        CORS_ORIGINS: 'https://erp.example.com',
+        JWT_ACCESS_SECRET: strongJwtAccess,
+        JWT_REFRESH_SECRET: strongJwtRefresh,
+        CSRF_SECRET: strongCsrf,
+        ENCRYPTION_KEY: strongEncryptionKey,
+        DATABASE_URL: 'postgresql://gagana_app:StrongDb9!Pass@localhost/gagana',
+        REDIS_URL: 'redis://:StrongRedis9!Token@localhost:6379',
+        SEED_SUPER_ADMIN_PASSWORD: 'StrongSuper9!Pass',
+        SEED_ADMIN_PASSWORD: 'StrongAdmin9!Pass',
+        ALLOW_LOCALHOST_PRODUCTION_SERVICES: 'false',
+      }),
+    ).toThrow(/Localhost/);
+  });
+
+  it('normalizes valid HTTPS origins and rejects invalid CORS entries', () => {
+    expect(normalizeHttpsOrigin('https://ERP.example.com:8443')).toBe(
+      'https://erp.example.com:8443',
+    );
+    expect(normalizeHttpsOrigin('http://erp.example.com')).toBeNull();
+    expect(normalizeHttpsOrigin('https://erp.example.com/path')).toBeNull();
+    expect(normalizeHttpsOrigin('https://*.example.com')).toBeNull();
+  });
+
+  it('rejects duplicate normalized CORS origins', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        NODE_ENV: 'production',
+        COOKIE_SECURE: 'true',
+        CORS_ORIGINS: 'https://erp.example.com,https://ERP.example.com/',
+        JWT_ACCESS_SECRET: strongJwtAccess,
+        JWT_REFRESH_SECRET: strongJwtRefresh,
+        CSRF_SECRET: strongCsrf,
+        ENCRYPTION_KEY: strongEncryptionKey,
+        DATABASE_URL: 'postgresql://gagana_app:StrongDb9!Pass@db.internal/gagana',
+        REDIS_URL: 'redis://:StrongRedis9!Token@redis.internal:6379',
+        SEED_SUPER_ADMIN_PASSWORD: 'StrongSuper9!Pass',
+        SEED_ADMIN_PASSWORD: 'StrongAdmin9!Pass',
+      }),
+    ).toThrow(/duplicate origins|valid HTTPS origin-only/i);
   });
 });

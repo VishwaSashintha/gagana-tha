@@ -8,6 +8,11 @@ import { seedPermissions } from './seed-data/permissions';
 import { seedRoles } from './seed-data/roles';
 import { seedSettingsAndNotifications } from './seed-data/settings';
 import { seedLabelTemplates } from './seed-data/templates';
+import {
+  canRunProductionBootstrap,
+  canRunSeed,
+  shouldPreserveExistingAdmin,
+} from './seed-security';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -24,6 +29,7 @@ async function seedAdminUser(
   email: string,
   password: string,
   fullName: string,
+  preserveExisting: boolean,
 ): Promise<void> {
   const roleId = roleMap.get(roleName);
   if (!roleId) {
@@ -33,6 +39,18 @@ async function seedAdminUser(
   const existing = await prisma.user.findUnique({ where: { email } });
   const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
   if (existing) {
+    if (preserveExisting) {
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          fullName,
+          email,
+          roleId,
+          isActive: true,
+        },
+      });
+      return;
+    }
     await prisma.user.update({
       where: { id: existing.id },
       data: {
@@ -64,6 +82,12 @@ async function seedAdminUser(
 }
 
 async function main(): Promise<void> {
+  if (!canRunSeed(process.env.NODE_ENV, process.env.SEED_ADMIN_BOOTSTRAP_ENABLED)) {
+    throw new Error(
+      'Production seeding is disabled. Set SEED_ADMIN_BOOTSTRAP_ENABLED=true only for explicit first-time bootstrap.',
+    );
+  }
+
   const superAdminEmail = process.env.SEED_SUPER_ADMIN_EMAIL?.trim();
   const superAdminPassword = process.env.SEED_SUPER_ADMIN_PASSWORD;
   const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim();
@@ -85,6 +109,27 @@ async function main(): Promise<void> {
     );
   }
 
+  if (process.env.NODE_ENV === 'production') {
+    const existingAdmins = await prisma.user.findMany({
+      where: {
+        email: { in: [superAdminEmail, adminEmail] },
+        deletedAt: null,
+      },
+      select: { id: true },
+    });
+    if (
+      !canRunProductionBootstrap(
+        process.env.NODE_ENV,
+        process.env.SEED_ADMIN_BOOTSTRAP_ENABLED,
+        existingAdmins.length,
+      )
+    ) {
+      throw new Error(
+        'Production administrator bootstrap has already run or is not explicitly enabled',
+      );
+    }
+  }
+
   await seedPermissions(prisma);
   const roleMap = await seedRoles(prisma);
   const { mainBranchId } = await seedLookups(prisma);
@@ -98,6 +143,7 @@ async function main(): Promise<void> {
     superAdminEmail,
     superAdminPassword,
     process.env.SEED_SUPER_ADMIN_NAME || 'Super Admin',
+    shouldPreserveExistingAdmin(process.env.NODE_ENV),
   );
   await seedAdminUser(
     roleMap,
@@ -106,6 +152,7 @@ async function main(): Promise<void> {
     adminEmail,
     adminPassword,
     process.env.SEED_ADMIN_NAME || 'Administrator',
+    shouldPreserveExistingAdmin(process.env.NODE_ENV),
   );
   console.log('Database seed completed successfully');
 }

@@ -4,35 +4,43 @@ services:
     container_name: gagana-tharu-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}
       POSTGRES_DB: gagana_tharu
-      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
       TZ: Asia/Colombo
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - gt_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d gagana_tharu"]
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U \"$${POSTGRES_USER:-postgres}\" -d gagana_tharu -tAc \"SELECT 1\" | grep -q 1"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 10s
 
   redis:
     image: redis:7-alpine
     container_name: gagana-tharu-redis
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in backend/.env}
+    command:
+      - /bin/sh
+      - -c
+      - redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - gt_redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep PONG"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 5s
 
   api:
     build:
@@ -42,10 +50,10 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://postgres@postgres:5432/gagana_tharu?sslmode=disable
-      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/gagana_tharu?sslmode=disable
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -60,8 +68,8 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://postgres@postgres:5432/gagana_tharu?sslmode=disable
-      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/gagana_tharu?sslmode=disable
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       WORKER: "true"
     command: ["node", "dist/src/worker.js"]
     depends_on:

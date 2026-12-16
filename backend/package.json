@@ -4,6 +4,10 @@
   "description": "Gagana Tharu BMS Backend API & Worker",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=12"
+  },
   "scripts": {
     "build": "nest build",
     "typecheck": "tsc --noEmit",

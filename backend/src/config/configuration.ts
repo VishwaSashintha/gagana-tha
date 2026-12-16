@@ -1,5 +1,5 @@
 import type { RedisOptions } from 'ioredis';
-import { EnvConfig, validateEnv } from './env.schema';
+import { EnvConfig, normalizeHttpsOrigin, validateEnv } from './env.schema';
 
 export function buildRedisOptions(redisUrl: string): RedisOptions {
   const parsed = new URL(redisUrl);
@@ -44,6 +44,9 @@ export interface AppConfiguration {
   superAdminPasscode: string;
   encryptionKey: Buffer;
   cookieSecure: boolean;
+  trustProxyHops: number;
+  allowLocalhostProductionServices: boolean;
+  corsOrigins: string[];
   s3: {
     endpoint: string;
     region: string;
@@ -96,6 +99,12 @@ export default (): AppConfiguration => {
     superAdminPasscode: env.SUPER_ADMIN_PASSCODE,
     encryptionKey: Buffer.from(env.ENCRYPTION_KEY, 'base64'),
     cookieSecure: env.COOKIE_SECURE,
+    trustProxyHops: env.TRUST_PROXY_HOPS,
+    allowLocalhostProductionServices: env.ALLOW_LOCALHOST_PRODUCTION_SERVICES,
+    corsOrigins: env.CORS_ORIGINS.split(',')
+      .map((origin) => origin.trim())
+      .map((origin) => normalizeHttpsOrigin(origin) ?? origin)
+      .filter(Boolean),
     s3: {
       endpoint: env.S3_ENDPOINT,
       region: env.S3_REGION,

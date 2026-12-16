@@ -1,6 +1,10 @@
 import { gunzipSync } from 'zlib';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
-import { BackupsService } from './backups.service';
+import {
+  BackupsService,
+  buildPgDumpArguments,
+  buildPgPassContents,
+} from './backups.service';
 
 const admin: AuthUser = {
   id: 'u-admin',
@@ -15,6 +19,27 @@ const admin: AuthUser = {
 };
 
 describe('BackupsService (BKP-01..04)', () => {
+  it('builds pg_dump arguments and pgpass credentials without DATABASE_URL arguments', () => {
+    const args = buildPgDumpArguments(
+      'database.internal',
+      '5432',
+      'backup_user',
+      'gagana',
+    );
+    const pgpass = buildPgPassContents(
+      'database.internal',
+      '5432',
+      'gagana',
+      'backup_user',
+      'test-only-password',
+    );
+
+    expect(args.join(' ')).not.toContain('postgresql://');
+    expect(args).toEqual(
+      expect.arrayContaining(['--host', 'database.internal', '--dbname', 'gagana']),
+    );
+    expect(pgpass).toContain('database.internal:5432:gagana:backup_user');
+  });
   it('BKP-02 queues backup job and getDownloadUrl emits audit entry', async () => {
     const queue = { add: jest.fn().mockResolvedValue({ id: 'job-1' }) };
     const prisma = {

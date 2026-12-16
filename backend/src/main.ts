@@ -11,6 +11,7 @@ import { AppModule } from './app.module';
 import { AppConfiguration } from './config/configuration';
 import { PrismaService } from './prisma/prisma.service';
 import { buildSwaggerConfig } from './swagger';
+import { isCorsOriginAllowed, isSwaggerEnabled } from './security-config';
 
 export interface FieldValidationDetail {
   field: string;
@@ -47,9 +48,23 @@ async function bootstrap(): Promise<void> {
   });
   app.useLogger(app.get(Logger));
 
-  app.set('trust proxy', 1);
+  const configService = app.get(ConfigService<AppConfiguration, true>);
+  const trustProxyHops = configService.get('trustProxyHops', { infer: true });
+  const corsOrigins = configService.get('corsOrigins', { infer: true });
+  const nodeEnv = configService.get('nodeEnv', { infer: true });
+  app.set('trust proxy', trustProxyHops);
   app.use(helmet());
   app.use(cookieParser());
+  app.enableCors({
+    origin:
+      nodeEnv === 'production'
+        ? (origin, callback) =>
+            callback(null, isCorsOriginAllowed(nodeEnv, corsOrigins, origin))
+        : undefined,
+    credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Request-Id'],
+  });
 
   app.use(
     '/api/v1/webhooks',
@@ -89,21 +104,23 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  const document = SwaggerModule.createDocument(app, buildSwaggerConfig(), {
-    deepScanRoutes: true,
-  });
-  SwaggerModule.setup('api/docs', app, document, {
-    jsonDocumentUrl: 'api/docs-json',
-    swaggerOptions: {
-      persistAuthorization: true,
-    },
-  });
+  const enableSwagger = isSwaggerEnabled(nodeEnv);
+  if (enableSwagger) {
+    const document = SwaggerModule.createDocument(app, buildSwaggerConfig(), {
+      deepScanRoutes: true,
+    });
+    SwaggerModule.setup('api/docs', app, document, {
+      jsonDocumentUrl: 'api/docs-json',
+      swaggerOptions: {
+        persistAuthorization: true,
+      },
+    });
+  }
 
   app.enableShutdownHooks();
   const prismaService = app.get(PrismaService);
   prismaService.enableShutdownHooks(app);
 
-  const configService = app.get(ConfigService<AppConfiguration, true>);
   const port = configService.get('port', { infer: true });
 
   await app.listen(port);
