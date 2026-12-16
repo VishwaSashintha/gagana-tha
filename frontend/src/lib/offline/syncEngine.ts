@@ -14,6 +14,24 @@ const MAX_BATCH_SIZE = 50;
 const MAX_AUTO_RETRIES = 5;
 const BACKOFF_MS = [5_000, 15_000, 45_000, 120_000, 300_000];
 const DEVICE_ID_STORAGE_KEY = 'gt_device_id_v1';
+const SYNC_LEASE_OWNER_STORAGE_KEY = 'gt_sync_lease_owner_v1';
+const SYNC_LEASE_MS = 120_000;
+const SYNC_REQUEST_TIMEOUT_MS = 30_000;
+const SYNC_LEASE_HEARTBEAT_MS = 30_000;
+const SYNC_LOCK_NAME = 'gagana-tharu-offline-sync';
+
+function getSyncLeaseOwner(): string {
+  if (typeof window === 'undefined') return 'ssr-sync';
+  try {
+    const existing = window.sessionStorage.getItem(SYNC_LEASE_OWNER_STORAGE_KEY);
+    if (existing) return existing;
+    const owner = `tab-${newUuid().slice(0, 12)}`;
+    window.sessionStorage.setItem(SYNC_LEASE_OWNER_STORAGE_KEY, owner);
+    return owner;
+  } catch {
+    return `tab-${newUuid().slice(0, 12)}`;
+  }
+}
 
 export interface SyncPushOutcome {
   clientUuid: string;
@@ -86,10 +104,97 @@ export async function syncNow(options: {
     return activeSyncFlight;
   }
 
-  activeSyncFlight = executeSyncBatch(options).finally(() => {
+  const run = async (): Promise<SyncBatchSummary> =>
+    await executeSyncBatch(options);
+  const locks = typeof navigator !== 'undefined'
+    ? (navigator as Navigator & {
+        locks?: {
+          request: (
+            name: string,
+            options: { mode: 'exclusive' },
+            callback: () => Promise<SyncBatchSummary>,
+          ) => Promise<SyncBatchSummary>;
+        };
+      }).locks
+    : undefined;
+
+  let flight: Promise<SyncBatchSummary>;
+  if (locks) {
+    flight = locks.request(
+      SYNC_LOCK_NAME,
+      { mode: 'exclusive' },
+      run,
+    ) as unknown as Promise<SyncBatchSummary>;
+  } else {
+    flight = run();
+  }
+
+  activeSyncFlight = flight.finally(() => {
     activeSyncFlight = null;
   });
   return activeSyncFlight;
+}
+
+export async function claimSyncOperations(
+  db: GaganaTharuOfflineDb,
+  userId: string,
+  leaseOwner: string,
+  now: number,
+  includeRetryBackoff: boolean,
+): Promise<SyncQueueRecord[]> {
+  return db.transaction('rw', db.syncQueue, async () => {
+    const allForUser = await db.syncQueue
+      .where('userId')
+      .equals(userId)
+      .toArray();
+
+    for (const item of allForUser) {
+      if (
+        item.status === 'SYNCING' &&
+        (!item.syncLeaseExpiresAt || item.syncLeaseExpiresAt <= now)
+      ) {
+        await db.syncQueue.update(item.clientUuid, {
+          status: 'PENDING',
+          syncLeaseOwner: undefined,
+          syncLeaseExpiresAt: undefined,
+          updatedAt: now,
+        });
+      }
+    }
+
+    const recovered = await db.syncQueue
+      .where('userId')
+      .equals(userId)
+      .toArray();
+    const eligible = recovered
+      .filter((item) => {
+        if (item.status === 'PENDING') return true;
+        if (
+          item.status === 'FAILED' &&
+          item.errorCode !== 'FORBIDDEN' &&
+          item.retryCount < MAX_AUTO_RETRIES &&
+          (includeRetryBackoff ||
+            !item.nextRetryAt ||
+            item.nextRetryAt <= now)
+        ) {
+          return true;
+        }
+        return false;
+      })
+      .sort((a, b) => a.createdAt - b.createdAt)
+      .slice(0, MAX_BATCH_SIZE);
+
+    const leaseExpiresAt = now + SYNC_LEASE_MS;
+    for (const item of eligible) {
+      await db.syncQueue.update(item.clientUuid, {
+        status: 'SYNCING',
+        syncLeaseOwner: leaseOwner,
+        syncLeaseExpiresAt: leaseExpiresAt,
+        updatedAt: now,
+      });
+    }
+    return eligible;
+  });
 }
 
 async function executeSyncBatch(options: {
@@ -107,26 +212,64 @@ async function executeSyncBatch(options: {
   }
 
   const now = Date.now();
-  const allForUser = await db.syncQueue
-    .where('userId')
-    .equals(options.userId)
-    .toArray();
-
-  const eligible = allForUser
-    .filter((item) => {
-      if (item.status === 'PENDING') return true;
+  const leaseOwner = getSyncLeaseOwner();
+  let eligible: SyncQueueRecord[];
+  if (typeof db.transaction === 'function') {
+    eligible = await claimSyncOperations(
+      db,
+      options.userId,
+      leaseOwner,
+      now,
+      Boolean(options.includeRetryBackoff),
+    );
+  } else {
+    const allForUser = await db.syncQueue
+      .where('userId')
+      .equals(options.userId)
+      .toArray();
+    for (const item of allForUser) {
       if (
-        item.status === 'FAILED' &&
-        item.errorCode !== 'FORBIDDEN' &&
-        item.retryCount < MAX_AUTO_RETRIES &&
-        (options.includeRetryBackoff || !item.nextRetryAt || item.nextRetryAt <= now)
+        item.status === 'SYNCING' &&
+        (!item.syncLeaseExpiresAt || item.syncLeaseExpiresAt <= now)
       ) {
-        return true;
+        await db.syncQueue.update(item.clientUuid, {
+          status: 'PENDING',
+          syncLeaseOwner: undefined,
+          syncLeaseExpiresAt: undefined,
+          updatedAt: now,
+        });
       }
-      return false;
-    })
-    .sort((a, b) => a.createdAt - b.createdAt)
-    .slice(0, MAX_BATCH_SIZE);
+    }
+    const recoveredForUser = await db.syncQueue
+      .where('userId')
+      .equals(options.userId)
+      .toArray();
+    eligible = recoveredForUser
+      .filter((item) => {
+        if (item.status === 'PENDING') return true;
+        if (
+          item.status === 'FAILED' &&
+          item.errorCode !== 'FORBIDDEN' &&
+          item.retryCount < MAX_AUTO_RETRIES &&
+          (options.includeRetryBackoff ||
+            !item.nextRetryAt ||
+            item.nextRetryAt <= now)
+        ) {
+          return true;
+        }
+        return false;
+      })
+      .sort((a, b) => a.createdAt - b.createdAt)
+      .slice(0, MAX_BATCH_SIZE);
+    for (const item of eligible) {
+      await db.syncQueue.update(item.clientUuid, {
+        status: 'SYNCING',
+        syncLeaseOwner: leaseOwner,
+        syncLeaseExpiresAt: now + SYNC_LEASE_MS,
+        updatedAt: now,
+      });
+    }
+  }
 
   if (eligible.length === 0) {
     await purgeSyncedItemsOlderThan(24 * 60 * 60 * 1000, db);
@@ -137,14 +280,43 @@ async function executeSyncBatch(options: {
   store.setSyncing(true);
   store.setLastError(null);
 
+  const leaseExpiresAt = now + SYNC_LEASE_MS;
+  let leaseHeartbeat: ReturnType<typeof setInterval> | null = null;
+  const controller = new AbortController();
+  let timeout: ReturnType<typeof setTimeout> | null = null;
+
   try {
     for (const item of eligible) {
       await db.syncQueue.update(item.clientUuid, {
         status: 'SYNCING',
+        syncLeaseOwner: leaseOwner,
+        syncLeaseExpiresAt: leaseExpiresAt,
         updatedAt: Date.now(),
       });
     }
     await refreshOfflineCounts(options.userId, db);
+
+    leaseHeartbeat = setInterval(() => {
+      void (async () => {
+        for (const item of eligible) {
+          if (typeof db.syncQueue.get === 'function') {
+            const current = await db.syncQueue.get(item.clientUuid);
+            if (
+              current?.status !== 'SYNCING' ||
+              current.syncLeaseOwner !== leaseOwner
+            ) {
+              continue;
+            }
+          }
+          await db.syncQueue.update(item.clientUuid, {
+            syncLeaseOwner: leaseOwner,
+            syncLeaseExpiresAt: Date.now() + SYNC_LEASE_MS,
+            updatedAt: Date.now(),
+          });
+        }
+      })();
+    }, SYNC_LEASE_HEARTBEAT_MS);
+    timeout = setTimeout(() => controller.abort(), SYNC_REQUEST_TIMEOUT_MS);
 
     const response = await api.post<SyncPushResponse>('/sync/push', {
       deviceId: options.deviceId ?? getOrCreateDeviceId(),
@@ -157,7 +329,7 @@ async function executeSyncBatch(options: {
         clientCreatedAt: op.clientCreatedAt,
         ...(op.tempIds ? { tempIds: op.tempIds } : {}),
       })),
-    });
+    }, { signal: controller.signal });
 
     const outcomeMap = new Map(
       response.results.map((r) => [r.clientUuid, r]),
@@ -171,6 +343,15 @@ async function executeSyncBatch(options: {
     let conflicts = 0;
 
     for (const item of eligible) {
+      if (typeof db.syncQueue.get === 'function') {
+        const current = await db.syncQueue.get(item.clientUuid);
+        if (
+          current?.status !== 'SYNCING' ||
+          current.syncLeaseOwner !== leaseOwner
+        ) {
+          continue;
+        }
+      }
       const outcome = outcomeMap.get(item.clientUuid);
       if (!outcome) continue;
 
@@ -184,6 +365,8 @@ async function executeSyncBatch(options: {
           status: 'SUCCESS',
           errorCode: undefined,
           errorMessage: undefined,
+          syncLeaseOwner: undefined,
+          syncLeaseExpiresAt: undefined,
           result: outcome.result,
           syncedAt: Date.now(),
           updatedAt: Date.now(),
@@ -196,6 +379,8 @@ async function executeSyncBatch(options: {
           status: 'CONFLICT',
           errorCode: outcome.error?.code ?? 'CONFLICT',
           errorMessage: outcome.error?.message ?? 'Version conflict detected',
+          syncLeaseOwner: undefined,
+          syncLeaseExpiresAt: undefined,
           updatedAt: Date.now(),
         });
       } else {
@@ -208,6 +393,8 @@ async function executeSyncBatch(options: {
           nextRetryAt: Date.now() + delay,
           errorCode: outcome.error?.code ?? 'SYNC_ERROR',
           errorMessage: outcome.error?.message ?? 'Operation failed during sync',
+          syncLeaseOwner: undefined,
+          syncLeaseExpiresAt: undefined,
           updatedAt: Date.now(),
         });
       }
@@ -250,9 +437,20 @@ async function executeSyncBatch(options: {
     store.setLastError(msg);
 
     for (const item of eligible) {
+      if (typeof db.syncQueue.get === 'function') {
+        const current = await db.syncQueue.get(item.clientUuid);
+        if (
+          current?.status !== 'SYNCING' ||
+          current.syncLeaseOwner !== leaseOwner
+        ) {
+          continue;
+        }
+      }
       if (isNetwork) {
         await db.syncQueue.update(item.clientUuid, {
           status: 'PENDING',
+          syncLeaseOwner: undefined,
+          syncLeaseExpiresAt: undefined,
           updatedAt: Date.now(),
         });
       } else {
@@ -263,6 +461,8 @@ async function executeSyncBatch(options: {
           retryCount: nextRetry,
           nextRetryAt: Date.now() + delay,
           errorMessage: msg,
+          syncLeaseOwner: undefined,
+          syncLeaseExpiresAt: undefined,
           updatedAt: Date.now(),
         });
       }
@@ -277,6 +477,13 @@ async function executeSyncBatch(options: {
       idMap: {},
     };
   } finally {
+    if (leaseHeartbeat) {
+      clearInterval(leaseHeartbeat);
+    }
+    if (timeout) {
+      clearTimeout(timeout);
+    }
+    controller.abort();
     store.setSyncing(false);
   }
 }

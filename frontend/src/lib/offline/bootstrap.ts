@@ -3,6 +3,8 @@ import { api } from '@/lib/api/client';
 import {
   getOfflineDb,
   OfflineCustomerRecord,
+  OfflineOrderRecord,
+  OfflineStoreSaleRecord,
   OfflineVariantRecord,
 } from './db';
 
@@ -17,6 +19,8 @@ export interface DeltaPullResponse {
   deletes: {
     customers?: string[];
     variants?: string[];
+    orders?: string[];
+    storeSales?: string[];
   };
 }
 
@@ -32,6 +36,8 @@ export async function runInitialBootstrap(
       targetDb.reference,
       targetDb.customers,
       targetDb.variants,
+      targetDb.orders,
+      targetDb.storeSales,
       async () => {
         await targetDb.reference.put({
           key: 'bootstrap',
@@ -84,6 +90,8 @@ export async function runDeltaPull(
     targetDb.reference,
     targetDb.customers,
     targetDb.variants,
+    targetDb.orders,
+    targetDb.storeSales,
     async () => {
       if (delta.upserts.customers && delta.upserts.customers.length > 0) {
         await targetDb.customers.bulkPut(delta.upserts.customers);
@@ -96,6 +104,42 @@ export async function runDeltaPull(
       }
       if (delta.deletes.variants && delta.deletes.variants.length > 0) {
         await targetDb.variants.bulkDelete(delta.deletes.variants);
+      }
+      if (delta.upserts.orders && delta.upserts.orders.length > 0) {
+        await targetDb.orders.bulkPut(
+          delta.upserts.orders.map((order) => ({
+            ...order,
+            id: String(order.id),
+            orderNumber: String(order.orderNumber ?? ''),
+            status: String(order.status ?? ''),
+            paymentStatus: String(order.paymentStatus ?? ''),
+            customerName: String(order.customerName ?? ''),
+            phonePrimary: String(order.phonePrimary ?? ''),
+            total: String(order.total ?? '0'),
+            version: Number(order.version ?? 1),
+            updatedAt: String(order.updatedAt ?? nowIso),
+          })) as OfflineOrderRecord[],
+        );
+      }
+      if (delta.deletes.orders && delta.deletes.orders.length > 0) {
+        await targetDb.orders.bulkDelete(delta.deletes.orders);
+      }
+      if (delta.upserts.storeSales && delta.upserts.storeSales.length > 0) {
+        await targetDb.storeSales.bulkPut(
+          delta.upserts.storeSales.map((sale) => ({
+            ...sale,
+            id: String(sale.id),
+            invoiceNumber: String(sale.invoiceNumber ?? ''),
+            status: String(sale.status ?? ''),
+            paymentStatus: String(sale.paymentStatus ?? ''),
+            total: String(sale.total ?? '0'),
+            version: Number(sale.version ?? 1),
+            updatedAt: String(sale.updatedAt ?? nowIso),
+          })) as OfflineStoreSaleRecord[],
+        );
+      }
+      if (delta.deletes.storeSales && delta.deletes.storeSales.length > 0) {
+        await targetDb.storeSales.bulkDelete(delta.deletes.storeSales);
       }
 
       await targetDb.reference.put({

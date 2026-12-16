@@ -211,6 +211,7 @@ describe('StoreSalesService (SS-01..09)', () => {
       expect.objectContaining({
         movementType: MovementType.SALE_STORE,
         quantity: new Prisma.Decimal(-1),
+        allowNegativeOverride: false,
       }),
       prisma,
     );

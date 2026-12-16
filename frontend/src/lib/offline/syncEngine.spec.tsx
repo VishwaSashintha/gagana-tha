@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import 'fake-indexeddb/auto';
 import {
   ConnectionPill,
   OfflineBanner,
@@ -10,8 +11,15 @@ import {
 import { api } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import * as bootstrap from '@/lib/offline/bootstrap';
-import type { GaganaTharuOfflineDb, SyncQueueRecord } from '@/lib/offline/db';
-import { resetSyncFlightForTests, syncNow } from '@/lib/offline/syncEngine';
+import {
+  GaganaTharuOfflineDb,
+  type SyncQueueRecord,
+} from '@/lib/offline/db';
+import {
+  claimSyncOperations,
+  resetSyncFlightForTests,
+  syncNow,
+} from '@/lib/offline/syncEngine';
 import { useOfflineStore } from '@/stores/offline.store';
 
 const mockUseSession = vi.fn();
@@ -199,6 +207,80 @@ describe('syncEngine & offline UI components', () => {
     expect(summary.failed).toBe(0);
     expect(queueStore.get('op-net')?.status).toBe('PENDING');
     expect(queueStore.get('op-net')?.retryCount).toBe(0);
+  });
+
+  it('claims the same operation exactly once with real IndexedDB fallback transactions', async () => {
+    const db = new GaganaTharuOfflineDb(
+      `phase31-sync-claim-${Date.now()}`,
+    );
+    await db.open();
+    await db.syncQueue.put({
+      clientUuid: 'claim-op-1',
+      userId: 'u-claim',
+      opType: 'ORDER_CREATE',
+      payload: { items: [] },
+      status: 'PENDING',
+      retryCount: 0,
+      createdAt: 1000,
+      updatedAt: 1000,
+      clientCreatedAt: '2026-12-11T10:00:00Z',
+    });
+
+    const [claimsA, claimsB] = await Promise.all([
+      claimSyncOperations(db, 'u-claim', 'tab-a', Date.now(), false),
+      claimSyncOperations(db, 'u-claim', 'tab-b', Date.now(), false),
+    ]);
+
+    expect(claimsA.length + claimsB.length).toBe(1);
+    const claimed = await db.syncQueue.get('claim-op-1');
+    expect(claimed?.status).toBe('SYNCING');
+    expect(['tab-a', 'tab-b']).toContain(claimed?.syncLeaseOwner);
+    await db.delete();
+  });
+
+  it('recovers stale SYNCING leases after app restart while preserving an active lease', async () => {
+    const staleItem: SyncQueueRecord = {
+      clientUuid: 'op-stale',
+      userId: 'u1',
+      opType: 'EXPENSE_CREATE',
+      payload: { amount: 100 },
+      status: 'SYNCING',
+      syncLeaseOwner: 'old-tab',
+      syncLeaseExpiresAt: 1,
+      retryCount: 0,
+      createdAt: 1000,
+      updatedAt: 1000,
+      clientCreatedAt: new Date(1000).toISOString(),
+    };
+    const activeItem: SyncQueueRecord = {
+      clientUuid: 'op-active',
+      userId: 'u1',
+      opType: 'EXPENSE_CREATE',
+      payload: { amount: 200 },
+      status: 'SYNCING',
+      syncLeaseOwner: 'another-tab',
+      syncLeaseExpiresAt: Date.now() + 60_000,
+      retryCount: 0,
+      createdAt: 1001,
+      updatedAt: 1001,
+      clientCreatedAt: new Date(1001).toISOString(),
+    };
+    const { db, queueStore } = createInMemorySyncDb([staleItem, activeItem]);
+    vi.spyOn(api, 'post').mockResolvedValueOnce({
+      results: [
+        {
+          clientUuid: 'op-stale',
+          status: 'SUCCESS',
+          result: { entityId: 'expense-1', number: 'EXP-1' },
+        },
+      ],
+    });
+
+    const summary = await syncNow({ userId: 'u1', targetDb: db });
+
+    expect(summary.pushed).toBe(1);
+    expect(queueStore.get('op-stale')?.status).toBe('SUCCESS');
+    expect(queueStore.get('op-active')?.status).toBe('SYNCING');
   });
 
   it('renders OfflineBanner, ConnectionPill, SyncPill, and OfflineLockScreen states', () => {

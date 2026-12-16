@@ -16,6 +16,30 @@ const cashier: AuthUser = {
 };
 
 describe('SyncService (SYNC-01, SYNC-02, SYNC-04, SYNC-05)', () => {
+  it('permissions-filtered delta pull scopes POS store sales to the cashier', async () => {
+    const storeSaleFindMany = jest.fn().mockResolvedValue([]);
+    const prisma = {
+      customer: { findMany: jest.fn().mockResolvedValue([]) },
+      productVariant: { findMany: jest.fn().mockResolvedValue([]) },
+      order: { findMany: jest.fn().mockResolvedValue([]) },
+      storeSale: { findMany: storeSaleFindMany },
+    };
+    const posActor: AuthUser = {
+      ...cashier,
+      roleName: 'POS User',
+      permissions: ['store_sales.view'],
+    };
+    const service = new SyncService(prisma as never, {} as never, {} as never);
+
+    await service.pullDelta({ since: '2026-12-10T10:00:00Z' } as never, posActor);
+
+    expect(storeSaleFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ createdBy: posActor.id }),
+      }),
+    );
+  });
+
   it('SYNC-01 omits costPrice, courier secrets, and unpermitted customers from bootstrap', async () => {
     const prisma = {
       orderStatusConfig: { findMany: jest.fn().mockResolvedValue([]) },

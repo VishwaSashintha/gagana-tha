@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
+import { AppError } from '../../common/errors/app-error';
 import { ErrorCodes } from '../../common/errors/error-codes';
 import { SyncPushService } from './sync-push.service';
 
@@ -116,6 +117,94 @@ describe('SyncPushService (SYNC-03, SYNC-06, SYNC-07)', () => {
     );
     expect(replay.results[0].status).toBe('SKIPPED_DUPLICATE');
     expect(customersService.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves an offline store sale and creates an insufficient-stock conflict', async () => {
+    const syncOps = new Map<string, Record<string, unknown>>();
+    const conflictCreate = jest.fn().mockResolvedValue({ id: 'conf-stock-1' });
+    const prisma = {
+      syncOperation: {
+        findUnique: jest.fn(({ where }: { where: { clientUuid: string } }) =>
+          Promise.resolve(syncOps.get(where.clientUuid) ?? null),
+        ),
+        create: jest.fn(({ data }: { data: Record<string, unknown> }) => {
+          const row = { id: 'op-stock-1', ...data };
+          syncOps.set(data.clientUuid as string, row);
+          return Promise.resolve(row);
+        }),
+        update: jest.fn(
+          ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) =>
+            Promise.resolve({ id: where.id, ...data }),
+        ),
+      },
+      syncConflict: { create: conflictCreate },
+    };
+    const storeSalesService = {
+      create: jest
+        .fn()
+        .mockRejectedValue(
+          AppError.conflict(
+            ErrorCodes.INSUFFICIENT_STOCK,
+            'Insufficient stock for offline sale',
+            [{ field: 'items', message: 'Only 1 unit remains' }],
+          ),
+        ),
+    };
+
+    const service = new SyncPushService(
+      prisma as never,
+      { getValue: jest.fn() } as never,
+      { emit: jest.fn().mockResolvedValue(1) } as never,
+      { log: jest.fn() } as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      storeSalesService as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+
+    const user = actorWithPerms(['store_sales.create']);
+    const out = await service.push(
+      {
+        deviceId: 'tab-stock-1',
+        operations: [
+          {
+            clientUuid: op1Uuid,
+            opType: 'STORE_SALE_CREATE',
+            payload: {
+              items: [{ variantId: 'v-1', quantity: 1 }],
+              payments: [],
+              offline: true,
+            },
+          },
+        ],
+      },
+      user,
+    );
+
+    expect(out.results[0]).toMatchObject({
+      clientUuid: op1Uuid,
+      status: 'CONFLICT',
+      error: { code: ErrorCodes.INSUFFICIENT_STOCK },
+    });
+    expect(syncOps.get(op1Uuid)).toMatchObject({
+      status: 'CONFLICT',
+      errorCode: ErrorCodes.INSUFFICIENT_STOCK,
+    });
+    expect(conflictCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          entityType: 'StoreSale',
+          status: 'OPEN',
+          clientPayload: expect.objectContaining({ offline: true }),
+        }),
+      }),
+    );
   });
 
   it('enforces per-op user authorization, propagates dependency failures, and passes offline=true on STORE_SALE_CREATE', async () => {
@@ -300,7 +389,7 @@ describe('SyncPushService (SYNC-03, SYNC-06, SYNC-07)', () => {
 
     expect(out.results[0]).toMatchObject({
       clientUuid: op1Uuid,
-      status: 'FAILED',
+      status: 'CONFLICT',
       error: { code: ErrorCodes.INSUFFICIENT_STOCK },
     });
     expect(out.results[1]).toMatchObject({

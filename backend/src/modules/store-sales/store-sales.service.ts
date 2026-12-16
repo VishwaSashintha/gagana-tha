@@ -624,7 +624,7 @@ export class StoreSalesService {
       }
 
       for (const [variantId, entry] of qtyByVariant.entries()) {
-        const mov = await this.stockService.recordMovement(
+        await this.stockService.recordMovement(
           {
             variantId,
             movementType: MovementType.SALE_STORE,
@@ -634,26 +634,10 @@ export class StoreSalesService {
             referenceId: sale.id,
             reason: `Store sale ${invoiceNumber}`,
             createdBy: actor.id,
-            allowNegativeOverride: Boolean(dto.offline),
+            allowNegativeOverride: false,
           },
           tx,
         );
-
-        if (dto.offline && toDecimal(mov.balanceAfter).isNegative()) {
-          await this.notificationsService.emit(
-            'STOCK_NEGATIVE_AFTER_SYNC',
-            { useRule: true },
-            {
-              title: `Negative stock after offline sale ${invoiceNumber}`,
-              body: `SKU ${entry.sku} balance reached ${mov.balanceAfter.toFixed(3)}`,
-              entityType: 'ProductVariant',
-              entityId: variantId,
-              severity: 'WARN',
-            },
-            `neg-sync-${sale.id}-${variantId}`,
-            tx,
-          );
-        }
       }
 
       for (const p of normalizedPayments) {

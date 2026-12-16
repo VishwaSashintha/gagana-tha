@@ -422,6 +422,48 @@ export class SyncPushService {
       const message =
         err instanceof Error ? err.message : 'Unexpected sync operation failure';
 
+      if (err instanceof AppError && err.code === ErrorCodes.INSUFFICIENT_STOCK) {
+        const savedOp = await this.persistOperation(existing?.id, {
+          clientUuid: op.clientUuid,
+          deviceId,
+          userId: actor.id,
+          opType: op.opType,
+          entityType: spec.entityType,
+          payload: resolvedPayload,
+          dependsOn: op.dependsOn,
+          baseVersion: op.baseVersion,
+          clientCreatedAt: op.clientCreatedAt,
+          status: SyncStatus.CONFLICT,
+          errorCode: ErrorCodes.INSUFFICIENT_STOCK,
+          errorMessage: message,
+        });
+
+        await this.prisma.syncConflict.create({
+          data: {
+            syncOperationId: savedOp.id,
+            entityType: spec.entityType,
+            entityId: null,
+            serverVersion: null,
+            serverSnapshot: {
+              reason: 'INSUFFICIENT_STOCK',
+              details: err.details ?? null,
+            } as Prisma.InputJsonValue,
+            clientPayload: resolvedPayload as Prisma.InputJsonValue,
+            status: 'OPEN',
+            createdBy: actor.id,
+            updatedBy: actor.id,
+          },
+        });
+
+        batchOutcomes.set(op.clientUuid, SyncStatus.CONFLICT);
+        await this.notifySyncFailure(actor.id, op.opType, message);
+        return {
+          clientUuid: op.clientUuid,
+          status: 'CONFLICT',
+          error: { code: ErrorCodes.INSUFFICIENT_STOCK, message },
+        };
+      }
+
       await this.persistOperation(existing?.id, {
         clientUuid: op.clientUuid,
         deviceId,

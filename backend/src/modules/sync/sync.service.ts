@@ -356,91 +356,114 @@ export class SyncService {
     const canViewAllOrders = this.hasPermission(actor, 'orders.view_all');
     const canStoreSales = this.hasPermission(actor, 'store_sales.view');
 
-    const [customers, deletedCustomers, variants, deletedVariants, orders, storeSales] =
-      await Promise.all([
-        canCustomers
-          ? this.prisma.customer.findMany({
-              where: { deletedAt: null, updatedAt: { gt: since } },
-              take: 1000,
-              include: {
-                riskLabel: { select: { id: true, code: true, name: true } },
-                addresses: { where: { deletedAt: null } },
-              },
-            })
-          : Promise.resolve([]),
-        canCustomers
-          ? this.prisma.customer.findMany({
-              where: { deletedAt: { gt: since } },
-              take: 1000,
-              select: { id: true, deletedAt: true },
-            })
-          : Promise.resolve([]),
-        canProducts
-          ? this.prisma.productVariant.findMany({
-              where: { deletedAt: null, updatedAt: { gt: since } },
-              take: 1000,
-              select: {
-                id: true,
-                productId: true,
-                sku: true,
-                barcode: true,
-                label: true,
-                sellingPrice: true,
-                currentStock: true,
-                reservedStock: true,
-                minStock: true,
-                status: true,
-                version: true,
-                updatedAt: true,
-              },
-            })
-          : Promise.resolve([]),
-        canProducts
-          ? this.prisma.productVariant.findMany({
-              where: { deletedAt: { gt: since } },
-              take: 1000,
-              select: { id: true, deletedAt: true },
-            })
-          : Promise.resolve([]),
-        canOrders
-          ? this.prisma.order.findMany({
-              where: {
-                deletedAt: null,
-                updatedAt: { gt: since },
-                ...(!canViewAllOrders
-                  ? { OR: [{ createdBy: actor.id }, { assignedTo: actor.id }] }
-                  : {}),
-              },
-              take: 1000,
-              select: {
-                id: true,
-                orderNumber: true,
-                status: true,
-                paymentStatus: true,
-                customerName: true,
-                phonePrimary: true,
-                total: true,
-                version: true,
-                updatedAt: true,
-              },
-            })
-          : Promise.resolve([]),
-        canStoreSales
-          ? this.prisma.storeSale.findMany({
-              where: { updatedAt: { gt: since } },
-              take: 1000,
-              select: {
-                id: true,
-                invoiceNumber: true,
-                status: true,
-                paymentStatus: true,
-                total: true,
-                version: true,
-                updatedAt: true,
-              },
-            })
-          : Promise.resolve([]),
-      ]);
+    const [
+      customers,
+      deletedCustomers,
+      variants,
+      deletedVariants,
+      orders,
+      deletedOrders,
+      storeSales,
+    ] = await Promise.all([
+      canCustomers
+        ? this.prisma.customer.findMany({
+            where: { deletedAt: null, updatedAt: { gt: since } },
+            take: 1000,
+            include: {
+              riskLabel: { select: { id: true, code: true, name: true } },
+              addresses: { where: { deletedAt: null } },
+            },
+          })
+        : Promise.resolve([]),
+      canCustomers
+        ? this.prisma.customer.findMany({
+            where: { deletedAt: { gt: since } },
+            take: 1000,
+            select: { id: true, deletedAt: true },
+          })
+        : Promise.resolve([]),
+      canProducts
+        ? this.prisma.productVariant.findMany({
+            where: { deletedAt: null, updatedAt: { gt: since } },
+            take: 1000,
+            select: {
+              id: true,
+              productId: true,
+              sku: true,
+              barcode: true,
+              label: true,
+              sellingPrice: true,
+              currentStock: true,
+              reservedStock: true,
+              minStock: true,
+              status: true,
+              version: true,
+              updatedAt: true,
+            },
+          })
+        : Promise.resolve([]),
+      canProducts
+        ? this.prisma.productVariant.findMany({
+            where: { deletedAt: { gt: since } },
+            take: 1000,
+            select: { id: true, deletedAt: true },
+          })
+        : Promise.resolve([]),
+      canOrders
+        ? this.prisma.order.findMany({
+            where: {
+              deletedAt: null,
+              updatedAt: { gt: since },
+              ...(!canViewAllOrders
+                ? { OR: [{ createdBy: actor.id }, { assignedTo: actor.id }] }
+                : {}),
+            },
+            take: 1000,
+            select: {
+              id: true,
+              orderNumber: true,
+              status: true,
+              paymentStatus: true,
+              customerName: true,
+              phonePrimary: true,
+              total: true,
+              version: true,
+              updatedAt: true,
+            },
+          })
+        : Promise.resolve([]),
+      canOrders
+        ? this.prisma.order.findMany({
+            where: {
+              deletedAt: { gt: since },
+              ...(!canViewAllOrders
+                ? { OR: [{ createdBy: actor.id }, { assignedTo: actor.id }] }
+                : {}),
+            },
+            take: 1000,
+            select: { id: true, deletedAt: true },
+          })
+        : Promise.resolve([]),
+      // Store-sales are permission-filtered and POS users see only their own.
+      canStoreSales
+        ? this.prisma.storeSale.findMany({
+            where: {
+              updatedAt: { gt: since },
+              ...(actor.roleName === 'POS User' ? { createdBy: actor.id } : {}),
+            },
+            take: 1000,
+            select: {
+              id: true,
+              invoiceNumber: true,
+              status: true,
+              paymentStatus: true,
+              total: true,
+              version: true,
+              updatedAt: true,
+            },
+          })
+        : Promise.resolve([]),
+    ]);
 
     return {
       cursor,
@@ -482,6 +505,8 @@ export class SyncService {
       deletes: {
         customers: deletedCustomers.map((d) => d.id),
         variants: deletedVariants.map((d) => d.id),
+        orders: deletedOrders.map((d) => d.id),
+        storeSales: [],
       },
     };
   }
